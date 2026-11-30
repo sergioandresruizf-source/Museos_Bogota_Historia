@@ -8,6 +8,8 @@
     />
     <title>Museo de la Moneda · Sala de Juegos</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -29,7 +31,9 @@
         Banco de la República · Bogotá. Una colección para descubrir con las
         manos: elige una pieza, supera el reto y conoce su historia.
       </p>
-      <span class="pill">Colección: <span id="cnt">0</span>/23 ⭐</span>
+      <span class="pill"
+        >Colección: <span id="cnt">0</span>/<span id="tot">0</span> ⭐</span
+      >
       <span class="pill">Mejor tiempo: <span id="rec">--</span></span>
     </header>
     <main>
@@ -55,6 +59,134 @@
           </div>
         </div>
         <div class="slot" id="slot">INSERTAR PIEZA</div>
+      </section>
+
+      <section class="shelf" id="autenticidad">
+        <h2>Laboratorio de autenticidad · Billete de $50.000</h2>
+        <p class="hint" style="margin-top: -4px">
+          Explora sobre el billete de $50.000 cómo funciona el sistema de
+          seguridad del Banco de la República y aprende las
+          <b>5 claves que debes revisar en cualquier billete</b>.
+        </p>
+
+        <div class="lab-toolbar">
+          <button class="btn lab-mode active" data-mode="normal">
+            Luz normal
+          </button>
+          <button class="btn lab-mode" data-mode="trasluz">A trasluz</button>
+          <button class="btn lab-mode" data-mode="uv">Luz UV</button>
+          <button class="btn" id="lab-flip">Voltear cara</button>
+          <span class="pill" style="margin-left: auto"
+            >Verificados: <span id="lab-cnt">0</span>/6</span
+          >
+        </div>
+
+        <div class="lab-stage">
+          <div class="bill-inspector mode-normal" id="bill-inspector">
+            <div class="bill-card" id="bill-card">
+              <img
+                id="bill-img"
+                src="assets/billetes/Billete_50000_pesos_Gabriel.jpg"
+                alt="Billete de 50.000 pesos actualizado"
+                draggable="false"
+              />
+              <!-- Capa de efectos ópticos -->
+              <div class="bill-fx" id="bill-fx">
+                <div class="fx-watermark" title="Marca de agua">50 · GABO</div>
+                <div class="fx-thread"></div>
+                <div class="fx-hummingbird"></div>
+                <div class="fx-glare" id="fx-glare"></div>
+              </div>
+              <!-- Pines interactivos -->
+              <div class="bill-pins" id="bill-pins"></div>
+            </div>
+          </div>
+
+          <div class="lab-info" id="lab-info">
+            <div class="lab-badge" id="lab-step">
+              PASO 1 · EXPLORA EL BILLETE
+            </div>
+            <h3 id="lab-title">Toca un punto brillante sobre el billete</h3>
+            <p id="lab-desc">
+              Usa los botones superiores para poner el billete <b>a trasluz</b>,
+              encender la <b>luz UV</b> o inclinarlo con el cursor para observar
+              los cambios de color.
+            </p>
+            <div class="lab-tip" id="lab-tip">
+              💡 <b>Dato clave:</b> Aunque cambie el personaje o el valor
+              ($2.000 a $100.000), todos los billetes colombianos comparten las
+              mismas 5 pruebas de verificación.
+            </div>
+          </div>
+        </div>
+
+        <!-- Guía universal aplicable a TODOS los billetes -->
+        <div class="universal-guide">
+          <h3>
+            ¿Qué verificar en TODOS los billetes para saber si son auténticos?
+          </h3>
+          <p class="hint" style="margin: 0 0 12px; text-align: left">
+            El Banco de la República recomienda aplicar siempre estos
+            <b>5 pasos universales</b> en cualquier denominación:
+          </p>
+          <div class="steps-grid">
+            <article class="step-card" data-jump="relieve">
+              <span class="step-num">1. MIRE</span>
+              <h4>Papel algodón y colores nítidos</h4>
+              <p>
+                Observa la textura firme del papel 100 % algodón, los retratos
+                definidos, los paisajes y las cintas de seguridad sin borrones
+                ni pixelado.
+              </p>
+            </article>
+            <article class="step-card" data-jump="relieve">
+              <span class="step-num">2. TOQUE</span>
+              <h4>Alto relieve perceptible</h4>
+              <p>
+                Pasa los dedos sobre los retratos principales, el texto
+                <i>«BANCO DE LA REPÚBLICA»</i>, los números grandes y las marcas
+                táctiles para personas con discapacidad visual.
+              </p>
+            </article>
+            <article class="step-card" data-jump="marca_agua">
+              <span class="step-num">3. LEVANTE</span>
+              <h4>Marca de agua e hilo a trasluz</h4>
+              <p>
+                Pon el billete contra la luz: debes ver el rostro del personaje
+                con efecto 3D, el número de la denominación, el hilo continuo y
+                la imagen coincidente completa.
+              </p>
+            </article>
+            <article class="step-card" data-jump="colibri">
+              <span class="step-num">4. GIRE</span>
+              <h4>Cambio de color y movimiento</h4>
+              <p>
+                Inclina el billete: el elemento con tinta óptica cambia de color
+                (verde a azul o cobre a verde) y la cinta de seguridad muestra
+                brillo dinámico.
+              </p>
+            </article>
+            <article class="step-card" data-jump="uv">
+              <span class="step-num">5. COMPRUEBE</span>
+              <h4>Luz ultravioleta y microtextos</h4>
+              <p>
+                Bajo luz UV el papel permanece oscuro mientras brillan fibrillas
+                y tintas fluorescentes; con lupa se leen microtextos nítidos en
+                varias zonas.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="shelf" id="fisica">
+        <h2>Mesa numismática interactiva</h2>
+        <p class="hint" style="margin-top: -4px">
+          Arrastra, lanza o haz clic sobre una pieza para voltearla.
+        </p>
+        <div class="arena" id="arena"></div>
+        <button class="btn" id="soltar">Soltar piezas</button>
+        <button class="btn" id="limpiar">Limpiar mesa</button>
       </section>
     </main>
     <div class="modal" id="modal"><div class="panel" id="panel"></div></div>

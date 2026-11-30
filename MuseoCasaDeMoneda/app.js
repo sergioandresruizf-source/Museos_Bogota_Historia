@@ -111,8 +111,8 @@ const IMAGENES = {
     r: "billetes/billete_5000_pesos_oro_Rafael_nuñez_Reverso.jpg",
   },
   billete_50000_gabo_2016: {
-    a: "billetes/Billete_50000_pesos_Gabriel.png",
-    r: "billetes/Billete_50000_pesos_Gabriel_Reverso.png",
+    a: "billetes/Billete_50000_pesos_Gabriel.jpg",
+    r: "billetes/Billete_50000_pesos_Gabriel_Reverso.jpg",
   },
   billete_2000_debora_arango_2016: {
     a: "billetes/Billete_de_2.000_Pesos_Débora_Arango_y_Caño_Cristales.jpg",
@@ -161,6 +161,209 @@ const IMAGENES = {
     r: "monedas/27.2.png",
   },
   moneda_200_pesos_2005: { a: "monedas/28.png", r: "monedas/28.2.png" },
+  // ===== ÍTEMS 52 A 101 =====
+  moneda_1_centavo_cuproniquel_1918: {
+    a: "monedasNew/1_Centavo_—_Libertad_en_Cuproníquel_(1918–1948)_Anverso.png",
+    r: "monedasNew/1_Centavo_—_Libertad_en_Cuproníquel_(1918–1948)_Reverso.png",
+  },
+  moneda_1_decimo_real_nueva_granada_1847: {
+    a: "monedasNew/1_Décimo_de_Real_—_Cobre_de_la_Nueva_Granada_(1847–1848)_Anverso.png",
+    r: "monedasNew/1_Décimo_de_Real_—_Cobre_de_la_Nueva_Granada_(1847–1848)_Reverso.png",
+  },
+  moneda_1_escudo_oro_gran_colombia_1823: {
+    a: "monedasNew/1_Escudo_de_Oro_—_Gran_Colombia_(1823–1836)_anverso.png",
+    r: "monedasNew/1_Escudo_de_Oro_—_Gran_Colombia_(1823–1836)_reverso.png",
+  },
+  moneda_1_peso_plata_pinilla_1956: {
+    // NOTA: Falta el archivo _Anverso.png en monedasNew; se usa _Reverso.png provisionalmente
+    a: "monedasNew/1_Peso_de_Plata_«El_Peso_de_Pinilla»_—_Bicentenario_Casa_de_Moneda_(1956)_Reverso.png",
+    r: "monedasNew/1_Peso_de_Plata_«El_Peso_de_Pinilla»_—_Bicentenario_Casa_de_Moneda_(1956)_Reverso.png",
+  },
+  moneda_1_peso_plata_eeuu_colombia_1862: {
+    // Reutiliza monedas/19.png (Medio Peso / 1 Peso Estados Unidos de Colombia) ya que no está en monedasNew
+    a: "monedas/19.png",
+    r: "monedas/19.2.png",
+  },
+  moneda_1_peso_decagonal_bolivar_1967: {
+    a: "monedasNew/1_Peso_Decagonal_—_Simón_Bolívar_(1967)_Anverso.png",
+    r: "monedasNew/1_Peso_Decagonal_—_Simón_Bolívar_(1967)_Reverso.png",
+  },
+  moneda_1000_biodiversidad_tortuga_2012: {
+    a: "monedasNew/1.000_Pesos_Biodiversidad_—_Tortuga_Caguama_(2012–presente)_Anverso.png",
+    r: "monedasNew/1.000_Pesos_Biodiversidad_—_Tortuga_Caguama_(2012–presente)_Reverso.png",
+  },
+  moneda_1500_oro_50_anos_banrep_1973: {
+    a: "monedasNew/1.500_Pesos_de_Oro_—_50_Años_del_Banrep_y_Museo_del_Oro_(1973)_Anverso.png",
+    r: "monedasNew/1.500_Pesos_de_Oro_—_50_Años_del_Banrep_y_Museo_del_Oro_(1973)_Reverso.png",
+  },
+  moneda_10_reales_1_peso_nueva_granada_1847: {
+    a: "monedasNew/10_Reales_(1_Peso)_—_República_de_la_Nueva_Granada_(1847–1849)_Anverso.png",
+    r: "monedasNew/10_Reales_(1_Peso)_—_República_de_la_Nueva_Granada_(1847–1849)_Reverso.png",
+  },
+  moneda_10000_conmemorativa_maracaibo_2023: {
+    a: "monedasNew/10.000_Pesos_Conmemorativa_—_200_Años_Batalla_Naval_del_Lago_de_Maracaibo_(2023)_Anverso.png",
+    r: "monedasNew/10.000_Pesos_Conmemorativa_—_200_Años_Batalla_Naval_del_Lago_de_Maracaibo_(2023)_Reverso.png",
+  },
+  moneda_100_biodiversidad_frailejon_2012: {
+    a: "monedasNew/100_Pesos_Biodiversidad_—_Frailejón_de_los_Páramos_(2012–presente)_Anverso.png",
+    r: "monedasNew/100_Pesos_Biodiversidad_—_Frailejón_de_los_Páramos_(2012–presente)_Reverso.png",
+  },
+  moneda_100_escudo_bronce_aluminio_1992: {
+    a: "monedasNew/100_Pesos_—_Escudo_de_Colombia_en_Bronce-Aluminio_(1992–2012)_Anverso.png",
+    r: "monedasNew/100_Pesos_—_Escudo_de_Colombia_en_Bronce-Aluminio_(1992–2012)_Reverso.png",
+  },
+  moneda_2_cuartos_centavos_1881: {
+    a: "monedasNew/2_cuartos_Centavos_—_Estados_Unidos_de_Colombia_(1881)_Anverso.png",
+    r: "monedasNew/2_cuartos_Centavos_—_Estados_Unidos_de_Colombia_(1881)_Reverso.png",
+  },
+  moneda_2_escudos_felipe_iv_macuquina: {
+    a: "monedasNew/2_Escudos_de_Felipe_IV_—_Macuquina_de_Oro_anverso.png",
+    r: "monedasNew/2_Escudos_de_Felipe_IV_—_Macuquina_de_Oro_reverso.png",
+  },
+  moneda_2_reales_fernando_vii_popayan_1810: {
+    a: "monedasNew/2_Reales_de_Fernando_VII_—_Moneda_Realista_de_Popayán_(1810–1820)_anverso.png",
+    r: "monedasNew/2_Reales_de_Fernando_VII_—_Moneda_Realista_de_Popayán_(1810–1820)_reverso.png",
+  },
+  moneda_20_centavos_plata_santander_1945: {
+    a: "monedasNew/20_Centavos_de_Plata_—_Francisco_de_Paula_Santander_(1945–1951)_Anverso.png",
+    r: "monedasNew/20_Centavos_de_Plata_—_Francisco_de_Paula_Santander_(1945–1951)_Reverso.png",
+  },
+  moneda_20_pesos_bolivar_1982: {
+    a: "monedasNew/20_Pesos_—_Simón_Bolívar_(1982–1989)_Anverso.png",
+    r: "monedasNew/20_Pesos_—_Simón_Bolívar_(1982–1989)_Reverso.png",
+  },
+  moneda_200_biodiversidad_guacamaya_2012: {
+    a: "monedasNew/200_Pesos_Biodiversidad_—_Guacamaya_Bandera_(2012–presente)_Anverso.png",
+    r: "monedasNew/200_Pesos_Biodiversidad_—_Guacamaya_Bandera_(2012–presente)_Reverso.png",
+  },
+  moneda_5_pesos_congreso_eucaristico_1968: {
+    a: "monedasNew/5_Pesos_Conmemorativos_—_XXXIX_Congreso_Eucarístico_Internacional_(1968)_Anverso.png",
+    r: "monedasNew/5_Pesos_Conmemorativos_—_XXXIX_Congreso_Eucarístico_Internacional_(1968)_Reverso.png",
+  },
+  moneda_50_centavos_plata_bolivar_1912: {
+    a: "monedasNew/50_Centavos_de_Plata_—_Simón_Bolívar_(1912–1933)_Anverso.png",
+    r: "monedasNew/50_Centavos_de_Plata_—_Simón_Bolívar_(1912–1933)_Reverso.png",
+  },
+  moneda_50_biodiversidad_oso_anteojos_2012: {
+    a: "monedasNew/50_Pesos_Biodiversidad_—_Oso_de_Anteojos_(2012–presente)_Anverso.png",
+    r: "monedasNew/50_Pesos_Biodiversidad_—_Oso_de_Anteojos_(2012–presente)_Reverso.png",
+  },
+  moneda_50_escudo_alpaca_1989: {
+    a: "monedasNew/50_Pesos_—_Escudo_de_Colombia_en_Alpaca_(1989–2012)_Anverso.png",
+    r: "monedasNew/50_Pesos_—_Escudo_de_Colombia_en_Alpaca_(1989–2012)_Reverso.png",
+  },
+  moneda_500_biodiversidad_rana_cristal_2012: {
+    a: "monedasNew/500_Pesos_Biodiversidad_—_Rana_de_Cristal_(2012–presente)_Anverso.png",
+    r: "monedasNew/500_Pesos_Biodiversidad_—_Rana_de_Cristal_(2012–presente)_Reverso.png",
+  },
+  moneda_8_reales_columnarios_carlos_iii_1762: {
+    a: "monedasNew/8_Reales_Columnarios_de_Carlos_III_(1762–1770)_anverso.png",
+    r: "monedasNew/8_Reales_Columnarios_de_Carlos_III_(1762–1770)_reverso.png",
+  },
+  moneda_8_reales_felipe_v_santafe: {
+    a: "monedasNew/8_Reales_de_Felipe_V_—_Macuquina_de_Plata_(Santafé)_anverso.png",
+    r: "monedasNew/8_Reales_de_Felipe_V_—_Macuquina_de_Plata_(Santafé)_reverso.png",
+  },
+  moneda_cuarto_real_cuartillo_felipe_iii: {
+    a: "monedasNew/cuarto_Real_Cuartillo_-_Philip_III_anverso.png",
+    r: "monedasNew/cuarto_Real_Cuartillo_-_Philip_III_reverso.png",
+  },
+  billete_1_peso_oro_banrep_caldas_1923: {
+    a: "billetesNew/1_Peso_Oro_—_Primera_Emisión_Definitiva_del_Banrep_(1923,_Francisco_José_de_Caldas)_Anverso.jpg",
+    r: "billetesNew/1_Peso_Oro_—_Primera_Emisión_Definitiva_del_Banrep_(1923,_Francisco_José_de_Caldas)_Reverso.jpg",
+  },
+  billete_1_peso_oro_boyaca_1953: {
+    a: "billetesNew/1_Peso_Oro_—_Puente_de_Boyacá,_Bolívar_y_Santander_(1953)_Anverso.jpg",
+    r: "billetesNew/1_Peso_Oro_—_Puente_de_Boyacá,_Bolívar_y_Santander_(1953)_Reverso.jpg",
+  },
+  billete_1_peso_certificado_plata_1932: {
+    a: "billetesNew/1_Peso_Plata_—_Certificado_de_Plata_del_Banrep_(1932)_Anverso.jpg",
+    r: "billetesNew/1_Peso_Plata_—_Certificado_de_Plata_del_Banrep_(1932)_Reverso.jpg",
+  },
+  billete_1_peso_banco_nacional_1888: {
+    a: "billetesNew/1_Peso_—_Banco_Nacional_de_la_República_de_Colombia_(1888–1895)_Anverso.jpg",
+    r: "billetesNew/1_Peso_—_Banco_Nacional_de_la_República_de_Colombia_(1888–1895)_Reverso.jpg",
+  },
+  billete_1_peso_banco_nacional_eeuu_1881: {
+    a: "billetesNew/1_Peso_—_Banco_Nacional_de_los_Estados_Unidos_de_Colombia_(1881)_Anverso.jpg",
+    r: "billetesNew/1_Peso_—_Banco_Nacional_de_los_Estados_Unidos_de_Colombia_(1881)_Reverso.jpg",
+  },
+  billete_1000_oro_galan_narino_1979: {
+    a: "billetesNew/1.000_Pesos_Oro_—_José_Antonio_Galán_y_Palacio_de_Nariño_(1979)_Anverso.jpg",
+    r: "billetesNew/1.000_Pesos_Oro_—_José_Antonio_Galán_y_Palacio_de_Nariño_(1979)_Reverso.jpg",
+  },
+  billete_10_centavos_1_real_banco_nacional_1888: {
+    a: "billetesNew/10_Centavos_1_Real_—_Banco_Nacional_de_la_República_de_Colombia_(1888–1893)_Anverso.jpg",
+    r: "billetesNew/10_Centavos_1_Real_—_Banco_Nacional_de_la_República_de_Colombia_(1888–1893)_Reverso.jpg",
+  },
+  billete_10_centavos_guerra_mil_dias_1900: {
+    a: "billetesNew/10_Centavos_—_Guerra_de_los_Mil_Días_(1900)_Anverso.jpg",
+    r: "billetesNew/10_Centavos_—_Guerra_de_los_Mil_Días_(1900)_Reverso.jpg",
+  },
+  billete_10_pesos_oro_narino_1941: {
+    a: "billetesNew/10_Pesos_Oro_—_Antonio_Nariño_(1941–1963)_Anverso.jpg",
+    r: "billetesNew/10_Pesos_Oro_—_Antonio_Nariño_(1941–1963)_Reverso.jpg",
+  },
+  billete_10_pesos_oro_narino_san_agustin_1963: {
+    a: "billetesNew/10_Pesos_Oro_—_Antonio_Nariño_y_Parque_Arqueológico_de_San_Agustín_(1963–1980)_Anverso.jpg",
+    r: "billetesNew/10_Pesos_Oro_—_Antonio_Nariño_y_Parque_Arqueológico_de_San_Agustín_(1963–1980)_Reverso.jpg",
+  },
+  billete_10_pesos_emergencia_mil_dias_1900: {
+    a: "billetesNew/10_Pesos_—_Billete_de_Emergencia_Guerra_de_los_Mil_Días_(1900,_1._emisión)_Anverso.jpg",
+    r: "billetesNew/10_Pesos_—_Billete_de_Emergencia_Guerra_de_los_Mil_Días_(1900,_1._emisión)_Reverso.jpg",
+  },
+  billete_100_oro_banrep_santander_1923: {
+    a: "billetesNew/100_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Santander_gran_formato)_Anverso.jpg",
+    r: "billetesNew/100_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Santander_gran_formato)_Reverso.jpg",
+  },
+  billete_100_oro_santander_uniforme_1953: {
+    a: "billetesNew/100_Pesos_Oro_—_Santander_en_Uniforme_Militar_y_Libertad_(1953)_Anverso.jpg",
+    r: "billetesNew/100_Pesos_Oro_—_Santander_en_Uniforme_Militar_y_Libertad_(1953)_Reverso.jpg",
+  },
+  billete_100_oro_santander_capitolio_1977: {
+    a: "billetesNew/100_Pesos_Oro_—_Santander_y_Capitolio_Nacional_de_Bogotá_(1977–1980)_Anverso.jpg",
+    r: "billetesNew/100_Pesos_Oro_—_Santander_y_Capitolio_Nacional_de_Bogotá_(1977–1980)_Reverso.jpg",
+  },
+  billete_100_junta_amortizacion_1904: {
+    a: "billetesNew/100_Pesos_—_Junta_Nacional_de_Amortización_(1904)_Anverso.jpg",
+    r: "billetesNew/100_Pesos_—_Junta_Nacional_de_Amortización_(1904)_Reverso.jpg",
+  },
+  billete_100000_lleras_cocora_2016: {
+    a: "billetesNew/100.000_Pesos_(Familia_Biodiversidad)_—_Carlos_Lleras_Restrepo_y_Valle_de_Cocora_(2016–presente)_Anverso.jpg",
+    r: "billetesNew/100.000_Pesos_(Familia_Biodiversidad)_—_Carlos_Lleras_Restrepo_y_Valle_de_Cocora_(2016–presente)_Reverso.jpg",
+  },
+  billete_2_oro_serie_clasica_torres_1926: {
+    a: "billetesNew/2_Pesos_Oro_—_Primera_Serie_Clásica_del_Banrep_(1926,_Camilo_Torres)_Anverso.jpg",
+    r: "billetesNew/2_Pesos_Oro_—_Primera_Serie_Clásica_del_Banrep_(1926,_Camilo_Torres)_Reverso.jpg",
+  },
+  billete_20_oro_caldas_barranquilla: {
+    a: "billetesNew/20_Pesos_Oro_—_Caldas_y_Antiguo_Edificio_del_Banrep_en_Barranquilla_Anverso.jpg",
+    r: "billetesNew/20_Pesos_Oro_—_Caldas_y_Antiguo_Edificio_del_Banrep_en_Barranquilla_Reverso.jpg",
+  },
+  billete_20_oro_caldas_museo_oro_1966: {
+    a: "billetesNew/20_Pesos_Oro_—_Francisco_José_de_Caldas_y_Museo_del_Oro_(1966–1983)_Anverso.jpg",
+    r: "billetesNew/20_Pesos_Oro_—_Francisco_José_de_Caldas_y_Museo_del_Oro_(1966–1983)_Reverso.jpg",
+  },
+  billete_200_oro_bolivar_cafe_1974: {
+    a: "billetesNew/200_Pesos_Oro_—_Simón_Bolívar_y_el_Recolector_de_Café_(1974–1982)_Anverso.jpg",
+    r: "billetesNew/200_Pesos_Oro_—_Simón_Bolívar_y_el_Recolector_de_Café_(1974–1982)_Reverso.jpg",
+  },
+  billete_5000_biodiversidad_silva_paramos_2016: {
+    a: "billetesNew/5.000_Pesos_(Familia_Biodiversidad)_—_José_Asunción_Silva_y_los_Páramos_(2016–presente)_Anverso.jpg",
+    r: "billetesNew/5.000_Pesos_(Familia_Biodiversidad)_—_José_Asunción_Silva_y_los_Páramos_(2016–presente)_Reverso.jpg",
+  },
+  billete_50_oro_banrep_sucre_1923: {
+    a: "billetesNew/50_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Antonio_José_de_Sucre)_Anverso.jpg",
+    r: "billetesNew/50_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Antonio_José_de_Sucre)_Reverso.jpg",
+  },
+  billete_500_oro_banrep_bolivar_1923: {
+    a: "billetesNew/500_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Simón_Bolívar)_Anverso.jpg",
+    r: "billetesNew/500_Pesos_Oro_—_Primera_Emisión_del_Banrep_(1923,_Simón_Bolívar)_Reverso.jpg",
+  },
+  billete_500_oro_bolivar_zipaquira_1968: {
+    a: "billetesNew/500_Pesos_Oro_—_Simón_Bolívar_y_Catedral_de_Sal_de_Zipaquirá_(1968–1971)_Anverso.jpg",
+    r: "billetesNew/500_Pesos_Oro_—_Simón_Bolívar_y_Catedral_de_Sal_de_Zipaquirá_(1968–1971)_Reverso.jpg",
+  },
 };
 
 const ITEMS = [
@@ -778,7 +981,611 @@ const ITEMS = [
     h: "Muestra la denominación en una cara y un diseño geométrico de líneas y formas en la otra, con el año 2005 visible, como parte de las monedas de uso cotidiano.",
     cu: "Prioriza formas abstractas y facilita distinguir la denominación, aportando menos información histórica directa que las monedas conmemorativas.",
   },
+  // ===== ÍTEMS 52 A 101 =====
+  {
+    id: "moneda_1_centavo_cuproniquel_1918",
+    t: "coin",
+    n: "1 Centavo — Libertad en Cuproníquel (1918–1948)",
+    c: "#d9d2c0",
+    a: ["1", "CENTAVO"],
+    r: ["🗽", "1918-48"],
+    date: "1918–1948",
+    by: "República de Colombia; emisión o acuñación oficial",
+    h: "Emisión fraccionaria colombiana acuñada en cuproníquel con la alegoría de la Libertad, cuyos motivos y denominación permiten estudiar su circulación cotidiana y la evolución del diseño monetario de la primera mitad del siglo XX.",
+    cu: "Funciona como documento histórico de época; en los archivos suministrados no se registra censura ni prohibición específica sobre esta pieza.",
+  },
+  {
+    id: "moneda_1_decimo_real_nueva_granada_1847",
+    t: "coin",
+    n: "1 Décimo de Real — Cobre de la Nueva Granada (1847–1848)",
+    c: "#c9b37e",
+    a: ["1/10", "REAL"],
+    r: ["🪙", "1847-48"],
+    date: "1847–1848",
+    by: "República de la Nueva Granada; emisión monetaria oficial del periodo",
+    h: "Moneda de cobre situada en una etapa de transformación política e institucional posterior a la Independencia, vinculada a los cambios en la organización del Estado neogranadino y sus sistemas monetarios.",
+    cu: "Conserva denominaciones y símbolos propios de la transición monetaria de mediados del siglo XIX, sin registros de censura.",
+  },
+  {
+    id: "moneda_1_escudo_oro_gran_colombia_1823",
+    t: "coin",
+    n: "1 Escudo de Oro — Gran Colombia (1823–1836)",
+    c: "#ffd166",
+    a: ["1", "ESCUDO"],
+    r: ["🇨🇴", "1823-36"],
+    date: "1823–1836",
+    by: "República de Colombia (Gran Colombia); acuñación oficial del periodo",
+    h: "Pieza de oro acuñada durante la Gran Colombia en una etapa de consolidación institucional posterior a la Independencia, reflejando la reorganización del Estado y su sistema de acuñación.",
+    cu: "Documenta la transición monetaria tras la Independencia; no se registran censuras o prohibiciones sobre su diseño.",
+  },
+  {
+    id: "moneda_1_peso_plata_pinilla_1956",
+    t: "coin",
+    n: "1 Peso de Plata «El Peso de Pinilla» — Bicentenario Casa de Moneda (1956)",
+    c: "#d9d2c0",
+    a: ["1", "PESO PLATA"],
+    r: ["🏛", "1956"],
+    date: "1956",
+    by: "República de Colombia; emisión conmemorativa oficial",
+    h: "Emisión conmemorativa en plata de 1956 por el Bicentenario de la Casa de Moneda, conocida popularmente como 'El Peso de Pinilla', que refleja los símbolos institucionales de mediados del siglo XX.",
+    cu: "Conserva el testimonio material de la conmemoración bicentenaria de la ceca nacional, sin censuras documentadas en el archivo.",
+  },
+  {
+    id: "moneda_1_peso_plata_eeuu_colombia_1862",
+    t: "coin",
+    n: "1 Peso de Plata — Estados Unidos de Colombia (1862–1868)",
+    c: "#d9d2c0",
+    a: ["1", "PESO"],
+    r: ["🥈", "1862-68"],
+    date: "1862–1868",
+    by: "Estados Unidos de Colombia; emisión oficial del periodo",
+    h: "Moneda de plata emitida bajo el régimen federal de los Estados Unidos de Colombia, testimonio de las reformas políticas y monetarias de la década de 1860.",
+    cu: "Refleja la identidad simbólica del periodo federal colombiano; no se documenta censura ni restricción sobre esta emisión.",
+  },
+  {
+    id: "moneda_1_peso_decagonal_bolivar_1967",
+    t: "coin",
+    n: "1 Peso Decagonal — Simón Bolívar (1967)",
+    c: "#d9d2c0",
+    a: ["1", "PESO"],
+    r: ["⭐", "1967"],
+    date: "1967",
+    by: "República de Colombia; emisión o acuñación oficial",
+    h: "Moneda de un peso de formato decagonal (diez lados) con la efigie de Simón Bolívar, integrando la figura del Libertador en la identidad visual del circulante cotidiano de finales de los años sesenta.",
+    cu: "Destaca por su geometría decagonal distintiva y su función como soporte de memoria pública, sin censura registrada.",
+  },
+  {
+    id: "moneda_1000_biodiversidad_tortuga_2012",
+    t: "coin",
+    n: "1.000 Pesos Biodiversidad — Tortuga Caguama (2012–presente)",
+    c: "#ffd166",
+    a: ["1.000", "PESOS"],
+    r: ["🐢", "CAGUAMA"],
+    date: "2012–presente",
+    by: "Banco de la República; emisión oficial de la familia de biodiversidad",
+    h: "Pertenece a la familia de monedas de biodiversidad puesta en circulación desde 2012, dedicada a la tortuga caguama para difundir el reconocimiento de especies y ecosistemas colombianos.",
+    cu: "Utiliza el soporte monetario cotidiano para promover el patrimonio natural del país, sin restricciones ni censura.",
+  },
+  {
+    id: "moneda_1500_oro_50_anos_banrep_1973",
+    t: "coin",
+    n: "1.500 Pesos de Oro — 50 Años del Banrep y Museo del Oro (1973)",
+    c: "#ffd166",
+    a: ["1.500", "PESOS ORO"],
+    r: ["🏺", "1973"],
+    date: "1973",
+    by: "Banco de la República; emisión oficial conmemorativa",
+    h: "Emisión conmemorativa de oro acuñada en 1973 para celebrar los 50 años de fundación del Banco de la República y el patrimonio del Museo del Oro.",
+    cu: "Combina el valor numismático del oro con la celebración institucional del banco emisor y la orfebrería prehispánica.",
+  },
+  {
+    id: "moneda_10_reales_1_peso_nueva_granada_1847",
+    t: "coin",
+    n: "10 Reales (1 Peso) — República de la Nueva Granada (1847–1849)",
+    c: "#d9d2c0",
+    a: ["10", "REALES"],
+    r: ["⚖", "1847-49"],
+    date: "1847–1849",
+    by: "República de la Nueva Granada; emisión monetaria oficial del periodo",
+    h: "Pieza equivalente a un peso emitida durante la transición al sistema decimal en la República de la Nueva Granada, reflejando la reorganización del Estado y su estructura monetaria.",
+    cu: "Evidencia el paso histórico entre el sistema colonial de reales y la consolidación del peso como unidad monetaria.",
+  },
+  {
+    id: "moneda_10000_conmemorativa_maracaibo_2023",
+    t: "coin",
+    n: "10.000 Pesos Conmemorativa — 200 Años Batalla Naval del Lago de Maracaibo (2023)",
+    c: "#d9d2c0",
+    a: ["10.000", "PESOS"],
+    r: ["⛵", "2023"],
+    date: "2023",
+    by: "Banco de la República / República de Colombia; emisión conmemorativa oficial",
+    h: "Moneda conmemorativa emitida en 2023 al cumplirse el bicentenario de la Batalla Naval del Lago de Maracaibo (1823), episodio decisivo en la consolidación de la Independencia.",
+    cu: "Convierte una efeméride naval e histórica en pieza de memoria pública y colección numismática.",
+  },
+  {
+    id: "moneda_100_biodiversidad_frailejon_2012",
+    t: "coin",
+    n: "100 Pesos Biodiversidad — Frailejón de los Páramos (2012–presente)",
+    c: "#c9b37e",
+    a: ["100", "PESOS"],
+    r: ["🌱", "FRAILEJÓN"],
+    date: "2012–presente",
+    by: "Banco de la República; emisión oficial de la familia de biodiversidad",
+    h: "Moneda de cien pesos de la serie de biodiversidad dedicada al frailejón, especie emblemática de los páramos colombianos y fundamental para la regulación hídrica.",
+    cu: "Integra la educación ambiental y la conservación de ecosistemas de alta montaña en el efectivo de uso diario.",
+  },
+  {
+    id: "moneda_100_escudo_bronce_aluminio_1992",
+    t: "coin",
+    n: "100 Pesos — Escudo de Colombia en Bronce-Aluminio (1992–2012)",
+    c: "#c9b37e",
+    a: ["100", "PESOS"],
+    r: ["🛡", "1992-2012"],
+    date: "1992–2012",
+    by: "República de Colombia; acuñación oficial",
+    h: "Moneda de cien pesos acuñada en aleación de bronce-aluminio entre 1992 y 2012 con el Escudo Nacional, pieza habitual de las transacciones cotidianas durante dos décadas.",
+    cu: "Representa el diseño institucional previo a la introducción de la familia de biodiversidad en 2012.",
+  },
+  {
+    id: "moneda_2_cuartos_centavos_1881",
+    t: "coin",
+    n: "2 cuartos Centavos — Estados Unidos de Colombia (1881)",
+    c: "#c9b37e",
+    a: ["2/4", "CENTAVOS"],
+    r: ["🪙", "1881"],
+    date: "1881",
+    by: "Estados Unidos de Colombia; emisión oficial del periodo",
+    h: "Pieza fraccionaria de baja denominación emitida en 1881 bajo los Estados Unidos de Colombia, destinada a facilitar intercambios menudos en el comercio local.",
+    cu: "Documenta las subdivisiones fraccionarias del sistema decimal durante el periodo federal.",
+  },
+  {
+    id: "moneda_2_escudos_felipe_iv_macuquina",
+    t: "coin",
+    n: "2 Escudos de Felipe IV — Macuquina de Oro",
+    c: "#ffd166",
+    a: ["2", "ESCUDOS"],
+    r: ["👑", "MACUQUINA"],
+    date: "Siglo XVII (reinado de Felipe IV)",
+    by: "Autoridad emisora monárquica española; acuñación colonial",
+    h: "Moneda macuquina de oro acuñada de forma artesanal a golpe de martillo durante el periodo colonial bajo el reinado de Felipe IV, testimonio de las formas de intercambio hispánicas.",
+    cu: "Su forma irregular es característica de las acuñaciones macuquinas coloniales antes de la mecanización con prensa de volante.",
+  },
+  {
+    id: "moneda_2_reales_fernando_vii_popayan_1810",
+    t: "coin",
+    n: "2 Reales de Fernando VII — Moneda Realista de Popayán (1810–1820)",
+    c: "#d9d2c0",
+    a: ["2", "REALES"],
+    r: ["👑", "POPAYÁN"],
+    date: "1810–1820",
+    by: "Autoridad emisora monárquica española; ceca realista de Popayán",
+    h: "Acuñada en la Casa de Moneda de Popayán durante los años de transición y conflicto independentista (1810–1820), reafirmando la continuidad del sistema monetario realista en esa plaza.",
+    cu: "Evidencia la coexistencia y disputa monetaria entre cecas realistas y emisiones patriotas durante las guerras de Independencia.",
+  },
+  {
+    id: "moneda_20_centavos_plata_santander_1945",
+    t: "coin",
+    n: "20 Centavos de Plata — Francisco de Paula Santander (1945–1951)",
+    c: "#d9d2c0",
+    a: ["20", "CENTAVOS"],
+    r: ["🎖", "1945-51"],
+    date: "1945–1951",
+    by: "República de Colombia; acuñación oficial",
+    h: "Moneda de plata de veinte centavos con el perfil de Francisco de Paula Santander, consolidando la presencia de los próceres de la Independencia en la moneda fraccionaria de mediados del siglo XX.",
+    cu: "Muestra el uso de plata en denominaciones fraccionarias antes de su sustitución por aleaciones industriales.",
+  },
+  {
+    id: "moneda_20_pesos_bolivar_1982",
+    t: "coin",
+    n: "20 Pesos — Simón Bolívar (1982–1989)",
+    c: "#ffd166",
+    a: ["20", "PESOS"],
+    r: ["⭐", "1982-89"],
+    date: "1982–1989",
+    by: "República de Colombia; acuñación oficial",
+    h: "Moneda de veinte pesos con la efigie de Simón Bolívar emitida en la década de 1980, parte de la familia metálica que acompañó el crecimiento nominal de la economía.",
+    cu: "Conserva la representación clásica del Libertador en piezas de circulación masiva de los años ochenta.",
+  },
+  {
+    id: "moneda_200_biodiversidad_guacamaya_2012",
+    t: "coin",
+    n: "200 Pesos Biodiversidad — Guacamaya Bandera (2012–presente)",
+    c: "#d9d2c0",
+    a: ["200", "PESOS"],
+    r: ["🦜", "GUACAMAYA"],
+    date: "2012–presente",
+    by: "Banco de la República; emisión oficial de la familia de biodiversidad",
+    h: "Moneda de doscientos pesos de la familia de biodiversidad dedicada a la guacamaya bandera (Ara macao), destacando la avifauna y riqueza ecológica del país.",
+    cu: "Difunde símbolos del patrimonio natural colombiano en las transacciones cotidianas desde 2012.",
+  },
+  {
+    id: "moneda_5_pesos_congreso_eucaristico_1968",
+    t: "coin",
+    n: "5 Pesos Conmemorativos — XXXIX Congreso Eucarístico Internacional (1968)",
+    c: "#d9d2c0",
+    a: ["5", "PESOS"],
+    r: ["✝", "1968"],
+    date: "1968",
+    by: "República de Colombia; emisión conmemorativa oficial",
+    h: "Moneda conmemorativa de cinco pesos acuñada en 1968 con motivo del XXXIX Congreso Eucarístico Internacional celebrado en Bogotá, evento de gran relevancia histórica y social.",
+    cu: "Refleja la vinculación entre acontecimientos religiosos e institucionales de proyección internacional y la acuñación oficial.",
+  },
+  {
+    id: "moneda_50_centavos_plata_bolivar_1912",
+    t: "coin",
+    n: "50 Centavos de Plata — Simón Bolívar (1912–1933)",
+    c: "#d9d2c0",
+    a: ["50", "CENTAVOS"],
+    r: ["🥈", "1912-33"],
+    date: "1912–1933",
+    by: "República de Colombia; acuñación oficial",
+    h: "Moneda de plata de cincuenta centavos con el perfil de Simón Bolívar emitida entre 1912 y 1933, pieza clave de la estabilización monetaria tras la Guerra de los Mil Días.",
+    cu: "Representa el retorno a la acuñación metálica respaldada en plata a comienzos del siglo XX.",
+  },
+  {
+    id: "moneda_50_biodiversidad_oso_anteojos_2012",
+    t: "coin",
+    n: "50 Pesos Biodiversidad — Oso de Anteojos (2012–presente)",
+    c: "#d9d2c0",
+    a: ["50", "PESOS"],
+    r: ["🐻", "OSO ANDINO"],
+    date: "2012–presente",
+    by: "Banco de la República; emisión oficial de la familia de biodiversidad",
+    h: "Moneda de cincuenta pesos de la familia de biodiversidad dedicada al oso de anteojos (Tremarctos ornatus), especie emblemática de los bosques andinos y páramos.",
+    cu: "Promueve el reconocimiento de la fauna silvestre nativa en la denominación metálica más baja de la serie actual.",
+  },
+  {
+    id: "moneda_50_escudo_alpaca_1989",
+    t: "coin",
+    n: "50 Pesos — Escudo de Colombia en Alpaca (1989–2012)",
+    c: "#d9d2c0",
+    a: ["50", "PESOS"],
+    r: ["🛡", "1989-2012"],
+    date: "1989–2012",
+    by: "República de Colombia; acuñación oficial",
+    h: "Moneda de cincuenta pesos acuñada en alpaca entre 1989 y 2012 con el Escudo Nacional, pieza de uso masivo durante más de veinte años.",
+    cu: "Antecede a la moneda de cincuenta pesos del oso de anteojos introducida con la serie de biodiversidad.",
+  },
+  {
+    id: "moneda_500_biodiversidad_rana_cristal_2012",
+    t: "coin",
+    n: "500 Pesos Biodiversidad — Rana de Cristal (2012–presente)",
+    c: "#c9b37e",
+    a: ["500", "PESOS"],
+    r: ["🐸", "RANA CRISTAL"],
+    date: "2012–presente",
+    by: "Banco de la República; emisión oficial de la familia de biodiversidad",
+    h: "Moneda bimetálica de quinientos pesos de la familia de biodiversidad dedicada a la rana de cristal, símbolo de la megadiversidad de anfibios en Colombia.",
+    cu: "Combina características bimetálicas de seguridad con la divulgación del patrimonio natural.",
+  },
+  {
+    id: "moneda_8_reales_columnarios_carlos_iii_1762",
+    t: "coin",
+    n: "8 Reales Columnarios de Carlos III (1762–1770)",
+    c: "#d9d2c0",
+    a: ["8", "REALES"],
+    r: ["🏛", "1762-70"],
+    date: "1762–1770",
+    by: "Autoridad emisora monárquica española; acuñación colonial",
+    h: "Moneda de plata de ocho reales tipo columnario acuñada durante el reinado de Carlos III, con las Columnas de Hércules y los dos hemisferios, divisa de referencia en el comercio imperial.",
+    cu: "Ejemplifica la estandarización técnica de las cecas coloniales hispanoamericanas en el siglo XVIII.",
+  },
+  {
+    id: "moneda_8_reales_felipe_v_santafe",
+    t: "coin",
+    n: "8 Reales de Felipe V — Macuquina de Plata (Santafé)",
+    c: "#d9d2c0",
+    a: ["8", "REALES"],
+    r: ["⚔", "SANTAFÉ"],
+    date: "Siglo XVIII (reinado de Felipe V)",
+    by: "Autoridad emisora monárquica española; ceca de Santafé",
+    h: "Macuquina de plata de ocho reales acuñada en la ceca de Santafé durante el reinado de Felipe V, testimonio de la producción monetaria local en el Nuevo Reino de Granada.",
+    cu: "Refleja las técnicas artesanales de acuñación colonial antes de la reforma monetaria borbónica.",
+  },
+  {
+    id: "moneda_cuarto_real_cuartillo_felipe_iii",
+    t: "coin",
+    n: "Cuarto Real Cuartillo — Felipe III",
+    c: "#c9b37e",
+    a: ["1/4", "REAL"],
+    r: ["👑", "FELIPE III"],
+    date: "Comienzos del siglo XVII (reinado de Felipe III)",
+    by: "Autoridad emisora monárquica española; acuñación colonial",
+    h: "Pieza fraccionaria de un cuarto de real (cuartillo) correspondiente al reinado de Felipe III, utilizada para transacciones cotidianas de menor cuantía en el periodo colonial temprano.",
+    cu: "Documenta la existencia de moneda menuda para el comercio diario desde los inicios de la acuñación hispánica.",
+  },
+  {
+    id: "billete_1_peso_oro_banrep_caldas_1923",
+    t: "note",
+    n: "1 Peso Oro — Primera Emisión Definitiva del Banrep (1923, Francisco José de Caldas)",
+    c: "#bfe3c0",
+    a: ["1", "PESO ORO"],
+    r: ["🔭", "1923"],
+    date: "1923",
+    by: "Banco de la República; primera emisión definitiva oficial",
+    h: "Billete de un peso oro perteneciente a la primera emisión definitiva del recién creado Banco de la República en 1923, con la efigie del sabio Francisco José de Caldas.",
+    cu: "Marca el inicio institucional del Banco de la República como emisor único y la consolidación del peso oro respaldado.",
+  },
+  {
+    id: "billete_1_peso_oro_boyaca_1953",
+    t: "note",
+    n: "1 Peso Oro — Puente de Boyacá, Bolívar y Santander (1953)",
+    c: "#bfe3c0",
+    a: ["1", "PESO ORO"],
+    r: ["🌉", "1953"],
+    date: "1953",
+    by: "Banco de la República / República de Colombia; emisión oficial",
+    h: "Billete de un peso oro emitido en 1953 que reúne las figuras de Simón Bolívar y Francisco de Paula Santander junto con el Puente de Boyacá, escenario decisivo de la Independencia.",
+    cu: "Articula los símbolos fundacionales de la República en una denominación de circulación masiva de mediados del siglo XX.",
+  },
+  {
+    id: "billete_1_peso_certificado_plata_1932",
+    t: "note",
+    n: "1 Peso Plata — Certificado de Plata del Banrep (1932)",
+    c: "#d9d2c0",
+    a: ["1", "PESO PLATA"],
+    r: ["📜", "1932"],
+    date: "1932",
+    by: "Banco de la República; emisión oficial",
+    h: "Certificado de plata por valor de un peso emitido por el Banco de la República en 1932, respaldado en metal plata en el contexto de los ajustes monetarios de la década de 1930.",
+    cu: "Muestra los instrumentos de respaldo metálico empleados por el banco emisor tras la crisis económica mundial de 1929.",
+  },
+  {
+    id: "billete_1_peso_banco_nacional_1888",
+    t: "note",
+    n: "1 Peso — Banco Nacional de la República de Colombia (1888–1895)",
+    c: "#ffe08a",
+    a: ["1", "PESO"],
+    r: ["🏦", "1888-95"],
+    date: "1888–1895",
+    by: "Banco Nacional de la República de Colombia",
+    h: "Billete de un peso emitido por el Banco Nacional durante la Regeneración (1888–1895), periodo de centralización de la emisión de papel moneda en Colombia.",
+    cu: "Documenta la circulación de billetes del Banco Nacional antes de su liquidación y del estallido de la Guerra de los Mil Días.",
+  },
+  {
+    id: "billete_1_peso_banco_nacional_eeuu_1881",
+    t: "note",
+    n: "1 Peso — Banco Nacional de los Estados Unidos de Colombia (1881)",
+    c: "#ffe08a",
+    a: ["1", "PESO"],
+    r: ["🏛", "1881"],
+    date: "1881",
+    by: "Banco Nacional de los Estados Unidos de Colombia",
+    h: "Emisión temprana de un peso del Banco Nacional en 1881, en los inicios de la banca estatal promovida durante los gobiernos de Rafael Núñez.",
+    cu: "Permite rastrear el origen institucional del papel moneda estatal colombiano en las postrimerías del periodo federal.",
+  },
+  {
+    id: "billete_1000_oro_galan_narino_1979",
+    t: "note",
+    n: "1.000 Pesos Oro — José Antonio Galán y Palacio de Nariño (1979)",
+    c: "#bfe3c0",
+    a: ["1.000", "GALÁN"],
+    r: ["🏛", "1979"],
+    date: "1979",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de mil pesos oro de 1979 dedicado al líder comunero José Antonio Galán, acompañado del Palacio de Nariño, incorporando la memoria de la insurrección comunera de 1781.",
+    cu: "Destaca por incluir al líder popular de los Comuneros en la denominación más alta de finales de los años setenta.",
+  },
+  {
+    id: "billete_10_centavos_1_real_banco_nacional_1888",
+    t: "note",
+    n: "10 Centavos 1 Real — Banco Nacional de la República de Colombia (1888–1893)",
+    c: "#ffb4a2",
+    a: ["10", "CENTAVOS"],
+    r: ["💵", "1888-93"],
+    date: "1888–1893",
+    by: "Banco Nacional de la República de Colombia",
+    h: "Billete fraccionario de diez centavos (equivalente a un real) emitido por el Banco Nacional entre 1888 y 1893 para suplir la escasez de moneda metálica menuda.",
+    cu: "Muestra la doble equivalencia nominal (centavos y reales) que persistía en la práctica cotidiana a finales del siglo XIX.",
+  },
+  {
+    id: "billete_10_centavos_guerra_mil_dias_1900",
+    t: "note",
+    n: "10 Centavos — Guerra de los Mil Días (1900)",
+    c: "#ffb4a2",
+    a: ["10", "CENTAVOS"],
+    r: ["⚔", "1900"],
+    date: "1900",
+    by: "Autoridad emisora de emergencia; Guerra de los Mil Días",
+    h: "Billete fraccionario de diez centavos emitido en 1900 en medio de la Guerra de los Mil Días (1899–1902), conflicto civil que desestabilizó la economía y multiplicó las emisiones de emergencia.",
+    cu: "Testimonio material de la crisis monetaria e inflacionaria provocada por la guerra civil de cambio de siglo.",
+  },
+  {
+    id: "billete_10_pesos_oro_narino_1941",
+    t: "note",
+    n: "10 Pesos Oro — Antonio Nariño (1941–1963)",
+    c: "#bfe3c0",
+    a: ["10", "NARIÑO"],
+    r: ["📜", "1941-63"],
+    date: "1941–1963",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete clásico de diez pesos oro con el retrato de Antonio Nariño que circuló durante más de dos décadas entre 1941 y 1963.",
+    cu: "Consolida la figura del precursor de la Independencia en una denominación intermedia clave de mediados del siglo XX.",
+  },
+  {
+    id: "billete_10_pesos_oro_narino_san_agustin_1963",
+    t: "note",
+    n: "10 Pesos Oro — Antonio Nariño y Parque Arqueológico de San Agustín (1963–1980)",
+    c: "#bfe3c0",
+    a: ["10", "NARIÑO"],
+    r: ["🗿", "1963-80"],
+    date: "1963–1980",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de diez pesos oro emitido entre 1963 y 1980 que combina el retrato de Antonio Nariño con esculturas megalíticas del Parque Arqueológico de San Agustín.",
+    cu: "Integra el patrimonio arqueológico prehispánico junto a los próceres de la Independencia en el papel moneda.",
+  },
+  {
+    id: "billete_10_pesos_emergencia_mil_dias_1900",
+    t: "note",
+    n: "10 Pesos — Billete de Emergencia Guerra de los Mil Días (1900, 1.ª emisión)",
+    c: "#ffb4a2",
+    a: ["10", "PESOS"],
+    r: ["🔥", "1900"],
+    date: "1900 (1.ª emisión)",
+    by: "Autoridad emisora de emergencia; Guerra de los Mil Días",
+    h: "Primera emisión de emergencia de diez pesos producida en 1900 durante la Guerra de los Mil Días para financiar gastos del conflicto y sostener la circulación en tiempos de escasez.",
+    cu: "Ilustra las emisiones extraordinarias y de urgencia propias de los periodos de guerra civil en Colombia.",
+  },
+  {
+    id: "billete_100_oro_banrep_santander_1923",
+    t: "note",
+    n: "100 Pesos Oro — Primera Emisión del Banrep (1923, Santander gran formato)",
+    c: "#ffe08a",
+    a: ["100", "PESOS ORO"],
+    r: ["🏛", "1923"],
+    date: "1923",
+    by: "Banco de la República; primera emisión oficial",
+    h: "Billete de gran formato de cien pesos oro de la primera emisión del Banco de la República en 1923 con la efigie de Francisco de Paula Santander.",
+    cu: "Representa las denominaciones altas de la fundación del Banco de la República, con grabados clásicos de gran tamaño.",
+  },
+  {
+    id: "billete_100_oro_santander_uniforme_1953",
+    t: "note",
+    n: "100 Pesos Oro — Santander en Uniforme Militar y Libertad (1953)",
+    c: "#ffe08a",
+    a: ["100", "SANTANDER"],
+    r: ["🎖", "1953"],
+    date: "1953",
+    by: "Banco de la República / República de Colombia; emisión oficial",
+    h: "Billete de cien pesos oro emitido en 1953 con el retrato de Francisco de Paula Santander en uniforme militar y la alegoría de la Libertad.",
+    cu: "Mantiene la tradición iconográfica de Santander como símbolo institucional en las emisiones de mediados del siglo XX.",
+  },
+  {
+    id: "billete_100_oro_santander_capitolio_1977",
+    t: "note",
+    n: "100 Pesos Oro — Santander y Capitolio Nacional de Bogotá (1977–1980)",
+    c: "#ffb4a2",
+    a: ["100", "SANTANDER"],
+    r: ["🏛", "1977-80"],
+    date: "1977–1980",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de cien pesos oro emitido entre 1977 y 1980 con la efigie de Francisco de Paula Santander y una vista del Capitolio Nacional en Bogotá.",
+    cu: "Asocia al 'Hombre de las Leyes' con la sede del Congreso de la República antes de la serie de cien pesos de 1983.",
+  },
+  {
+    id: "billete_100_junta_amortizacion_1904",
+    t: "note",
+    n: "100 Pesos — Junta Nacional de Amortización (1904)",
+    c: "#ffe08a",
+    a: ["100", "PESOS"],
+    r: ["📑", "1904"],
+    date: "1904",
+    by: "Junta Nacional de Amortización; República de Colombia",
+    h: "Billete de cien pesos emitido en 1904 por la Junta Nacional de Amortización, organismo creado tras la Guerra de los Mil Días para recoger el papel moneda depreciado y sanear las finanzas.",
+    cu: "Testimonio del proceso de reconstrucción monetaria y estabilización fiscal posterior a 1902.",
+  },
+  {
+    id: "billete_100000_lleras_cocora_2016",
+    t: "note",
+    n: "100.000 Pesos (Familia Biodiversidad) — Carlos Lleras Restrepo y Valle de Cocora (2016–presente)",
+    c: "#bfe3c0",
+    a: ["100.000", "LLERAS"],
+    r: ["🌴", "2016"],
+    date: "2016–presente",
+    by: "Banco de la República; nueva familia de billetes",
+    h: "Billete de mayor denominación en Colombia, emitido desde 2016 dentro de la familia de biodiversidad, con el expresidente Carlos Lleras Restrepo y el Valle de Cocora con la palma de cera.",
+    cu: "Combina memoria política con el árbol nacional de Colombia y avanzados dispositivos de seguridad.",
+  },
+  {
+    id: "billete_2_oro_serie_clasica_torres_1926",
+    t: "note",
+    n: "2 Pesos Oro — Primera Serie Clásica del Banrep (1926, Camilo Torres)",
+    c: "#ffe08a",
+    a: ["2", "PESOS ORO"],
+    r: ["📜", "1926"],
+    date: "1926",
+    by: "Banco de la República; primera serie clásica oficial",
+    h: "Billete de dos pesos oro de 1926 perteneciente a la primera serie clásica del Banco de la República, con el retrato del prócer Camilo Torres Tenorio.",
+    cu: "Documenta la consolidación temprana del catálogo iconográfico de próceres en los billetes del Banco de la República.",
+  },
+  {
+    id: "billete_20_oro_caldas_barranquilla",
+    t: "note",
+    n: "20 Pesos Oro — Caldas y Antiguo Edificio del Banrep en Barranquilla",
+    c: "#ffe08a",
+    a: ["20", "CALDAS"],
+    r: ["🏢", "BARRANQUILLA"],
+    date: "No identificada en el material suministrado",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de veinte pesos oro que reúne el retrato de Francisco José de Caldas con la fachada del antiguo edificio del Banco de la República en Barranquilla.",
+    cu: "Destaca la presencia regional de las sucursales del banco emisor en el Caribe colombiano.",
+  },
+  {
+    id: "billete_20_oro_caldas_museo_oro_1966",
+    t: "note",
+    n: "20 Pesos Oro — Francisco José de Caldas y Museo del Oro (1966–1983)",
+    c: "#ffe08a",
+    a: ["20", "CALDAS"],
+    r: ["🏺", "1966-83"],
+    date: "1966–1983",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de veinte pesos oro emitido entre 1966 y 1983 con Francisco José de Caldas y piezas emblemáticas del Museo del Oro.",
+    cu: "Divulgó el patrimonio orfebre prehispánico colombiano en una denominación de amplio uso cotidiano.",
+  },
+  {
+    id: "billete_200_oro_bolivar_cafe_1974",
+    t: "note",
+    n: "200 Pesos Oro — Simón Bolívar y el Recolector de Café (1974–1982)",
+    c: "#bfe3c0",
+    a: ["200", "BOLÍVAR"],
+    r: ["☕", "1974-82"],
+    date: "1974–1982",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de doscientos pesos oro emitido entre 1974 y 1982 con el retrato de Simón Bolívar y la escena de un recolector de café, símbolo de la economía agrícola nacional.",
+    cu: "Une la memoria independentista con la representación del trabajo cafetero, motor económico de Colombia en el siglo XX.",
+  },
+  {
+    id: "billete_5000_biodiversidad_silva_paramos_2016",
+    t: "note",
+    n: "5.000 Pesos (Familia Biodiversidad) — José Asunción Silva y los Páramos (2016–presente)",
+    c: "#ffe08a",
+    a: ["5.000", "SILVA"],
+    r: ["🏔", "2016"],
+    date: "2016–presente",
+    by: "Banco de la República; nueva familia de billetes",
+    h: "Billete de cinco mil pesos de la nueva familia emitida desde 2016, que mantiene el homenaje al poeta José Asunción Silva junto con los ecosistemas de páramo, frailejones y el cóndor.",
+    cu: "Renueva el homenaje literario a Silva integrándolo con la temática ambiental de los páramos colombianos.",
+  },
+  {
+    id: "billete_50_oro_banrep_sucre_1923",
+    t: "note",
+    n: "50 Pesos Oro — Primera Emisión del Banrep (1923, Antonio José de Sucre)",
+    c: "#ffe08a",
+    a: ["50", "SUCRE"],
+    r: ["🎖", "1923"],
+    date: "1923",
+    by: "Banco de la República; primera emisión oficial",
+    h: "Billete de cincuenta pesos oro de la primera emisión del Banco de la República en 1923, dedicado al Gran Mariscal de Ayacucho Antonio José de Sucre.",
+    cu: "Forma parte de la serie fundacional de 1923 que rindió tributo a los principales líderes militares de la Independencia.",
+  },
+  {
+    id: "billete_500_oro_banrep_bolivar_1923",
+    t: "note",
+    n: "500 Pesos Oro — Primera Emisión del Banrep (1923, Simón Bolívar)",
+    c: "#ffe08a",
+    a: ["500", "BOLÍVAR"],
+    r: ["👑", "1923"],
+    date: "1923",
+    by: "Banco de la República; primera emisión oficial",
+    h: "Billete de quinientos pesos oro de la primera emisión del Banco de la República en 1923 con la efigie del Libertador Simón Bolívar, la denominación más alta de aquella serie inaugural.",
+    cu: "Representa el máximo valor nominal emitido en la apertura del Banco de la República en 1923.",
+  },
+  {
+    id: "billete_500_oro_bolivar_zipaquira_1968",
+    t: "note",
+    n: "500 Pesos Oro — Simón Bolívar y Catedral de Sal de Zipaquirá (1968–1971)",
+    c: "#bfe3c0",
+    a: ["500", "BOLÍVAR"],
+    r: ["⛪", "1968-71"],
+    date: "1968–1971",
+    by: "Banco de la República; emisión oficial",
+    h: "Billete de quinientos pesos oro emitido entre 1968 y 1971 con el retrato de Simón Bolívar y una vista subterránea de la Catedral de Sal de Zipaquirá.",
+    cu: "Destaca una obra arquitectónica y minera emblemática de Colombia junto a la figura del Libertador.",
+  },
 ];
+
+const totEl = document.getElementById("tot");
+if (totEl) totEl.textContent = ITEMS.length;
 
 /* ===== MÁQUINA DE JUEGOS ===== */
 // Para agregar un juego nuevo: crea la función y añádela aquí
@@ -1202,3 +2009,417 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) audio.pause();
   else sonar();
 });
+/* ===== MESA NUMISMÁTICA / SALA DE REBOTE (físicas realistas con Matter.js) ===== */
+const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Events } =
+  Matter;
+const arena = $("#arena");
+const engine = Engine.create();
+engine.gravity.y = 0.85; // Gravedad ligeramente más natural para apreciar el planeo
+
+const piezas = []; // { body, el, w, h, it, lado, fase }
+const MAX_PIEZAS = 65;
+let paredes = [];
+
+function crearParedes() {
+  Composite.remove(engine.world, paredes);
+  const W = arena.clientWidth,
+    H = arena.clientHeight,
+    g = 200;
+  const opt = { isStatic: true, friction: 0.75, restitution: 0.2 };
+  paredes = [
+    Bodies.rectangle(W / 2, H + g / 2, W + 2 * g, g, opt), // piso (paño de mesa)
+    Bodies.rectangle(-g / 2, H / 2, g, H * 4, opt), // pared izquierda
+    Bodies.rectangle(W + g / 2, H / 2, g, H * 4, opt), // pared derecha
+  ];
+  Composite.add(engine.world, paredes);
+}
+crearParedes();
+new ResizeObserver(crearParedes).observe(arena);
+
+function soltarPieza(x = 55 + Math.random() * (arena.clientWidth - 110)) {
+  const it = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+  let lado = Math.random() < 0.5 ? "a" : "r";
+  const esMoneda = it.t === "coin";
+  const w = esMoneda ? 60 : 116;
+  const h = esMoneda ? 60 : 68;
+
+  // Metal denso con rebote seco vs. papel ligero con alta resistencia al aire
+  const body = esMoneda
+    ? Bodies.circle(x, -40, w / 2, {
+        restitution: 0.34, // Rebote metálico realista (no pelota de goma)
+        friction: 0.45,
+        frictionAir: 0.004,
+        density: 0.0085, // 10x más pesada que el papel: desplaza billetes al caer
+      })
+    : Bodies.rectangle(x, -40, w, h, {
+        restitution: 0.05, // El papel casi no rebota
+        friction: 0.8, // No desliza como hielo sobre otros billetes
+        frictionAir: 0.065, // Alta resistencia aerodinámica
+        density: 0.0008,
+        chamfer: { radius: 4 },
+      });
+
+  Body.setAngle(
+    body,
+    esMoneda ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * 0.5,
+  );
+  Body.setVelocity(body, { x: (Math.random() - 0.5) * 2.5, y: 0 });
+  Body.setAngularVelocity(
+    body,
+    esMoneda ? (Math.random() - 0.5) * 0.25 : (Math.random() - 0.5) * 0.05,
+  );
+
+  const el = document.createElement("div");
+  el.className = "pz " + it.t;
+  el.style.width = w + "px";
+  el.style.cursor = "grab";
+  el.innerHTML = face(it, lado);
+
+  // Clic rápido sin arrastrar: voltea anverso / reverso
+  let px0 = 0,
+    py0 = 0;
+  el.addEventListener("pointerdown", (e) => {
+    px0 = e.clientX;
+    py0 = e.clientY;
+  });
+  el.addEventListener("pointerup", (e) => {
+    if (Math.hypot(e.clientX - px0, e.clientY - py0) < 6) {
+      lado = lado === "a" ? "r" : "a";
+      el.innerHTML = face(it, lado);
+      Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.15);
+    }
+  });
+
+  arena.appendChild(el);
+  Composite.add(engine.world, body);
+  piezas.push({ body, el, w, h, it, fase: Math.random() * Math.PI * 2 });
+
+  if (piezas.length > MAX_PIEZAS) {
+    const v = piezas.shift();
+    Composite.remove(engine.world, v.body);
+    v.el.remove();
+  }
+}
+
+// Simulación de sustentación y planeo en zigzag para billetes en caída
+Events.on(engine, "beforeUpdate", () => {
+  const t = engine.timing.timestamp * 0.0045;
+  for (let i = 0; i < piezas.length; i++) {
+    const p = piezas[i];
+    if (p.it.t !== "note") continue;
+    const { body, fase } = p;
+    // Si el billete está cayendo o en el aire (velocidad vertical > 0.35)
+    if (body.velocity.y > 0.35) {
+      const oscilacion = Math.sin(t + fase);
+      // Empuje lateral suave + ligera sustentación hacia arriba
+      Body.applyForce(body, body.position, {
+        x: oscilacion * 0.00014,
+        y: -0.00009 * Math.abs(oscilacion),
+      });
+      // Torque suave para que se balancee como una hoja al planear
+      Body.setAngularVelocity(
+        body,
+        body.angularVelocity * 0.92 + oscilacion * 0.0035,
+      );
+    }
+  }
+});
+
+$("#soltar").onclick = () => {
+  for (let i = 0; i < 12; i++) setTimeout(() => soltarPieza(), i * 110);
+};
+$("#limpiar").onclick = () => {
+  piezas.forEach((p) => {
+    Composite.remove(engine.world, p.body);
+    p.el.remove();
+  });
+  piezas.length = 0;
+};
+
+// Agarrar y lanzar con mouse o dedo
+const mouse = Mouse.create(arena);
+["wheel", "mousewheel", "DOMMouseScroll"].forEach((ev) =>
+  arena.removeEventListener(ev, mouse.mousewheel),
+);
+const mc = MouseConstraint.create(engine, {
+  mouse,
+  constraint: { stiffness: 0.22, damping: 0.12, render: { visible: false } },
+});
+Composite.add(engine.world, mc);
+
+// Bucle: avanza la física y mueve los elementos del DOM
+let ultimo = performance.now();
+(function bucle(t) {
+  const dt = Math.min(t - ultimo, 32);
+  ultimo = t;
+  Engine.update(engine, dt);
+  for (let i = 0; i < piezas.length; i++) {
+    const { body, el, w, h } = piezas[i];
+    el.style.transform = `translate3d(${body.position.x - w / 2}px, ${body.position.y - h / 2}px, 0) rotate(${body.angle}rad)`;
+  }
+  requestAnimationFrame(bucle);
+})(performance.now());
+
+// Lluvia inicial al cargar
+setTimeout(() => {
+  for (let i = 0; i < 8; i++) setTimeout(() => soltarPieza(), i * 130);
+}, 600);
+
+/* ===== LABORATORIO DE AUTENTICIDAD ($50.000 ACTUALIZADO) ===== */
+(() => {
+  const inspector = $("#bill-inspector");
+  if (!inspector) return;
+
+  const card = $("#bill-card");
+  const img = $("#bill-img");
+  const pinsWrap = $("#bill-pins");
+  const glare = $("#fx-glare");
+  const birdFx = $(".fx-hummingbird");
+
+  // Pega aquí los nombres de tus imágenes UV cuando las tengas en assets/billetes/
+  const RUTAS_BILLETE = {
+    a: {
+      normal: "assets/billetes/Billete_50000_pesos_Gabriel.jpg",
+      uv: "assets/billetes/Billete_50000_pesos_Gabriel_UV.png", // <-- tu foto UV anverso
+    },
+    r: {
+      normal: "assets/billetes/Billete_50000_pesos_Gabriel_Reverso.jpg",
+      uv: "assets/billetes/Billete_50000_pesos_Gabriel_Reverso_UV.jpg", // <-- tu foto UV reverso
+    },
+  };
+
+  const PUNTOS = [
+    // ===== ANVERSO (5 PUNTOS) =====
+    {
+      id: "relieve",
+      lado: "a",
+      x: 68,
+      y: 46,
+      modo: "normal",
+      paso: "1 · MIRE Y TOQUE (Relieve en alto contraste)",
+      titulo: "Retrato de Gabriel García Márquez y textos en alto relieve",
+      desc: "Pasa la yema de los dedos sobre el rostro del escritor, el número «50», las firmas y el texto «BANCO DE LA REPÚBLICA». En todo billete auténtico estas zonas tienen relieve perceptible al tacto.",
+      tip: "En los falsos impresos en impresora común, la superficie se siente completamente lisa y sin textura.",
+    },
+    {
+      id: "colibri",
+      lado: "a",
+      x: 34,
+      y: 34,
+      modo: "normal",
+      paso: "2 · GIRE (Tinta de cambio de color)",
+      titulo: "Colibrí picando una flor (Verde a Azul)",
+      desc: "Inclina el billete (pasa el cursor sobre la imagen para probarlo). El colibrí presenta un efecto óptico brillante que cambia de color verde a azul.",
+      tip: "Todos los billetes de la familia actual tienen una figura que cambia de color al inclinarlos.",
+    },
+    {
+      id: "marca_agua",
+      lado: "a",
+      x: 19,
+      y: 50,
+      modo: "trasluz",
+      paso: "3 · LEVANTE (Marca de agua a trasluz)",
+      titulo: "Rostro de Gabo y número «50» visibles a trasluz",
+      desc: "Al poner el billete contra la luz, en la zona izquierda aparece con nitidez el rostro de Gabriel García Márquez con efecto tridimensional y el número «50».",
+      tip: "En un billete falso la marca de agua suele estar impresa encima y se nota sin necesidad de luz trasera.",
+    },
+    {
+      id: "hilo",
+      lado: "a",
+      x: 39,
+      y: 65,
+      modo: "trasluz",
+      paso: "4 · LEVANTE Y GIRE (Hilo de seguridad)",
+      titulo: "Cinta de seguridad con texto «BRC» y silueta de caracol",
+      desc: "Al girarlo cambia de tono cobrizo a verde, y al levantarlo a trasluz se observa como una cinta continua con las siglas «BRC» y la silueta de un caracol.",
+      tip: "Verifica que la cinta esté incrustada dentro del papel algodón y no pegada por encima.",
+    },
+    {
+      id: "uv",
+      lado: "a",
+      x: 78,
+      y: 22,
+      modo: "uv",
+      paso: "5 · COMPRUEBE (Reacción a luz ultravioleta)",
+      titulo: "Fibrillas y tintas fluorescentes bajo luz UV",
+      desc: "Bajo luz ultravioleta el papel algodón permanece oscuro, mientras que pequeñas fibrillas repartidas al azar, el hilo, la serie y detalles gráficos brillan en amarillo y verde.",
+      tip: "El papel común de oficina brilla en tono blanco/azulado bajo luz UV; el billete auténtico no.",
+    },
+
+    // ===== REVERSO (4 PUNTOS) =====
+    {
+      id: "reverso_relieve",
+      lado: "r",
+      x: 46,
+      y: 52,
+      modo: "normal",
+      paso: "6 · MIRE Y TOQUE (Ciudad Perdida y Tayrona)",
+      titulo: "Ciudad Perdida e indígenas Tayrona en alto relieve",
+      desc: "En el centro del reverso se aprecian las terrazas de Ciudad Perdida (Sierra Nevada de Santa Marta) y dos indígenas Tayrona con trazo fino y relieve palpable en el grabado principal.",
+      tip: "Las líneas del grabado deben verse nítidas y continuas; en billetes falsos se ven borrosas o hechas de puntos.",
+    },
+    {
+      id: "reverso_microtexto",
+      lado: "r",
+      x: 68,
+      y: 68,
+      modo: "normal",
+      paso: "7 · COMPRUEBE CON LUPA (Microtextos del Nobel)",
+      titulo: "Fragmentos de «La soledad de América Latina» en microtexto",
+      desc: "En varias franjas y líneas del reverso están impresos en tamaño microscópico fragmentos del discurso de aceptación del Premio Nobel de Literatura de Gabriel García Márquez y el texto «BRC».",
+      tip: "Con una lupa de aumento se leen las palabras con total claridad; las impresoras falsas no logran definir letras tan pequeñas.",
+    },
+    {
+      id: "reverso_trasluz",
+      lado: "r",
+      x: 81,
+      y: 48,
+      modo: "trasluz",
+      paso: "8 · LEVANTE (Imagen coincidente y marca de agua)",
+      titulo: "Caracol burgao coincidente y marca de agua por detrás",
+      desc: "Al mirar el reverso a trasluz, la figura del caracol burgao y el texto «BRC» de la esquina superior completan exactamente las partes impresas en el anverso, y se observa la marca de agua de Gabo.",
+      tip: "Si las mitades del caracol o de las letras «BRC» no encajan con precisión milimétrica a trasluz, es falso.",
+    },
+    {
+      id: "reverso_uv",
+      lado: "r",
+      x: 28,
+      y: 36,
+      modo: "uv",
+      paso: "9 · COMPRUEBE (Fluorescencia UV en el reverso)",
+      titulo: "Fibrillas y zonas fluorescentes traseras bajo luz UV",
+      desc: "Al iluminar el reverso con luz ultravioleta, el fondo del papel permanece opaco mientras destellan fibrillas de seguridad y elementos gráficos en tonos verde y amarillo neón.",
+      tip: "Comprueba siempre ambas caras bajo luz UV: en falsificaciones suele brillar todo el papel o faltar la fluorescencia trasera.",
+    },
+  ];
+
+  let ladoActual = "a";
+  let modoActual = "normal";
+  const verificados = new Set();
+
+  function actualizarImagen() {
+    const rutas = RUTAS_BILLETE[ladoActual];
+    if (modoActual === "uv" && rutas.uv) {
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = rutas.normal; // si aún no has guardado la foto UV, usa la normal sin romperse
+      };
+      img.src = rutas.uv;
+    } else {
+      img.onerror = null;
+      img.src = rutas.normal;
+    }
+  }
+
+  function setModo(modo) {
+    modoActual = modo;
+    inspector.className = "bill-inspector mode-" + modo;
+    document.querySelectorAll(".lab-mode").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === modo);
+    });
+    actualizarImagen();
+  }
+
+  function renderPins() {
+    pinsWrap.innerHTML = "";
+    PUNTOS.filter((p) => p.lado === ladoActual).forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bill-pin" + (verificados.has(p.id) ? " checked" : "");
+      btn.dataset.id = p.id;
+      btn.style.left = p.x + "%";
+      btn.style.top = p.y + "%";
+      btn.textContent = idx + 1;
+      btn.title = p.titulo;
+      btn.onclick = () => seleccionarPunto(p, btn);
+      pinsWrap.appendChild(btn);
+    });
+  }
+
+  function seleccionarPunto(p, btnEl, conservarModo = false) {
+    if (ladoActual !== p.lado) {
+      ladoActual = p.lado;
+      renderPins();
+      btnEl = pinsWrap.querySelector(`[data-id="${p.id}"]`);
+    }
+    if (!conservarModo) {
+      setModo(p.modo);
+    } else {
+      actualizarImagen();
+    }
+
+    verificados.add(p.id);
+    $("#lab-cnt").textContent = verificados.size;
+
+    document
+      .querySelectorAll(".bill-pin")
+      .forEach((b) => b.classList.remove("selected"));
+    if (btnEl) btnEl.classList.add("selected", "checked");
+
+    $("#lab-step").textContent = p.paso;
+    $("#lab-title").textContent = p.titulo;
+    $("#lab-desc").textContent = p.desc;
+    $("#lab-tip").innerHTML = `💡 <b>¿Cómo detectar un falso?</b> ${p.tip}`;
+  }
+
+  // Voltear entre anverso y reverso conservando el modo de luz actual (Normal, Trasluz o UV)
+  $("#lab-flip").onclick = () => {
+    ladoActual = ladoActual === "a" ? "r" : "a";
+    actualizarImagen();
+    renderPins();
+    const puntoAcorde =
+      PUNTOS.find((p) => p.lado === ladoActual && p.modo === modoActual) ||
+      PUNTOS.find((p) => p.lado === ladoActual);
+    if (puntoAcorde) {
+      const btn = pinsWrap.querySelector(`[data-id="${puntoAcorde.id}"]`);
+      seleccionarPunto(puntoAcorde, btn, true); // true = NO cambia tu modo de luz actual
+    }
+  };
+
+  // Botones de luz (Normal / Trasluz / UV)
+  document.querySelectorAll(".lab-mode").forEach((btn) => {
+    btn.onclick = () => setModo(btn.dataset.mode);
+  });
+
+  // Voltear entre anverso y reverso
+  $("#lab-flip").onclick = () => {
+    ladoActual = ladoActual === "a" ? "r" : "a";
+    actualizarImagen();
+    renderPins();
+    const primeroDelLado = PUNTOS.find((p) => p.lado === ladoActual);
+    if (primeroDelLado) seleccionarPunto(primeroDelLado, pinsWrap.firstChild);
+  };
+
+  // Clic en las tarjetas de los 5 pasos universales
+  document.querySelectorAll(".step-card").forEach((cardStep) => {
+    cardStep.onclick = () => {
+      const target = PUNTOS.find((p) => p.id === cardStep.dataset.jump);
+      if (target) {
+        seleccionarPunto(target);
+        inspector.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+  });
+
+  // Inclinación 3D al mover el cursor/dedo
+  inspector.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateY(${nx * 16}deg) rotateX(${-ny * 14}deg)`;
+    glare.style.opacity = "1";
+    glare.style.background = `linear-gradient(${115 + nx * 60}deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%)`;
+    if (birdFx && ladoActual === "a" && modoActual === "normal") {
+      birdFx.style.opacity = "0.85";
+      birdFx.style.filter = `hue-rotate(${Math.round(nx * 140)}deg) brightness(1.3)`;
+    }
+  });
+
+  inspector.addEventListener("pointerleave", () => {
+    card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    glare.style.opacity = "0";
+    if (birdFx) birdFx.style.opacity = "0.25";
+  });
+
+  renderPins();
+})();
