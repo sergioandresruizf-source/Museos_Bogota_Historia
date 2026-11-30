@@ -314,7 +314,7 @@ const Engine25D = (() => {
     window.continuarRuta = () => {
         if (!finalEnviado) {
             finalEnviado = true;
-            try { if (window.parent && window.parent !== window) window.parent.postMessage({ tipo: 'museo-completo', museo: window.ORO_CONFIG.museoId }, '*'); } catch (e) { }
+            try { if (window.parent && window.parent !== window) window.parent.postMessage({ tipo: 'museo-completo', museo: window.ORO_CONFIG.museoId, stats: Array.from(document.querySelectorAll('#final-stats > div')).slice(0, 6).map((d) => [((d.querySelector('span') || {}).textContent || '').trim(), ((d.querySelector('b') || {}).textContent || '').trim()]) }, '*'); } catch (e) { }
         }
         const b = document.getElementById('btn-continuar'); b.textContent = window.parent !== window ? '✔ Ruta continuada' : '✔ (Aviso enviado al mapa)'; b.disabled = true;
     };
@@ -604,6 +604,7 @@ const Engine25D = (() => {
             if (role === 'espanol' && !r.resuelta) { ctx.fillStyle = 'rgba(170,215,235,0.18)'; ctx.fillRect(p.x - 17, p.y - 66, 34, 52); ctx.strokeStyle = 'rgba(200,235,250,0.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 17, p.y - 66, 34, 52); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(p.x - 14, p.y - 63, 5, 46); }
             if (r.resuelta) { ctx.fillStyle = '#4ECCA3'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✔', p.x + 15, p.y - 60); }
         }
+<<<<<<< HEAD:MuseoDelOro/museo_oro_50_piezas_v3/js/engine25d.js
         // Cartela limpia en 1 o 2 líneas con fondo sutil para que nunca se encimen los nombres
         const lineas = dividirEtiqueta(o.corto || titulo(o));
         ctx.font = cerca ? '700 10.5px "Plus Jakarta Sans"' : '600 10px "Plus Jakarta Sans"';
@@ -616,6 +617,9 @@ const Engine25D = (() => {
         ctx.lineWidth = cerca ? 1.2 : 0.8; ctx.stroke();
         ctx.fillStyle = cerca ? '#FFF7D6' : '#E5C467';
         lineas.forEach((l, idx) => ctx.fillText(l, p.x, by + 11.5 + idx * 12, 126));
+=======
+        { const tx = o.corto || titulo(o); let fs = 10; ctx.font = '600 ' + fs + 'px "Plus Jakarta Sans"'; while (ctx.measureText(tx).width > 88 && fs > 6.5) { fs -= 0.5; ctx.font = '600 ' + fs + 'px "Plus Jakarta Sans"'; } ctx.textAlign = 'center'; ctx.fillStyle = cerca ? '#fff' : '#D9B14A'; ctx.fillText(tx, p.x, p.y + 25); }
+>>>>>>> cf3e95c735b06d7331e76361fd0ea57fa6ee8258:MuseoDelOro/museo_oro_30_piezas/js/engine25d.js
     }
 
     function conoGuardia(g) {
