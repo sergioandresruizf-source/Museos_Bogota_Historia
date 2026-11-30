@@ -202,3 +202,7 @@ Los datos se guardan en el progreso (`save.deaths`, `save.report`), así que sob
 5. **Final.** Igual que antes (cinemática de las banderas y reporte). El reporte suma una fila nueva: **Opresores vencidos x/3**.
 
 **Cómo cambiar quién aparece en cada isla:** en `obras.js`, la isla lleva `villano: "rey" | "inquisidor" | "conquistador"`. Los textos de cada uno están en `index.html`, en el bloque `VILLANOS` (sección HISTORIA). Si cambian las obras de una isla, conviene revisar esas frases, porque nombran obras concretas.
+
+## 25. Textos largos y cinemática más fluida
+- **Textos cortados.** Si una línea no cabe en el cuadro de diálogo, ahora se parte sola en varias páginas (de preferencia al final de una frase), sin importar el tamaño de la pantalla ni la fuente.
+- **Cinemática del disparo.** El fondo desenfocado se dibuja una sola vez al empezar (antes se recalculaba en cada cuadro); ahora va a 60 cuadros por segundo también en pantallas retina.

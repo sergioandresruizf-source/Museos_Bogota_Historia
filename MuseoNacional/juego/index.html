@@ -964,12 +964,25 @@ function vnFace(who) {
   else if (who && who.indexOf('El ') === 0) { const k = { 'El Rey': 'rey', 'El Inquisidor': 'inquisidor', 'El Conquistador': 'conquistador' }[who]; if (k) { g.fillStyle = '#2a0e12'; g.fillRect(0, 0, 44, 44); drawVillain(g, k, 22, 72, 2); wrap.style.display = 'flex'; } else wrap.style.display = 'none'; }
   else wrap.style.display = 'none';
 }
+/* parte un texto largo en varias páginas que quepan en el cuadro de diálogo (antes se cortaba el final) */
+function vnFit() {
+  const el = $('vnTxt'), L = vn.lines[vn.i]; if (!el || !el.clientHeight || !L || !L.txt) return;
+  el.textContent = L.txt; if (el.scrollHeight <= el.clientHeight + 1) { el.textContent = ''; return; }
+  const w = L.txt.split(' '); let lo = 1, hi = w.length - 1, best = 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; el.textContent = w.slice(0, m).join(' ') + ' ▸'; if (el.scrollHeight <= el.clientHeight + 1) { best = m; lo = m + 1; } else hi = m - 1; }
+  let cut = best; for (let k = best; k > Math.max(1, best * 0.55); k--) if (/[.!?…:;]$/.test(w[k - 1])) { cut = k; break; }   // mejor cortar al final de una frase
+  vn.lines.splice(vn.i + 1, 0, Object.assign({}, L, { txt: w.slice(cut).join(' '), cont: true }));
+  vn.lines[vn.i] = Object.assign({}, L, { txt: w.slice(0, cut).join(' '), opts: null });
+  el.textContent = '';
+}
 function vnLine() {
-  const L = vn.lines[vn.i]; vn.txt = L.txt; vn.pos = 0; vn.acc = 0; vn.typed = false; vn.opts = L.opts || null; vn.sel = 0;
-  $('vnWho').textContent = L.who || ''; $('vnTxt').textContent = ''; $('vnTxt').className = L.sys ? 'sys' : ''; $('vnOpts').innerHTML = ''; $('vnArrow').style.visibility = 'hidden'; vnFace(L.who);
+  let L = vn.lines[vn.i];
+  $('vnWho').textContent = L.who || ''; $('vnTxt').className = L.sys ? 'sys' : ''; $('vnOpts').innerHTML = ''; $('vnArrow').style.visibility = 'hidden'; vnFace(L.who);
+  vnFit(); L = vn.lines[vn.i];
+  vn.txt = L.txt; vn.pos = 0; vn.acc = 0; vn.typed = false; vn.opts = L.opts || null; vn.sel = 0; $('vnTxt').textContent = '';
 }
 function dialogue(lines, cb) {
-  vn.lines = lines; vn.i = 0; vn.cb = cb || null; vn.tap = false; ui.vn = true; $('vn').style.display = 'flex'; vnLine();
+  vn.lines = lines.map((l) => Object.assign({}, l)); vn.i = 0; vn.cb = cb || null; vn.tap = false; ui.vn = true; $('vn').style.display = 'flex'; vnLine();
 }
 function vnClose() { ui.vn = false; $('vn').style.display = 'none'; }
 function vnFinishTyping() {
@@ -3174,6 +3187,12 @@ function makeDuel(kind, hallInfo, onEnd) {
   const V = VILLANOS[kind], D = { t: 0, tt: 0, ph: 'in', aim: { x: 200, y: 175 }, holes: [], pt: [], fxt: [], flash: 0, recoil: 0, cd: 0, shake: 0, miss: 0, hitT: 0, scroll: null };
   ui.duel = true; $('hud').style.display = 'none'; setPrompt(null); setCaption(null);
   const BODY = { x0: 158, x1: 242, y0: 112, y1: 262 };   // silueta del antagonista a escala 5
+  /* fondo pre-renderizado UNA sola vez: el desenfoque por cuadro era lo que trababa la cinemática */
+  const KS = Math.max(1, Math.round(canvas.width / VW)), BG = mk(VW * KS, VH * KS);
+  { const b = BG.g; b.imageSmoothingEnabled = true; b.scale(KS, KS); b.fillStyle = '#0a0810'; b.fillRect(0, 0, VW, VH);
+    try { const sx = clamp(hallInfo.x - 120, 0, Math.max(0, hallInfo.hall.width - 240)); b.filter = 'blur(1.5px) brightness(.55)'; b.drawImage(hallInfo.hall, sx, 0, 240, HALL_H, -20, -16, 440, VH + 40); b.filter = 'none'; } catch (e) { /* */ }
+    const vg = b.createRadialGradient(200, 170, 60, 200, 170, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); b.fillStyle = vg; b.fillRect(0, 0, VW, VH);
+    b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.ellipse(200, 264, 70, 10, 0, 0, 6.2832); b.fill(); }
   function disparo() {
     D.recoil = 0.25; D.flash = 0.1; D.cd = 0.75; D.shake = 0.28; sfx.thunder(); beep(70, 0.28, 'sawtooth', 0.12); beep(1400, 0.05, 'square', 0.05);
     burst(D, D.muzzle.x, D.muzzle.y, 14, ['#d9d4c8', '#a8a49a', '#77736a'], 30, 1.1, -20, 5);
@@ -3205,9 +3224,7 @@ function makeDuel(kind, hallInfo, onEnd) {
     g.save(); if (k) g.translate(Math.round((Math.random() * 2 - 1) * k), Math.round((Math.random() * 2 - 1) * k));
     // fondo: la misma sala, vista de cerca y desenfocada
     g.fillStyle = '#0a0810'; g.fillRect(-10, -10, VW + 20, VH + 20);
-    try { const sx = clamp(hallInfo.x - 120, 0, Math.max(0, hallInfo.hall.width - 240)); g.save(); g.filter = 'blur(1.5px) brightness(.55)'; g.drawImage(hallInfo.hall, sx, 0, 240, HALL_H, -20, -16, 440, VH + 40); g.restore(); } catch (e) { /* */ }
-    const vg = g.createRadialGradient(200, 170, 60, 200, 170, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(200, 264, 70, 10, 0, 0, 6.2832); g.fill();
+    g.drawImage(BG.c, 0, 0, VW, VH);
     D.holes.forEach((h) => { Rr(g, h.x - 2, h.y - 2, 4, 4, '#0a0806'); Rr(g, h.x - 1, h.y - 3, 2, 1, '#3a2a1a'); });
     // el antagonista
     if (D.ph !== 'out') {
@@ -3363,7 +3380,7 @@ function boot() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 window.__art = { mk, buildArrivalBG, buildHall, drawFrame, drawCheck, drawPirate, WATER, CLOUD, FLAG };
-window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, llevarSaco, VILLANOS, get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
+window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, llevarSaco, VILLANOS, makeDuel, get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
 if (SHIP.length && SHIP.every((im) => im.complete)) boot();
 else { let n = 0; SHIP.forEach((im) => { const done = () => { if (++n === SHIP.length) boot(); }; if (im.complete) done(); else { im.onload = done; im.onerror = done; } }); }
 })();
