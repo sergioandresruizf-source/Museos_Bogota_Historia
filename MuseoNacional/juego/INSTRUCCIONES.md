@@ -202,3 +202,8 @@ Los datos se guardan en el progreso (`save.deaths`, `save.report`), así que sob
 5. **Final.** Igual que antes (cinemática de las banderas y reporte). El reporte suma una fila nueva: **Opresores vencidos x/3**.
 
 **Cómo cambiar quién aparece en cada isla:** en `obras.js`, la isla lleva `villano: "rey" | "inquisidor" | "conquistador"`. Los textos de cada uno están en `index.html`, en el bloque `VILLANOS` (sección HISTORIA). Si cambian las obras de una isla, conviene revisar esas frases, porque nombran obras concretas.
+
+## 25. Voces, textos largos y cinemática más fluida
+- **Voces de los personajes.** Cada línea de la historia puede tener un audio grabado en `voces/<id>.mp3`; la lista completa de archivos y textos está en `voces/LEEME.md` (49 líneas: prólogo, indígena, retos, chamán y los tres antagonistas). Si falta un audio, el navegador lee la línea con voz sintética en español, con un tono distinto por personaje (el chamán grave y lento, el capitán más agudo, etc.). Si no hay voces en español, suenan los pitidos de siempre. Se configura en `obras.js` → `voces: { sintetica: true, grabadas: true, carpeta: "voces/" }`. El botón ♪ también silencia las voces.
+- **Textos cortados.** Si una línea no cabe en el cuadro de diálogo, ahora se parte sola en varias páginas (de preferencia al final de una frase), sin importar el tamaño de la pantalla ni la fuente.
+- **Cinemática del disparo.** El fondo desenfocado se dibuja una sola vez al empezar (antes se recalculaba en cada cuadro); ahora va a 60 cuadros por segundo también en pantallas retina.

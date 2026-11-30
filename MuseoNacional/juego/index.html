@@ -909,7 +909,7 @@ function toast(t, ms) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, ms || 2600);
 }
 function setCaption(t) { const el = $('caption'); if (t) { el.textContent = t; el.style.display = 'block'; } else el.style.display = 'none'; }
-function toggleMute() { muted = !muted; try { localStorage.setItem('islasMuseo_mute', muted ? '1' : '0'); } catch (e) { /* */ } $('btnMute').textContent = muted ? '✕' : '♪'; }
+function toggleMute() { muted = !muted; if (muted) callarVoz(); try { localStorage.setItem('islasMuseo_mute', muted ? '1' : '0'); } catch (e) { /* */ } $('btnMute').textContent = muted ? '✕' : '♪'; }
 $('btnMute').addEventListener('click', () => { audioInit(); toggleMute(); });
 $('btnMute').textContent = muted ? '✕' : '♪';
 
@@ -964,14 +964,67 @@ function vnFace(who) {
   else if (who && who.indexOf('El ') === 0) { const k = { 'El Rey': 'rey', 'El Inquisidor': 'inquisidor', 'El Conquistador': 'conquistador' }[who]; if (k) { g.fillStyle = '#2a0e12'; g.fillRect(0, 0, 44, 44); drawVillain(g, k, 22, 72, 2); wrap.style.display = 'flex'; } else wrap.style.display = 'none'; }
   else wrap.style.display = 'none';
 }
+/* ---------- VOCES de los personajes ----------
+   1) Si existe un audio grabado  voces/<id>.mp3  para la línea, suena ese (ver voces/LEEME.md con la lista de ids).
+   2) Si no, el navegador la lee con voz sintética en español, con un tono y una velocidad distintos por personaje.
+   3) Si el navegador no tiene voces en español, quedan los pitidos de siempre (estilo Undertale).
+   Se configura en obras.js → voces: { sintetica: true, grabadas: true, carpeta: "voces/" }. El botón ♪ también silencia las voces. */
+const VOZ = { synth: ('speechSynthesis' in window) ? window.speechSynthesis : null, audio: null, voces: [], cfg: Object.assign({ sintetica: true, grabadas: true, carpeta: 'voces/' }, DATA.voces || {}) };
+const VOZ_TONO = { 'Narrador': [0.95, 1.0], 'Capitán': [1.05, 1.06], 'Indígena': [0.85, 0.92], 'Chamán': [0.4, 0.8], 'El Rey': [0.6, 0.88], 'El Inquisidor': [0.75, 0.9], 'El Conquistador': [0.5, 0.97] };   // [tono, velocidad]
+function cargarVoces() {
+  if (!VOZ.synth) return;
+  const pref = (v) => (/es[-_](CO|419|MX|US|AR|CL|PE)/i.test(v.lang) ? 2 : 0) + (v.localService ? 1 : 0);
+  VOZ.voces = VOZ.synth.getVoices().filter((v) => /^es/i.test(v.lang)).sort((a, b) => pref(b) - pref(a));
+}
+if (VOZ.synth) { cargarVoces(); try { VOZ.synth.addEventListener('voiceschanged', cargarVoces); } catch (e) { VOZ.synth.onvoiceschanged = cargarVoces; } }
+function callarVoz() { try { if (VOZ.synth) VOZ.synth.cancel(); } catch (e) { /* */ } if (VOZ.audio) { try { VOZ.audio.pause(); } catch (e) { /* */ } VOZ.audio = null; } vn.voz = false; }
+function hablarSintetico(L) {
+  if (!VOZ.cfg.sintetica || !VOZ.synth || !VOZ.voces.length || muted) return false;
+  try {
+    const t = VOZ_TONO[L.who] || [1, 1], keys = Object.keys(VOZ_TONO), k = Math.max(0, keys.indexOf(L.who));
+    const u = new SpeechSynthesisUtterance(L.txt.replace(/[«»\[\]]/g, ' ').replace(/…/g, '.'));
+    const v = VOZ.voces[k % VOZ.voces.length]; u.lang = v.lang || 'es-ES'; try { u.voice = v; } catch (e) { /* voz no válida: usa la del idioma */ }
+    u.pitch = t[0]; u.rate = t[1]; u.volume = 0.95; u.onend = () => { vn.voz = false; };
+    VOZ.synth.speak(u); return true;
+  } catch (e) { return false; }
+}
+function vozLinea(L) {
+  if (L.cont) { if (VOZ.audio) return; callarVoz(); vn.voz = hablarSintetico(L); return; }   // 2.ª página de un texto largo
+  callarVoz();
+  if (muted || L.sys || !L.who) return;
+  if (VOZ.cfg.grabadas && L.id) {
+    const a = new Audio(VOZ.cfg.carpeta + L.id + '.mp3'); VOZ.audio = a; vn.voz = true;
+    a.onended = () => { if (VOZ.audio === a) { VOZ.audio = null; vn.voz = false; } };
+    a.onerror = () => { if (VOZ.audio !== a) return; VOZ.audio = null; const cur = vn.lines[vn.i]; vn.voz = ui.vn && cur && (cur === L || cur.id === L.id) ? hablarSintetico(cur) : false; };
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { /* el onerror se encarga */ });
+    return;
+  }
+  vn.voz = hablarSintetico(L);
+}
+/* ids de las líneas que se pueden grabar (voces/<id>.mp3) */
+function ponIds(prefijo, arr) { let n = 0; return arr.map((l) => (l.sys || !l.who || l.id) ? l : Object.assign({ id: prefijo + '_' + String(++n).padStart(2, '0') }, l)); }
+/* parte un texto largo en varias páginas que quepan en el cuadro de diálogo (antes se cortaba el final) */
+function vnFit() {
+  const el = $('vnTxt'), L = vn.lines[vn.i]; if (!el || !el.clientHeight || !L || !L.txt) return;
+  el.textContent = L.txt; if (el.scrollHeight <= el.clientHeight + 1) { el.textContent = ''; return; }
+  const w = L.txt.split(' '); let lo = 1, hi = w.length - 1, best = 1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; el.textContent = w.slice(0, m).join(' ') + ' ▸'; if (el.scrollHeight <= el.clientHeight + 1) { best = m; lo = m + 1; } else hi = m - 1; }
+  let cut = best; for (let k = best; k > Math.max(1, best * 0.55); k--) if (/[.!?…:;]$/.test(w[k - 1])) { cut = k; break; }   // mejor cortar al final de una frase
+  vn.lines.splice(vn.i + 1, 0, Object.assign({}, L, { txt: w.slice(cut).join(' '), cont: true }));
+  vn.lines[vn.i] = Object.assign({}, L, { txt: w.slice(0, cut).join(' '), opts: null });
+  el.textContent = '';
+}
 function vnLine() {
-  const L = vn.lines[vn.i]; vn.txt = L.txt; vn.pos = 0; vn.acc = 0; vn.typed = false; vn.opts = L.opts || null; vn.sel = 0;
-  $('vnWho').textContent = L.who || ''; $('vnTxt').textContent = ''; $('vnTxt').className = L.sys ? 'sys' : ''; $('vnOpts').innerHTML = ''; $('vnArrow').style.visibility = 'hidden'; vnFace(L.who);
+  let L = vn.lines[vn.i];
+  $('vnWho').textContent = L.who || ''; $('vnTxt').className = L.sys ? 'sys' : ''; $('vnOpts').innerHTML = ''; $('vnArrow').style.visibility = 'hidden'; vnFace(L.who);
+  vnFit(); L = vn.lines[vn.i];
+  vn.txt = L.txt; vn.pos = 0; vn.acc = 0; vn.typed = false; vn.opts = L.opts || null; vn.sel = 0; $('vnTxt').textContent = '';
+  vozLinea(L);
 }
 function dialogue(lines, cb) {
-  vn.lines = lines; vn.i = 0; vn.cb = cb || null; vn.tap = false; ui.vn = true; $('vn').style.display = 'flex'; vnLine();
+  vn.lines = lines.map((l) => Object.assign({}, l)); vn.i = 0; vn.cb = cb || null; vn.tap = false; ui.vn = true; $('vn').style.display = 'flex'; vnLine();
 }
-function vnClose() { ui.vn = false; $('vn').style.display = 'none'; }
+function vnClose() { ui.vn = false; $('vn').style.display = 'none'; callarVoz(); }
 function vnFinishTyping() {
   vn.pos = vn.txt.length; vn.typed = true; $('vnTxt').textContent = vn.txt;
   if (vn.opts) { const o = $('vnOpts'); o.innerHTML = ''; vn.opts.forEach((q, k) => { const sp = document.createElement('span'); sp.textContent = q.t; sp.className = k === vn.sel ? 'sel' : ''; sp.addEventListener('click', (e) => { e.stopPropagation(); vn.sel = k; vnChoose(); }); o.appendChild(sp); }); }
@@ -986,7 +1039,7 @@ function vnUpdate(dt) {
   const act = actionPressed() || vn.tap; vn.tap = false;
   if (!vn.typed) {
     vn.acc += dt * 42; const n = Math.min(vn.txt.length, Math.floor(vn.acc));
-    if (n > vn.pos) { const ch = vn.txt[n - 1]; if (ch !== ' ' && n % 2 === 0) { const L = vn.lines[vn.i]; beep((VN_VOICE[L.who] || 400) + (n % 3) * 18, 0.03, 'square', 0.022); } vn.pos = n; $('vnTxt').textContent = vn.txt.slice(0, n); }
+    if (n > vn.pos) { const ch = vn.txt[n - 1]; if (ch !== ' ' && n % 2 === 0 && !vn.voz && !VOZ.audio) { const L = vn.lines[vn.i]; beep((VN_VOICE[L.who] || 400) + (n % 3) * 18, 0.03, 'square', 0.022); } vn.pos = n; $('vnTxt').textContent = vn.txt.slice(0, n); }
     if (vn.pos >= vn.txt.length) vnFinishTyping(); else if (act || backPressed()) vnFinishTyping();
     return;
   }
@@ -1416,7 +1469,7 @@ const arrival = {
     }
     if (this.npc && Math.hypot(p.x - this.npc.x, p.y - this.npc.y) < 26) {
       setPrompt('[A] Hablar con el indígena');
-      if (actionPressed()) dialogue([{ who: 'Indígena', txt: !save.prologo ? 'Extranjero…' : !save.recovered ? 'El templo está al frente. Cuídate de las trampas, y no le levantes la mano al chamán si no es para defenderte.' : 'Lo lograste. Ahora llévalas a casa, capitán: que nadie vuelva a decidir por nosotros qué se puede recordar.' }], () => { if (!save.prologo) { dialogue(prologoLineas(), () => { save.prologo = true; persist(); this.npc.libre = true; }); } });
+      if (actionPressed()) dialogue([{ who: 'Indígena', id: 'indigena_charla_' + (!save.prologo ? 1 : !save.recovered ? 2 : 3), txt: !save.prologo ? 'Extranjero…' : !save.recovered ? 'El templo está al frente. Cuídate de las trampas, y no le levantes la mano al chamán si no es para defenderte.' : 'Lo lograste. Ahora llévalas a casa, capitán: que nadie vuelva a decidir por nosotros qué se puede recordar.' }], () => { if (!save.prologo) { dialogue(prologoLineas(), () => { save.prologo = true; persist(); this.npc.libre = true; }); } });
       return;
     }
     if (p.y >= 252) {
@@ -2151,6 +2204,7 @@ RETOS.salida.dialogo = [
   { who: 'Capitán', txt: 'Escúchame, por favor. Yo no vine a quitarles nada…' },
   { who: 'Chamán', txt: '¡Basta! No oiré más a un invasor. ¡La isla te devolverá al mar!' }
 ];
+RETOS.entrada.dialogo = ponIds('reto1', RETOS.entrada.dialogo); RETOS.durante.dialogo = ponIds('reto2', RETOS.durante.dialogo); RETOS.salida.dialogo = ponIds('chaman_ataque', RETOS.salida.dialogo);   // ids para voces grabadas
 Object.defineProperty(RETOS.salida, 'final', { get: () => chamanAceptaLineas().slice(0, -1) });   // tras vencerlo, el Chamán entiende y acepta (ver HISTORIA)
 const reto = {
   id: null, G: null, state: 'card', fails: 0, onWin: null, info: null,
@@ -2809,10 +2863,10 @@ const museum = {
     if (this.duel) { this.duel.update(dt); return; }
     if (this.vil && this.vil.ph === 'walk') {   // el antagonista entra caminando y se planta frente al capitán
       const v = this.vil; v.t += dt; v.x = lerp(v.x0, v.tx, clamp(v.t / 0.9, 0, 1)); this.pl.dir = 'r';
-      if (v.t >= 1.1) { v.ph = 'talk'; const idx = this.idx; dialogue(VILLANOS[v.kind].lineas(idx), () => {
+      if (v.t >= 1.1) { v.ph = 'talk'; const idx = this.idx; dialogue(ponIds(v.kind, VILLANOS[v.kind].lineas(idx)), () => {
         v.ph = 'duel'; this.duel = makeDuel(v.kind, { hall: this.hall, x: v.x }, () => {
           this.duel = null; this.vil = null; save.villanos = save.villanos || {}; save.villanos[idx] = true; persist(); musicSet(trackFor(idx));
-          dialogue([{ who: 'Capitán', txt: VILLANOS[v.kind].despues }, { who: '', txt: '[ Ahora sí: acércate a un espacio vacío y abre el saco para devolver las obras ]', sys: true }]);
+          dialogue([{ who: 'Capitán', txt: VILLANOS[v.kind].despues, id: v.kind + '_final' }, { who: '', txt: '[ Ahora sí: acércate a un espacio vacío y abre el saco para devolver las obras ]', sys: true }]);
         });
       }); }
       return;
@@ -3174,6 +3228,12 @@ function makeDuel(kind, hallInfo, onEnd) {
   const V = VILLANOS[kind], D = { t: 0, tt: 0, ph: 'in', aim: { x: 200, y: 175 }, holes: [], pt: [], fxt: [], flash: 0, recoil: 0, cd: 0, shake: 0, miss: 0, hitT: 0, scroll: null };
   ui.duel = true; $('hud').style.display = 'none'; setPrompt(null); setCaption(null);
   const BODY = { x0: 158, x1: 242, y0: 112, y1: 262 };   // silueta del antagonista a escala 5
+  /* fondo pre-renderizado UNA sola vez: el desenfoque por cuadro era lo que trababa la cinemática */
+  const KS = Math.max(1, Math.round(canvas.width / VW)), BG = mk(VW * KS, VH * KS);
+  { const b = BG.g; b.imageSmoothingEnabled = true; b.scale(KS, KS); b.fillStyle = '#0a0810'; b.fillRect(0, 0, VW, VH);
+    try { const sx = clamp(hallInfo.x - 120, 0, Math.max(0, hallInfo.hall.width - 240)); b.filter = 'blur(1.5px) brightness(.55)'; b.drawImage(hallInfo.hall, sx, 0, 240, HALL_H, -20, -16, 440, VH + 40); b.filter = 'none'; } catch (e) { /* */ }
+    const vg = b.createRadialGradient(200, 170, 60, 200, 170, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); b.fillStyle = vg; b.fillRect(0, 0, VW, VH);
+    b.fillStyle = 'rgba(0,0,0,.35)'; b.beginPath(); b.ellipse(200, 264, 70, 10, 0, 0, 6.2832); b.fill(); }
   function disparo() {
     D.recoil = 0.25; D.flash = 0.1; D.cd = 0.75; D.shake = 0.28; sfx.thunder(); beep(70, 0.28, 'sawtooth', 0.12); beep(1400, 0.05, 'square', 0.05);
     burst(D, D.muzzle.x, D.muzzle.y, 14, ['#d9d4c8', '#a8a49a', '#77736a'], 30, 1.1, -20, 5);
@@ -3205,9 +3265,7 @@ function makeDuel(kind, hallInfo, onEnd) {
     g.save(); if (k) g.translate(Math.round((Math.random() * 2 - 1) * k), Math.round((Math.random() * 2 - 1) * k));
     // fondo: la misma sala, vista de cerca y desenfocada
     g.fillStyle = '#0a0810'; g.fillRect(-10, -10, VW + 20, VH + 20);
-    try { const sx = clamp(hallInfo.x - 120, 0, Math.max(0, hallInfo.hall.width - 240)); g.save(); g.filter = 'blur(1.5px) brightness(.55)'; g.drawImage(hallInfo.hall, sx, 0, 240, HALL_H, -20, -16, 440, VH + 40); g.restore(); } catch (e) { /* */ }
-    const vg = g.createRadialGradient(200, 170, 60, 200, 170, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(200, 264, 70, 10, 0, 0, 6.2832); g.fill();
+    g.drawImage(BG.c, 0, 0, VW, VH);
     D.holes.forEach((h) => { Rr(g, h.x - 2, h.y - 2, 4, 4, '#0a0806'); Rr(g, h.x - 1, h.y - 3, 2, 1, '#3a2a1a'); });
     // el antagonista
     if (D.ph !== 'out') {
@@ -3258,7 +3316,7 @@ function makeDuel(kind, hallInfo, onEnd) {
 /* ---------- textos del relato ---------- */
 function prologoLineas() {
   const faltan = islasConFaltantes().length;
-  return [
+  return ponIds('prologo', [
     { who: 'Narrador', txt: 'Bitácora del capitán. Me llaman pirata porque navego sin la bandera de ningún rey. Anoche, la tormenta nos arrastró hasta una isla que no aparece en ningún mapa: la Isla Calavera.' },
     { who: 'Narrador', txt: 'En la orilla, atado con grilletes a un poste, había un hombre. No era un prisionero de guerra: era prisionero de otros hombres.' },
     { who: 'Indígena', txt: 'No te acerques al templo, extranjero. Ahí encierran todo lo que ellos llaman pecado, desorden o traición.' },
@@ -3271,12 +3329,12 @@ function prologoLineas() {
     { who: 'Indígena', txt: 'Dentro hay trampas, y el chamán que protege el templo no confía en nadie que llegue en barco. Muchos vinieron antes con cruces y espadas.' },
     { who: 'Indígena', txt: 'Si de verdad vienes a devolver y no a llevarte, demuéstraselo.' },
     { who: '', txt: '[ Camina hacia la puerta del templo ▲ ]', sys: true }
-  ];
+  ]);
 }
 function chamanAceptaLineas() {
   const L = islasConFaltantes(), nombres = L.map(placeName), lista = nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : (nombres[0] || '');
   const quienes = L.map((i) => VILLANOS[villanoDe(i)].who.toLowerCase()), ql = quienes.length > 1 ? quienes.slice(0, -1).join(', ') + ' y ' + quienes[quienes.length - 1] : (quienes[0] || '');
-  return [
+  return ponIds('chaman_acepta', [
     { who: 'Narrador', txt: 'El golpe rompe su escudo. El chamán se deshace en humo y luciérnagas… pero esta vez su voz no ataca: se queda a escuchar.' },
     { who: 'Capitán', txt: 'No vine a robar, chamán. Vengo a devolver lo que otros escondieron aquí.' },
     { who: 'Chamán', txt: '…Muchos llegaron hablando de devolver y se llevaron hasta el nombre de nuestros ríos. Pero tú liberaste al guardián de la orilla, y no golpeaste al vencido.' },
@@ -3284,7 +3342,8 @@ function chamanAceptaLineas() {
     { who: 'Chamán', txt: 'Te esperan en ' + lista + '. Allí siguen ' + ql + ': los que las arrancaron. No te dejarán colgarlas sin pelear.' },
     { who: 'Chamán', txt: 'Que el viento te sea favorable, capitán. Buena suerte.' },
     { who: '', txt: '[ Navega a las islas marcadas · Abre el saco con el botón SACO o la tecla I · Cada obra solo entra en su espacio ]', sys: true }
-  ];
+
+  ]);
 }
 
 /* ----------------------------- TÍTULO ----------------------------- */
@@ -3363,7 +3422,7 @@ function boot() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 window.__art = { mk, buildArrivalBG, buildHall, drawFrame, drawCheck, drawPirate, WATER, CLOUD, FLAG };
-window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, llevarSaco, VILLANOS, get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
+window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, llevarSaco, VILLANOS, makeDuel, listaVoces: () => [].concat(prologoLineas(), [1, 2, 3].map((n) => ({ id: 'indigena_charla_' + n, who: 'Indígena', txt: ['Extranjero…', 'El templo está al frente. Cuídate de las trampas, y no le levantes la mano al chamán si no es para defenderte.', 'Lo lograste. Ahora llévalas a casa, capitán: que nadie vuelva a decidir por nosotros qué se puede recordar.'][n - 1] })), RETOS.entrada.dialogo, RETOS.durante.dialogo, RETOS.salida.dialogo, chamanAceptaLineas(), ...islasConFaltantes().map((i) => { const k = villanoDe(i); return ponIds(k, VILLANOS[k].lineas(i)).concat([{ id: k + '_final', who: 'Capitán', txt: VILLANOS[k].despues }]); })).filter((l) => l.id), get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
 if (SHIP.length && SHIP.every((im) => im.complete)) boot();
 else { let n = 0; SHIP.forEach((im) => { const done = () => { if (++n === SHIP.length) boot(); }; if (im.complete) done(); else { im.onload = done; im.onerror = done; } }); }
 })();

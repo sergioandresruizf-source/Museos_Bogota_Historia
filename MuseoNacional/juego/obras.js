@@ -17,6 +17,9 @@ window.MUSEO = {
     atajos: false
   },
 
+  // voces de los personajes: audio grabado en voces/<id>.mp3 (lista en voces/LEEME.md) o, si no existe, voz sintética del navegador
+  voces: { sintetica: true, grabadas: true, carpeta: "voces/" },
+
   musica: {
     volumen: 0.5,
     navegacion: "musica/navegacion.mp3",
