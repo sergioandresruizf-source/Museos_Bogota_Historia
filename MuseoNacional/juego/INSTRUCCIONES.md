@@ -172,3 +172,33 @@ Al terminar la cinemática final aparece, bajo el mensaje de cierre, el **REPORT
 - **Obras devueltas a su sala:** las colocadas manualmente en su espacio (`save.placed`/`save.restored`) sobre las que se llevó el saco.
 - **Veces que moriste en los minijuegos:** cada derrota cuenta (`save.deaths`), con desglose Trampas · Ritmo · Chamán. Omitir un reto no cuenta como muerte.
 Los datos se guardan en el progreso (`save.deaths`, `save.report`), así que sobreviven si se recarga la página a mitad de partida. «Empezar de nuevo» los reinicia.
+
+## 22. Rendimiento y resolución
+- El lienzo interno ahora se escala en enteros (1×–4×) según el tamaño en pantalla y el zoom/retina; el juego sigue dibujando en 400×300, pero el texto y los sprites salen nítidos.
+- La música ya no se precarga entera (`preload='none'`): cada pista se descarga al sonar (antes ~33 MB al abrir).
+- El descubrimiento automático de obras espera como máximo 2,5 s por imagen faltante. Para cargar aún más rápido, lista todas las obras en `obras.js` y pon `autoDescubrir:false`.
+- Recomendado: comprimir imágenes de `obras/` (≤1200 px) y los mp3 (≈96 kbps).
+
+## 23. Mejoras gráficas (Isla Calavera y general)
+- **Pantalla de título**: el barco navega abajo y ya no tapa el nombre del juego.
+- **Salas**: las franjas negras de arriba y abajo ahora prolongan el techo y el piso de la sala.
+- **Reto 1 · La Senda**: calzada de lajas, selva a los costados, antorchas y brillo en la puerta, piedras de control que se encienden (ahí reapareces), fosos con aviso rojo y estacas con volumen, cabezas de piedra cuyos ojos se encienden antes de disparar, dardos con estela y rocas que ruedan levantando polvo. Indicación al inicio: "Espera a que las estacas bajen · el rojo avisa".
+- **Reto 2 · Tambores**: corchetes dorados que se cierran sobre la obra que llega (pulsa cuando encajan), carril de ritmo abajo con los golpes del tambor y las obras, chispas al acertar y una X roja en la obra que se escapa.
+- **Reto 3 · Chamán**: barra del jefe con sus 5 fases, el nombre de cada hechizo al lanzarlo, círculo mágico del color del hechizo, proyectiles distintos (calaveras moradas, dardos de fuego, almas turquesa) con brillo y estela, runa en el suelo antes de cada rayo y rayo zigzagueante con sacudida y marca quemada, escudo visible (tus golpes rebotan con "¡ESCUDO!"), aviso de cada fase, y al agotarse: flecha, alcance del sable y barra del tiempo que queda. Esquive con estela y barra de recarga.
+
+## 24. Nueva historia: empieza en la Isla Calavera (ya no hay que visitar las islas dos veces)
+**Antes:** había que explorar las 10 islas para que se levantara la niebla de la Isla Calavera, y después volver a todas para devolver las obras.
+**Ahora:** el relato empieza en la Isla Calavera y solo se viaja a las islas donde faltan obras.
+
+1. **Prólogo (Isla Calavera, orilla).** Al pulsar ZARPAR, el capitán cuenta en su bitácora cómo la tormenta lo llevó a la isla. Encuentra a un **indígena esclavizado** atado a un poste, que le explica que en el templo encerraron todo lo que el rey, el inquisidor y el conquistador consideraron contrario a sus normas y a su cultura. El capitán rompe los grilletes y decide devolver la historia a donde pertenece. Se puede volver a hablar con el indígena (tiene una frase distinta según el avance). No se puede zarpar antes de recuperar las obras.
+2. **Templo.** Los mismos tres retos de siempre: la senda de trampas, el juego de ritmo (las obras van al saco) y el Chamán.
+3. **El Chamán acepta.** Al vencerlo, su voz se queda a escuchar: entiende que el capitán viene a devolver (porque liberó al guardián de la orilla y no golpeó al vencido), le dice en qué islas esperan los que arrancaron las obras y le desea buena suerte.
+4. **Las tres islas con obras faltantes.** Al acercarse al primer espacio vacío entra caminando **quien mandó retirar las obras** y da sus "razones":
+   - **El Rey** en *Isla 4 · Memoria y nación* (los grabados de la Violencia y la bandera: "un reino no exhibe sus heridas").
+   - **El Inquisidor** en *Isla 6 · Hacer sociedad* (las obras LGBT, trans y feministas, la séptima papeleta y la paz: "contrarias a la moral que dicta la Iglesia").
+   - **El Conquistador** en *Sala 8 · Tierra como recurso* (la obra *Minería*: "la tierra es de la Corona").
+   El capitán le responde y empieza una **cinemática en primera persona**: la pistola apunta, la mira se mueve con el pulso (se calma con el tiempo) y hay que disparar con [A]/Espacio cuando se pone roja. Si falla, deja un agujero en la pared y vuelve a intentar. Al acertar, el antagonista cae hacia atrás, se deshace en ceniza (sin sangre) y su **«Decreto de retiro»** arde en el suelo: "EL REY HA CAÍDO · POR LOS PUEBLOS INDÍGENAS Y POR LA MEMORIA".
+   Después ya se pueden colgar las obras del saco, una a una, en su espacio.
+5. **Final.** Igual que antes (cinemática de las banderas y reporte). El reporte suma una fila nueva: **Opresores vencidos x/3**.
+
+**Cómo cambiar quién aparece en cada isla:** en `obras.js`, la isla lleva `villano: "rey" | "inquisidor" | "conquistador"`. Los textos de cada uno están en `index.html`, en el bloque `VILLANOS` (sección HISTORIA). Si cambian las obras de una isla, conviene revisar esas frases, porque nombran obras concretas.
