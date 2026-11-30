@@ -273,14 +273,14 @@ const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------ guardado ------------------------------ */
-function defaultSave() { return { viewed: {}, entered: {}, reached: {}, retos: {}, restored: {}, placed: {}, deaths: {}, report: null, recovered: false, cineDone: false, oroDone: false, oroItems: [], oroSeen: {} }; }
+function defaultSave() { return { viewed: {}, entered: {}, reached: {}, retos: {}, restored: {}, placed: {}, deaths: {}, report: null, recovered: false, prologo: false, villanos: {}, cineDone: false, oroDone: false, oroItems: [], oroSeen: {} }; }
 function loadSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && s.viewed) return Object.assign(defaultSave(), s); } catch (e) { /* sin almacenamiento */ }
   return defaultSave();
 }
 let save = loadSave();
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignorar */ } }
-function hasProgress() { return Object.keys(save.viewed).length > 0 || Object.keys(save.entered).length > 0 || save.cineDone; }
+function hasProgress() { return Object.keys(save.viewed).length > 0 || Object.keys(save.entered).length > 0 || save.cineDone || !!save.prologo; }
 
 /* ------------------------------ audio ------------------------------ */
 let actx = null, muted = false;
@@ -897,7 +897,7 @@ function endFrameInput() { for (const k in pressed) delete pressed[k]; padEdge.a
    INTERFAZ (HUD, avisos, diálogo)
    ====================================================================== */
 const ui = { dialog: false, fading: false, title: false, finale: false, puzzle: false, dialogCb: null, vn: false, sack: false };
-const isBlocked = () => ui.dialog || ui.fading || ui.title || ui.finale || ui.puzzle || ui.vn || ui.sack;
+const isBlocked = () => ui.dialog || ui.fading || ui.title || ui.finale || ui.puzzle || ui.vn || ui.sack || ui.duel;
 let promptTxt = null;
 function setPrompt(t) {
   if (t === promptTxt) return; promptTxt = t; const el = $('prompt');
@@ -933,13 +933,15 @@ function reportStats() {
   let seen = 0, total = 0;
   for (let i = 0; i < N_ISL; i++) islandWorks(i).forEach((o, j) => { total++; if (save.viewed[i + ':' + j]) seen++; });
   const its = sackItems(), back = its.filter((it) => it.placed).length, d = save.deaths || {};
-  return { seen, total, back, taken: its.length, d1: d.entrada || 0, d2: d.durante || 0, d3: d.salida || 0 };
+  const vill = islasConFaltantes(), venc = vill.filter((i) => (save.villanos || {})[i]).length;
+  return { seen, total, back, taken: its.length, d1: d.entrada || 0, d2: d.durante || 0, d3: d.salida || 0, venc, nvill: vill.length };
 }
 function showReport(r) {
   const deaths = r.d1 + r.d2 + r.d3;
   $('finReport').innerHTML = '<div class="ttl">REPORTE FINAL</div>'
     + '<div class="row"><span>Obras que miraste</span><b>' + r.seen + ' / ' + r.total + '</b></div>'
     + '<div class="row"><span>Obras devueltas a su sala</span><b>' + r.back + ' / ' + r.taken + '</b></div>'
+    + '<div class="row"><span>Opresores vencidos</span><b>' + (r.venc || 0) + ' / ' + (r.nvill || 0) + '</b></div>'
     + '<div class="row"><span>Veces que moriste en los minijuegos</span><b>' + deaths + '</b></div>'
     + '<div class="sub">Trampas: ' + r.d1 + ' · Ritmo: ' + r.d2 + ' · Chamán: ' + r.d3 + '</div>';
 }
@@ -953,11 +955,13 @@ function removedList() {
    DIÁLOGOS DE HISTORIA (estilo Undertale): caja abajo, texto que se escribe y una tecla para continuar
    ====================================================================== */
 const vn = { lines: [], i: 0, txt: '', pos: 0, acc: 0, typed: false, opts: null, sel: 0, cb: null, tap: false, cd: 0 };
-const VN_VOICE = { 'Capitán': 520, 'Chamán': 170, 'Narrador': 330 };
+const VN_VOICE = { 'Capitán': 520, 'Chamán': 170, 'Narrador': 330, 'Indígena': 250, 'El Rey': 140, 'El Inquisidor': 210, 'El Conquistador': 165 };
 function vnFace(who) {
   const wrap = $('vnFaceWrap'), cv = $('vnFace'), g = cv.getContext('2d'); g.clearRect(0, 0, 44, 44); g.imageSmoothingEnabled = false;
   if (who === 'Capitán') { drawPirate(g, 22, 40, 'd', 0, true); wrap.style.display = 'flex'; }
   else if (who === 'Chamán') { g.fillStyle = '#12241c'; g.fillRect(0, 0, 44, 44); skullGlyph(g, 6, 8, 4, ['#cfc9b2', '#a8a28c', '#14111c']); g.fillStyle = '#39ff9c'; g.fillRect(10, 16, 4, 4); g.fillRect(26, 16, 4, 4); wrap.style.display = 'flex'; }
+  else if (who === 'Indígena') { g.fillStyle = '#1a2a1c'; g.fillRect(0, 0, 44, 44); drawIndigena(g, 22, 70, true, 2); wrap.style.display = 'flex'; }
+  else if (who && who.indexOf('El ') === 0) { const k = { 'El Rey': 'rey', 'El Inquisidor': 'inquisidor', 'El Conquistador': 'conquistador' }[who]; if (k) { g.fillStyle = '#2a0e12'; g.fillRect(0, 0, 44, 44); drawVillain(g, k, 22, 72, 2); wrap.style.display = 'flex'; } else wrap.style.display = 'none'; }
   else wrap.style.display = 'none';
 }
 function vnLine() {
@@ -1057,7 +1061,7 @@ function toggleSack() {
 $('btnSack').addEventListener('click', () => { audioInit(); toggleSack(); });
 let sackBtnTxt = '';
 function refreshSackBtn() {
-  const b = $('btnSack'), show = save.recovered && !save.cineDone && cur && ['sea', 'arrival', 'museum'].includes(cur.name) && !ui.title && !ui.finale;
+  const b = $('btnSack'), show = save.recovered && !save.cineDone && cur && ['sea', 'arrival', 'museum'].includes(cur.name) && !ui.title && !ui.finale && !ui.duel;
   const txt = show ? 'SACO ' + sackPending().length + ' (I)' : '';
   if (txt === sackBtnTxt) return; sackBtnTxt = txt; b.style.display = show ? 'block' : 'none'; if (show) b.textContent = txt;
 }
@@ -1242,11 +1246,10 @@ const sea = {
       this.ship.x = p.at.x + 46; this.ship.y = p.at.y + 52; this.ship.vx = this.ship.vy = 0; this.ship.dir = 6;
     } else if (p && p.reset) { this.ship.x = START.x; this.ship.y = START.y; this.ship.dir = 0; this.ship.vx = this.ship.vy = 0; }
     this.snapCam(); updateHUD('');
-    if (allExplored() && !save.fogLifted) { save.fogLifted = true; persist(); setTimeout(() => { toast(TXT.nieblaSeDisipa, 4200); sfx.win(); }, 500); }
   },
   snapCam() { this.cam.x = clamp(Math.round(this.ship.x - VW / 2), 0, WORLD_W - VW); this.cam.y = clamp(Math.round(this.ship.y - VH / 2), 0, WORLD_H - VH); },
   update(dt) {
-    const s = this.ship, unlocked = allExplored();
+    const s = this.ship, unlocked = true;   // la historia empieza en la Isla Calavera: ya no hay niebla que levantar
     fog.alpha = unlocked ? Math.max(0, fog.alpha - dt * 0.35) : Math.min(1, fog.alpha + dt);
     if (!isBlocked() && !this.demo) {
       const a = axis(), sp = CFG.velocidadBarco, k = Math.min(1, 5 * dt);
@@ -1397,6 +1400,8 @@ const arrival = {
     sg.style.fontSize = 'calc(var(--u) * ' + fs + ')';
     $('hud').style.display = 'block'; $('mini').style.display = 'none'; $('btnMute').style.display = 'block';
     updateHUD(nm);
+    this.npc = this.skull && !save.cineDone ? { x: 138, y: 192, libre: !!save.prologo } : null;
+    if (p.prologo) setTimeout(() => { if (cur !== arrival || ui.vn) return; dialogue(prologoLineas(), () => { save.prologo = true; persist(); if (this.npc) this.npc.libre = true; sfx.ok(); }); }, 900);
   },
   leave() { $('sign').style.display = 'none'; setPrompt(null); },
   update(dt) {
@@ -1409,7 +1414,15 @@ const arrival = {
       if (this.skull && !save.cineDone && !save.retos.entrada) { lanzarReto('entrada', () => { save.retos.entrada = true; persist(); go('museum', { kind: 'calavera', idx: this.idx }); }); return; }
       sfx.ok(); go('museum', { kind: this.skull ? 'calavera' : 'isla', idx: this.idx }); return;
     }
-    if (p.y >= 252) { setPrompt('[A] Zarpar'); if (actionPressed()) { sfx.ok(); go('sea', { from: this.idx }); } }
+    if (this.npc && Math.hypot(p.x - this.npc.x, p.y - this.npc.y) < 26) {
+      setPrompt('[A] Hablar con el indígena');
+      if (actionPressed()) dialogue([{ who: 'Indígena', txt: !save.prologo ? 'Extranjero…' : !save.recovered ? 'El templo está al frente. Cuídate de las trampas, y no le levantes la mano al chamán si no es para defenderte.' : 'Lo lograste. Ahora llévalas a casa, capitán: que nadie vuelva a decidir por nosotros qué se puede recordar.' }], () => { if (!save.prologo) { dialogue(prologoLineas(), () => { save.prologo = true; persist(); this.npc.libre = true; }); } });
+      return;
+    }
+    if (p.y >= 252) {
+      if (this.skull && !save.recovered && !save.cineDone) { setPrompt('Antes de zarpar, entra al templo ▲'); if (actionPressed()) { sfx.bump(); toast('Primero recupera las obras escondidas en el templo de la Isla Calavera.', 2600); } }
+      else { setPrompt('[A] Zarpar'); if (actionPressed()) { sfx.ok(); go('sea', { from: this.idx }); } }
+    }
     else if (p.y < 190 && Math.abs(p.x - 200) < 40) setPrompt('Entra por la puerta ▲'); else setPrompt(null);
   },
   draw() {
@@ -1427,7 +1440,12 @@ const arrival = {
     { const b = Math.round(Math.sin(gt * 5) * 2); g.fillStyle = '#fff7b0'; g.fillRect(199, 139 + b, 2, 2); g.fillRect(197, 141 + b, 6, 2); g.fillRect(195, 143 + b, 10, 2); g.fillStyle = '#7a5a10'; g.fillRect(195, 145 + b, 10, 1); }
     if (this.skull) { const al = 0.16 + 0.14 * Math.sin(gt * 3); g.fillStyle = 'rgba(57,255,156,' + al.toFixed(2) + ')'; g.fillRect(158, 76, 32, 28); g.fillRect(210, 76, 32, 28); }
     drawShip(g, 0, 200, 283 + Math.round(Math.sin(gt * 2.2) * 1), 0.75, 0);
-    const p = this.pl; drawPirate(g, p.x, p.y, p.dir, p.fr, this.skull);
+    const p = this.pl, npc = this.npc;
+    if (npc) { drawPoste(g, npc.x - 13, npc.y, npc.libre); if (!npc.libre) { g.fillStyle = '#8a8a96'; for (let k = 0; k < 5; k++) g.fillRect(npc.x - 12 + k * 2, npc.y - 13 + (k % 2), 2, 1); } }
+    if (npc && npc.y <= p.y) drawIndigena(g, npc.x, npc.y, npc.libre, 1, gt);
+    drawPirate(g, p.x, p.y, p.dir, p.fr, this.skull);
+    if (npc && npc.y > p.y) drawIndigena(g, npc.x, npc.y, npc.libre, 1, gt);
+    if (npc && !npc.libre && Math.floor(gt * 2) % 2) retoText(g, '!', npc.x, npc.y - 36, '#ffe27a', 'center', 8);
     if (this.skull) {
       g.fillStyle = 'rgba(10,10,30,.25)'; g.fillRect(0, 0, VW, VH);
       for (let k = 0; k < 5; k++) { const an = gt * 0.5 + k * 1.26; drawGhost(g, Math.round(200 + Math.cos(an) * (110 + k * 12)), Math.round(120 + Math.sin(an * 1.3) * 16 + k * 6), gt + k, 0.45); }
@@ -2133,11 +2151,7 @@ RETOS.salida.dialogo = [
   { who: 'Capitán', txt: 'Escúchame, por favor. Yo no vine a quitarles nada…' },
   { who: 'Chamán', txt: '¡Basta! No oiré más a un invasor. ¡La isla te devolverá al mar!' }
 ];
-RETOS.salida.final = [
-  { who: 'Narrador', txt: 'El golpe rompe el hechizo. El Chamán se deshace en polvo y luciérnagas; solo queda su voz entre los árboles.' },
-  { who: 'Chamán', txt: 'Esos ojos… no eran los de ellos. Llévate lo que es del pueblo, y devuélvelo con respeto.' },
-  { who: 'Capitán', txt: 'Lo haré. Lo prometo.' }
-];
+Object.defineProperty(RETOS.salida, 'final', { get: () => chamanAceptaLineas().slice(0, -1) });   // tras vencerlo, el Chamán entiende y acepta (ver HISTORIA)
 const reto = {
   id: null, G: null, state: 'card', fails: 0, onWin: null, info: null,
   enter(p) {
@@ -2197,9 +2211,8 @@ $('pzSkip').addEventListener('click', () => { audioInit(); reto.skip(); });
 function llevarSaco() {
   save.retos.salida = true; save.recovered = true; persist(); const n = sackItems().length; sackBtnTxt = '';
   dialogue([
-    { who: 'Narrador', txt: 'Con el Chamán desvanecido, el camino al mar queda libre. En el saco del pirata viajan las ' + n + ' obras recuperadas.' },
-    { who: 'Capitán', txt: 'Ahora a navegar. Cada obra tiene su lugar: busca los espacios vacíos de las islas y devuélvelas una por una.' },
-    { who: '', txt: '[ Abre el saco con el botón SACO o la tecla I · Elige la obra y colócala en su espacio · Si no va ahí, no se deja ]', sys: true }
+    { who: 'Narrador', txt: 'En el saco del pirata viajan las ' + n + ' obras recuperadas. En la orilla, el indígena levanta la mano para despedirlo.' },
+    chamanAceptaLineas().slice(-1)[0]
   ], () => go('sea', { from: SKULL_I }));
 }
 function lanzarReto(id, onWin) { sfx.thud(); go('reto', { id, onWin }); }
@@ -2273,7 +2286,7 @@ function completarJuego() {
   const id = CFG.museoId || 'nacional';
   /* estadísticas para la bitácora final del mapa (opcional: el mapa funciona igual sin ellas) */
   let stats = [];
-  try { const r = reportStats(); stats = [['Obras miradas', r.seen + ' / ' + r.total], ['Obras devueltas', r.back + ' / ' + r.taken], ['Muertes en minijuegos', r.d1 + r.d2 + r.d3], ['Islas exploradas', exploredCount() + ' / ' + N_ISL]]; } catch (e) { /* */ }
+  try { const r = reportStats(); stats = [['Obras miradas', r.seen + ' / ' + r.total], ['Obras devueltas', r.back + ' / ' + r.taken], ['Opresores vencidos', (r.venc || 0) + ' / ' + (r.nvill || 0)], ['Muertes en minijuegos', r.d1 + r.d2 + r.d3], ['Islas exploradas', exploredCount() + ' / ' + N_ISL]]; } catch (e) { /* */ }
   try { if (window.parent !== window) window.parent.postMessage({ tipo: 'museo-completo', museo: id, stats }, '*'); } catch (e) { /* sin página contenedora */ }
   try { window.dispatchEvent(new CustomEvent('museo-completo', { detail: { museo: id } })); } catch (e) { /* */ }
   if (CFG.urlSiguienteMuseo && window.parent === window) { try { window.location.href = CFG.urlSiguienteMuseo; } catch (e) { /* */ } }
@@ -2700,7 +2713,7 @@ function ambienteSala(g, skull) {
 const museum = {
   kind: 'isla', idx: 0, slots: [], hall: null, WW: 352, pl: { x: 48, y: 188, dir: 'u', fr: 0, t: 0 }, cam: 0, benches: [], chest: null, near: null, skull: false, wasExplored: false,
   enter(p) {
-    this.kind = p.kind; this.idx = p.idx; this.skull = p.kind === 'calavera'; this.entrega = null;
+    this.kind = p.kind; this.idx = p.idx; this.skull = p.kind === 'calavera'; this.entrega = null; this.vil = null; this.duel = null; ui.duel = false;
     this.slots = buildSlots(p.kind, p.idx); musicSet(trackFor(this.skull ? SKULL_I : this.idx));
     const n = this.slots.length; let ww = 88 + 80 * Math.max(0, n - 1) + 100 + (this.skull ? 80 : 0);
     this.WW = Math.max(416, Math.ceil(ww / 16) * 16);
@@ -2737,7 +2750,7 @@ const museum = {
     updateHUD(placeName(this.idx === undefined ? 0 : (this.skull ? SKULL_I : this.idx)));
     this.cam = clamp(this.pl.x - VW / 2, 0, this.WW - VW);
   },
-  leave() { setPrompt(null); if (this.entrega) setCaption(null); },
+  leave() { setPrompt(null); if (this.entrega) setCaption(null); this.vil = null; if (this.duel) { this.duel = null; ui.duel = false; } },
   canGo(x, y) {
     const inGap = x >= 36 && x <= 60;
     if (x < 24 || x > this.WW - 24) return false;
@@ -2793,6 +2806,17 @@ const museum = {
   update(dt) {
     if (this.dirty) { this.hall = buildHall(this.slots, this.skull, this.WW, this.benches, this.skull ? -1 : this.idx); this.dirty = false; }
     if (this.entrega) { this.updEnt(dt); return; }
+    if (this.duel) { this.duel.update(dt); return; }
+    if (this.vil && this.vil.ph === 'walk') {   // el antagonista entra caminando y se planta frente al capitán
+      const v = this.vil; v.t += dt; v.x = lerp(v.x0, v.tx, clamp(v.t / 0.9, 0, 1)); this.pl.dir = 'r';
+      if (v.t >= 1.1) { v.ph = 'talk'; const idx = this.idx; dialogue(VILLANOS[v.kind].lineas(idx), () => {
+        v.ph = 'duel'; this.duel = makeDuel(v.kind, { hall: this.hall, x: v.x }, () => {
+          this.duel = null; this.vil = null; save.villanos = save.villanos || {}; save.villanos[idx] = true; persist(); musicSet(trackFor(idx));
+          dialogue([{ who: 'Capitán', txt: VILLANOS[v.kind].despues }, { who: '', txt: '[ Ahora sí: acércate a un espacio vacío y abre el saco para devolver las obras ]', sys: true }]);
+        });
+      }); }
+      return;
+    }
     if (isBlocked()) return;
     const p = this.pl; movePlayer(p, axis(), dt, 74, (x, y) => this.canGo(x, y));   // Shift / mantener B = correr
     this.cam += (clamp(p.x - VW / 2, 0, this.WW - VW) - this.cam) * Math.min(1, 8 * dt);
@@ -2815,6 +2839,9 @@ const museum = {
     if (tgt.type === 'puerta') {
       if (!save.recovered) { setPrompt('[A] Puerta de salida (primero llévate las obras con el cofre)'); if (actionPressed()) { sfx.bump(); toast('Antes de salir, abre el cofre y llévate las obras en el saco.', 2600); } }
       else { setPrompt('[A] Salir de la Isla Calavera'); if (actionPressed()) { setPrompt(null); if (!save.retos.salida && !save.cineDone) lanzarReto('salida', llevarSaco); else { sfx.ok(); go('arrival', { idx: SKULL_I }); } } }
+    } else if (tgt.type === 'obra' && tgt.s.hueco && save.recovered && !this.entrega && sackPending().length && this.kind === 'isla' && !(save.villanos || {})[this.idx] && !this.vil) {
+      setPrompt(null); const kind = villanoDe(this.idx), x0 = this.cam + VW + 20, tx = clamp(p.x + 44, 60, this.WW - 30);
+      this.vil = { kind, x: x0, x0, tx, y: clamp(p.y, WALL_H + 30, 200), t: 0, ph: 'walk' }; sfx.thud(); beep(110, 0.5, 'sawtooth', 0.06); toast('Alguien se interpone entre las obras y su sala…', 2200);
     } else if (tgt.type === 'obra' && tgt.s.hueco && save.recovered && !this.entrega && sackPending().length) {
       const si = this.slots.indexOf(tgt.s);
       setPrompt('[A] Colocar una obra del saco aquí');
@@ -2866,7 +2893,7 @@ const museum = {
     const was = isExplored(this.idx); save.reached[this.idx] = true; persist(); updateHUD();
     if (!was && isExplored(this.idx)) {
       this.wasExplored = true; sfx.win(); toast('¡ISLA EXPLORADA! ' + exploredCount() + '/' + N_ISL, 3200);
-      if (allExplored()) setTimeout(() => toast('¡Exploraste las 10 islas! Algo cambia en el mar…', 4200), 3300);
+      if (allExplored()) setTimeout(() => toast('¡Exploraste todas las islas del museo!', 4200), 3300);
     }
   },
   openSlot(s) {
@@ -2895,6 +2922,7 @@ const museum = {
     const boxes = {};
     stat.filter((o) => PED_TOP + 12 < this.pl.y).forEach((o) => { boxes[o.cx] = drawStatue(g, o.cx, o.s); });
     drawPirate(g, this.pl.x, this.pl.y, this.pl.dir, this.pl.fr, this.skull);
+    if (this.vil) { drawVillain(g, this.vil.kind, Math.round(this.vil.x), this.vil.y, 1, gt); if (this.vil.ph === 'walk' && Math.floor(gt * 4) % 2) retoText(g, '!', this.pl.x, this.pl.y - 34, '#ff6a4a', 'center', 8); }
     stat.filter((o) => PED_TOP + 12 >= this.pl.y).forEach((o) => { boxes[o.cx] = drawStatue(g, o.cx, o.s); });
     stat.forEach((o) => { if (save.viewed[o.s.key]) { g.fillStyle = '#39d66a'; g.fillRect(o.cx + 10, PED_TOP + 5, 2, 2); g.fillRect(o.cx + 12, PED_TOP + 3, 2, 2); g.fillRect(o.cx + 14, PED_TOP + 1, 2, 2); } });
     if (this.near && this.near.type === 'obra' && !isBlocked()) {
@@ -2906,6 +2934,7 @@ const museum = {
     g.restore();
     ambienteSala(g, this.skull);
     if (this.skull) { g.fillStyle = 'rgba(20,0,40,.18)'; g.fillRect(0, 0, VW, VH); }
+    if (this.duel) this.duel.draw(g);
   },
   drawChest(g, c) {
     const open = !CFG.exigirPasarUltimaObra || !!save.reached.calavera;
@@ -3041,6 +3070,223 @@ function refreshPlayBtn() {
   b.textContent = !discoveryDone ? 'CARGANDO OBRAS…' : (hasProgress() ? 'CONTINUAR' : 'ZARPAR');
 }
 
+/* ======================================================================
+   HISTORIA: el relato empieza en la Isla Calavera.
+   · Prólogo: el capitán encuentra a un indígena esclavizado que cuida el templo donde encerraron
+     todo lo que el poder consideró contrario a sus normas y a su cultura.
+   · Tras los tres retos, el Chamán entiende que el pirata viene a DEVOLVER y le desea suerte.
+   · En cada isla donde faltan obras espera quien las mandó retirar (el Rey, el Inquisidor, el Conquistador):
+     da sus "razones" y el capitán lo enfrenta en una cinemática en primera persona antes de colgar las obras.
+   Cada isla puede fijar su antagonista en obras.js con  villano: "rey" | "inquisidor" | "conquistador".
+   ====================================================================== */
+const islasConFaltantes = () => { const out = []; for (let i = 0; i < N_ISL; i++) if (islandWorks(i).some((o) => o.removida)) out.push(i); return out; };
+const tituloDe = (i, k) => { const o = islandWorks(i).filter((w) => w.removida)[k]; return o ? '«' + o.titulo + '»' : 'estas obras'; };
+const VILLANOS = {
+  rey: {
+    who: 'El Rey', caido: 'EL REY HA CAÍDO', voz: 140,
+    lineas: (i) => [
+      { who: 'El Rey', txt: '¡Alto, pirata! Por orden de la Corona, nada de lo que llevas en ese saco vuelve a colgarse en ' + placeName(i) + '.' },
+      { who: 'El Rey', txt: tituloDe(i, 2) + ', ' + tituloDe(i, 4) + '… cuerpos, muertos, gente sin nombre. Un reino no exhibe sus heridas: las tapa para que el pueblo duerma tranquilo.' },
+      { who: 'El Rey', txt: 'Y esa bandera con rostros de cualquiera… La bandera es del rey y del orden, no del pueblo que protesta. A la protesta yo la llamo «libertinaje y desorden».' },
+      { who: 'Capitán', txt: 'La memoria de un país no se decreta desde un trono. Lo que tú escondes es lo que más necesitamos recordar.' },
+      { who: 'El Rey', txt: 'Entonces tendrás que pasar por encima de la Corona.' }
+    ],
+    ultima: '¡LA CORONA NO SE ARRODILLA ANTE PIRATAS!',
+    despues: 'La corona rueda por el suelo. Ninguna obra volverá a taparse por decreto real.'
+  },
+  inquisidor: {
+    who: 'El Inquisidor', caido: 'EL INQUISIDOR HA CAÍDO', voz: 210,
+    lineas: (i) => [
+      { who: 'El Inquisidor', txt: 'Detente, hereje. El Santo Oficio ya juzgó estos objetos y los declaró impuros.' },
+      { who: 'El Inquisidor', txt: 'Banderas de colores, zapatos hechos para una mujer trans, cartas escritas desde una cárcel… todo eso va contra la moral y contra el orden que dicta la Iglesia.' },
+      { who: 'El Inquisidor', txt: 'Un libro de ideales feministas, ¡escrito por una mujer que quería votar! La papeleta que cambió la Constitución, el bolígrafo de una paz firmada con rebeldes… Todo eso desordena el rebaño.' },
+      { who: 'Capitán', txt: 'Lo que tú llamas pecado es la vida de personas reales. Su historia también es la historia de ' + placeName(i) + ' y de todo el país.' },
+      { who: 'El Inquisidor', txt: 'Arderás junto a estos objetos, pirata.' }
+    ],
+    ultima: '¡EL SANTO OFICIO TE CONDENA!',
+    despues: 'La cruz del Inquisidor cae al suelo. Nadie volverá a decidir qué vidas merecen estar en un museo.'
+  },
+  conquistador: {
+    who: 'El Conquistador', caido: 'EL CONQUISTADOR HA CAÍDO', voz: 165,
+    lineas: (i) => [
+      { who: 'El Conquistador', txt: '¿Devolver eso? Esta tierra la tomé en nombre de la Corona, y lo que hay bajo ella me pertenece.' },
+      { who: 'El Conquistador', txt: 'Ese trapo con la palabra ' + tituloDe(i, 0).toUpperCase() + ' sobre la bandera ofende al progreso. El oro, la plata, el carbón: para eso sirve la tierra, no para que los nativos la defiendan.' },
+      { who: 'Capitán', txt: 'La tierra no es un botín: es el territorio de quienes la habitan. Y esa obra lo dice en voz alta.' },
+      { who: 'El Conquistador', txt: 'Lo mismo decían los que enterré bajo mis minas. Prepárate, pirata.' }
+    ],
+    ultima: '¡ESTA TIERRA ES DE LA CORONA!',
+    despues: 'La espada del Conquistador se oxida en el suelo. La tierra vuelve a contar su propia historia.'
+  }
+};
+const ORDEN_VILLANOS = ['rey', 'inquisidor', 'conquistador'];
+function villanoDe(i) { const v = (DATA.islas[i] || {}).villano; if (VILLANOS[v]) return v; const k = islasConFaltantes().indexOf(i); return ORDEN_VILLANOS[(k < 0 ? 0 : k) % 3]; }
+
+/* ---------- sprites: indígena (con o sin grilletes) y antagonistas ---------- */
+function drawIndigena(g, x, y, libre, u, t) {
+  u = u || 1; t = t || 0; const R = (a, b, w, h, c) => Rr(g, x + a * u, y + b * u, w * u, h * u, c);
+  if (u === 1) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y, 8, 2.5, 0, 0, 6.2832); g.fill(); }
+  const sk = '#8a5634', skD = '#6e4228', br = libre ? 0 : Math.round(Math.sin(t * 2) * 0.5);
+  R(-4, -8, 3, 8, skD); R(1, -8, 3, 8, skD); R(-4, -1, 3, 1, '#4a2a18'); R(1, -1, 3, 1, '#4a2a18');
+  R(-5, -15, 10, 8, '#e8dcc0'); R(-5, -11, 10, 2, '#a0442a'); for (let k = -4; k < 5; k += 3) R(k, -9, 1, 1, '#a0442a');
+  R(-5, -21 + br, 10, 6, sk); R(-2, -21 + br, 4, 1, '#d9c060'); R(-3, -20 + br, 1, 1, '#d9c060'); R(2, -20 + br, 1, 1, '#d9c060');
+  if (libre) { R(-7, -20, 2, 8, sk); R(5, -20, 2, 8, sk); R(-7, -13, 2, 1, '#8a8a96'); R(5, -13, 2, 1, '#8a8a96'); }
+  else { R(-6, -20 + br, 2, 6, sk); R(4, -20 + br, 2, 6, sk); R(-4, -15 + br, 8, 3, sk); R(-5, -14 + br, 3, 2, '#8a8a96'); R(2, -14 + br, 3, 2, '#8a8a96'); R(-2, -14 + br, 4, 1, '#6a6a76'); }
+  R(-5, -29 + br, 10, 3, '#141018'); R(-5, -26 + br, 2, 9, '#141018'); R(3, -26 + br, 2, 9, '#141018');
+  R(-3, -27 + br, 6, 7, sk); R(-2, -25 + br, 1, 1, '#141018'); R(1, -25 + br, 1, 1, '#141018'); R(-3, -23 + br, 6, 1, '#b0302a'); R(-1, -21 + br, 2, 1, '#5a3020');
+}
+function drawPoste(g, x, y, roto) {
+  Rr(g, x - 2, y - 30, 4, 30, '#5a3a1a'); Rr(g, x - 2, y - 30, 1, 30, '#7a5228'); Rr(g, x - 3, y - 31, 6, 2, '#4a2e14');
+  g.fillStyle = '#8a8a96'; if (roto) { for (let k = 0; k < 4; k++) g.fillRect(x + 2 + k * 2, y - 14 + k * 3, 2, 1); }
+}
+function drawVillain(g, kind, x, y, u, t, tilt) {
+  u = u || 1; t = t || 0; g.save(); g.translate(x, y); if (tilt) g.rotate(tilt);
+  const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(a * u, b * u, w * u, h * u); };
+  if (u === 1) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 0, 9, 2.5, 0, 0, 6.2832); g.fill(); }
+  const sk = '#e3b58a', skD = '#c9966a';
+  if (kind === 'rey') {
+    R(-8, -19, 16, 16, '#5a0e16'); R(-8, -5, 16, 2, '#f2efe6'); for (let k = -7; k < 8; k += 3) R(k, -5, 1, 1, '#141018');
+    R(-4, -6, 3, 6, '#e8e0c8'); R(1, -6, 3, 6, '#e8e0c8'); R(-5, -1, 4, 1, '#2a1a10'); R(1, -1, 4, 1, '#2a1a10');
+    R(-6, -18, 12, 13, '#a01c2a'); R(-1, -18, 2, 13, '#ffd24a'); R(-6, -20, 12, 3, '#f2efe6'); R(-4, -20, 1, 1, '#141018'); R(3, -19, 1, 1, '#141018');
+    R(-8, -15, 2, 6, '#a01c2a'); R(-8, -9, 2, 2, sk); R(6, -15, 2, 6, '#a01c2a'); R(6, -9, 2, 2, sk);
+    R(7, -26, 1, 18, '#c9a23a'); R(6, -28, 3, 3, '#ffd24a'); R(7, -27, 1, 1, '#d9303a');
+    R(-3, -26, 6, 7, sk); R(-3, -20, 6, 2, '#d9d4c8'); R(-2, -19, 4, 1, '#d9d4c8'); R(-2, -24, 1, 1, '#141018'); R(1, -24, 1, 1, '#141018'); R(-2, -25, 2, 1, '#8a7a6a'); R(1, -25, 2, 1, '#8a7a6a');
+    R(-4, -29, 8, 3, '#ffd24a'); R(-4, -30, 1, 1, '#ffd24a'); R(0, -31, 1, 2, '#ffd24a'); R(3, -30, 1, 1, '#ffd24a'); R(-2, -28, 1, 1, '#d9303a'); R(1, -28, 1, 1, '#3a6ad9');
+  } else if (kind === 'inquisidor') {
+    R(-8, -21, 16, 21, '#16141c'); R(-5, -19, 10, 19, '#e8e4d8'); R(-5, -11, 10, 1, '#8a6a3a'); R(3, -10, 1, 5, '#8a6a3a');
+    R(-5, -1, 4, 1, '#0a0a0e'); R(1, -1, 4, 1, '#0a0a0e');
+    R(-8, -16, 2, 7, '#16141c'); R(6, -16, 2, 7, '#16141c'); R(-7, -10, 2, 2, skD); R(5, -10, 2, 2, skD);
+    R(-1, -19, 2, 12, '#c9a23a'); R(-3, -16, 6, 2, '#c9a23a'); R(-1, -19, 1, 12, '#ffe27a');
+    R(-5, -30, 10, 10, '#16141c'); R(-3, -27, 6, 6, '#c9966a'); R(-3, -27, 6, 2, '#2a2430'); R(-2, -25, 1, 1, '#ffd2a0'); R(1, -25, 1, 1, '#ffd2a0'); R(-1, -22, 2, 1, '#6a4a3a');
+  } else {
+    R(-4, -7, 3, 6, '#5a3a24'); R(1, -7, 3, 6, '#5a3a24'); R(-5, -3, 4, 3, '#1a1410'); R(1, -3, 4, 3, '#1a1410');
+    R(-6, -12, 12, 5, '#7a1a1a'); R(-6, -19, 12, 8, '#b8bcc4'); R(-5, -18, 4, 6, '#d8dce4'); R(-6, -12, 12, 1, '#7a7e86');
+    R(-6, -17, 2, 2, '#d9a02a'); R(-4, -15, 2, 2, '#d9a02a'); R(-2, -13, 2, 2, '#d9a02a');
+    R(-8, -18, 3, 4, '#7a1a1a'); R(5, -18, 3, 4, '#7a1a1a'); R(-8, -14, 2, 5, '#b8bcc4'); R(6, -14, 2, 5, '#b8bcc4'); R(-8, -9, 2, 2, sk); R(6, -9, 2, 2, sk);
+    R(8, -32, 1, 22, '#e8ecf0'); R(9, -32, 1, 21, '#a8acb4'); R(6, -10, 5, 1, '#c9a23a'); R(8, -9, 1, 2, '#5a3a1a');
+    R(-3, -25, 6, 6, sk); R(-2, -20, 4, 2, '#2a1a10'); R(-1, -18, 2, 1, '#2a1a10'); R(-2, -23, 1, 1, '#141018'); R(1, -23, 1, 1, '#141018'); R(-3, -21, 6, 1, '#2a1a10');
+    R(-6, -26, 12, 2, '#c8ccd4'); R(-3, -29, 6, 3, '#c8ccd4'); R(-1, -32, 2, 3, '#c8ccd4'); R(-3, -29, 2, 1, '#e8ecf0'); R(1, -33, 3, 2, '#d9303a');
+  }
+  g.restore();
+}
+
+/* ---------- cinemática en primera persona: el capitán enfrenta al antagonista ---------- */
+function makeDuel(kind, hallInfo, onEnd) {
+  const V = VILLANOS[kind], D = { t: 0, tt: 0, ph: 'in', aim: { x: 200, y: 175 }, holes: [], pt: [], fxt: [], flash: 0, recoil: 0, cd: 0, shake: 0, miss: 0, hitT: 0, scroll: null };
+  ui.duel = true; $('hud').style.display = 'none'; setPrompt(null); setCaption(null);
+  const BODY = { x0: 158, x1: 242, y0: 112, y1: 262 };   // silueta del antagonista a escala 5
+  function disparo() {
+    D.recoil = 0.25; D.flash = 0.1; D.cd = 0.75; D.shake = 0.28; sfx.thunder(); beep(70, 0.28, 'sawtooth', 0.12); beep(1400, 0.05, 'square', 0.05);
+    burst(D, D.muzzle.x, D.muzzle.y, 14, ['#d9d4c8', '#a8a49a', '#77736a'], 30, 1.1, -20, 5);
+    const a = D.aim, hit = a.x > BODY.x0 && a.x < BODY.x1 && a.y > BODY.y0 && a.y < BODY.y1;
+    if (hit) {
+      D.ph = 'hit'; D.tt = 0; sfx.win();
+      burst(D, a.x, a.y, 30, ['#ffffff', '#ffe27a', '#ffd2a0'], 120, 0.6, 30, 3);
+      D.scroll = { x: 200 + (kind === 'inquisidor' ? -10 : 34), y: 190, vy: -40, r: 0, burn: 0 };
+    } else {
+      D.miss++; D.holes.push({ x: a.x, y: a.y }); burst(D, a.x, a.y, 10, ['#3a2a1a', '#8a7a5a'], 50, 0.5, 80, 2);
+      fxText(D, D.miss === 1 ? '¡FALLASTE! RESPIRA Y APUNTA' : '¡OTRA VEZ!', 200, 96, '#ffb0a0', 7);
+    }
+  }
+  D.update = (dt) => {
+    D.t += dt; D.tt += dt; ptsStep(D, dt); ['flash', 'recoil', 'cd', 'shake'].forEach((k) => { if (D[k] > 0) D[k] -= dt; });
+    if (D.ph === 'in') { if (D.tt > 1.3) { D.ph = 'aim'; D.tt = 0; } }
+    else if (D.ph === 'aim') {
+      const s = Math.max(0.32, 1 - D.tt * 0.11), A = 52 * s;   // el pulso se calma con el tiempo
+      D.aim.x = 200 + Math.sin(D.tt * 1.6) * A + Math.sin(D.tt * 3.3) * A * 0.35; D.aim.y = 178 + Math.cos(D.tt * 2.1) * A * 0.7;
+      if (D.cd <= 0 && actionPressed()) disparo();
+    } else if (D.ph === 'hit') {
+      if (D.tt > 0.35 && Math.random() < dt * 60) burst(D, 175 + Math.random() * 50, 130 + Math.random() * 120 * (1 - Math.min(1, D.tt / 2.4)), 2, ['#3a3540', '#5a5560', '#ff9a3a', '#1a1820'], 26, 1.4, -45, 4);
+      const sc = D.scroll; if (sc) { sc.vy += 160 * dt; sc.y = Math.min(258, sc.y + sc.vy * dt); sc.r += dt * 4; if (sc.y >= 258) { sc.burn += dt; if (Math.random() < dt * 30) burst(D, sc.x, sc.y - 2, 2, ['#ff9a3a', '#ffe27a', '#d94a2a'], 20, 0.6, -60, 2.5); } }
+      if (D.tt > 3.0) { D.ph = 'out'; D.tt = 0; sfx.ok(); }
+    } else if (D.ph === 'out') { if (D.tt > 2.2) { ui.duel = false; $('hud').style.display = 'block'; onEnd(); } }
+  };
+  D.draw = (g) => {
+    const k = D.shake > 0 ? 3 * Math.min(1, D.shake / 0.2) : 0;
+    g.save(); if (k) g.translate(Math.round((Math.random() * 2 - 1) * k), Math.round((Math.random() * 2 - 1) * k));
+    // fondo: la misma sala, vista de cerca y desenfocada
+    g.fillStyle = '#0a0810'; g.fillRect(-10, -10, VW + 20, VH + 20);
+    try { const sx = clamp(hallInfo.x - 120, 0, Math.max(0, hallInfo.hall.width - 240)); g.save(); g.filter = 'blur(1.5px) brightness(.55)'; g.drawImage(hallInfo.hall, sx, 0, 240, HALL_H, -20, -16, 440, VH + 40); g.restore(); } catch (e) { /* */ }
+    const vg = g.createRadialGradient(200, 170, 60, 200, 170, 260); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(200, 264, 70, 10, 0, 0, 6.2832); g.fill();
+    D.holes.forEach((h) => { Rr(g, h.x - 2, h.y - 2, 4, 4, '#0a0806'); Rr(g, h.x - 1, h.y - 3, 2, 1, '#3a2a1a'); });
+    // el antagonista
+    if (D.ph !== 'out') {
+      const zin = D.ph === 'in' ? clamp(D.tt / 1.1, 0, 1) : 1, u = 3.2 + 1.8 * zin, bob = Math.round(Math.sin(D.t * 2) * 1.5);
+      let tilt = 0, alpha = 1;
+      if (D.ph === 'hit') { tilt = -Math.min(0.5, D.tt * 0.5); alpha = clamp(1 - (D.tt - 0.5) / 2.2, 0, 1); }
+      g.globalAlpha = (D.ph === 'in' ? zin : 1) * alpha;
+      drawVillain(g, kind, 200, 262 + (D.ph === 'aim' ? bob : 0), u, D.t, tilt);
+      if (D.ph === 'hit' && D.tt < 0.14) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; drawVillain(g, kind, 200, 262, u, D.t, tilt); g.globalCompositeOperation = 'source-over'; }
+      g.globalAlpha = 1;
+    }
+    // el decreto de retiro cae y arde
+    if (D.scroll) { const sc = D.scroll; g.save(); g.translate(sc.x, sc.y); g.rotate(sc.y >= 258 ? 0.15 : Math.sin(sc.r) * 0.6); const b = clamp(sc.burn / 1.6, 0, 1); Rr(g, -12, -6, 24 * (1 - b * 0.7), 10, b > 0.5 ? '#3a2a1a' : '#e8d8a8'); Rr(g, -12, -6, 24 * (1 - b * 0.7), 2, '#c9b07a'); if (b < 0.5) { Rr(g, -9, -2, 16, 1, '#6a5a3a'); Rr(g, -9, 1, 12, 1, '#6a5a3a'); } g.restore(); if (sc.burn > 0) glowAt(g, sc.x, sc.y - 4, 22, '255,150,60', 0.5 * (1 - b)); if (sc.y >= 258 && b < 1) retoText(g, '«DECRETO DE RETIRO»', sc.x, sc.y - 16, '#ffb070', 'center', 5); }
+    ptsDraw(g, D);
+    // pistola en primera persona (sigue a la mira)
+    const rc = D.recoil > 0 ? D.recoil / 0.25 : 0, px = Math.round(262 + (D.aim.x - 200) * 0.35), py = Math.round(VH + 26 - (D.aim.y - 178) * 0.1 + rc * 16);
+    const ang = Math.atan2(D.aim.x - px, py - D.aim.y) - rc * 0.3, PS = 1.5;   // la pistola apunta hacia la mira
+    if (D.ph !== 'out') {
+      g.save(); g.translate(px, py); g.rotate(ang); g.scale(PS, PS);
+      Rr(g, -6, -96, 9, 8, '#2a2a32'); Rr(g, -5, -96, 7, 2, '#4a4a56'); Rr(g, -4, -90, 6, 46, '#3a3a44'); Rr(g, -4, -90, 2, 46, '#5a5a66'); Rr(g, -6, -48, 10, 6, '#c9a23a');
+      Rr(g, -8, -44, 14, 40, '#6a3a1a'); Rr(g, -8, -44, 4, 40, '#8a5228'); Rr(g, 4, -60, 6, 12, '#2a2a32'); Rr(g, 6, -64, 3, 6, '#4a4a56');
+      Rr(g, -14, -30, 26, 22, '#c99a6a'); Rr(g, -14, -30, 26, 3, '#e0b484'); Rr(g, -10, -36, 6, 8, '#c99a6a'); Rr(g, -18, -10, 34, 24, '#7a1a1a'); Rr(g, -18, -10, 34, 4, '#ffd24a');
+      g.restore();
+      D.muzzle = { x: px + Math.sin(ang) * 96 * PS, y: py - Math.cos(ang) * 96 * PS };
+      if (D.flash > 0) { glowAt(g, D.muzzle.x, D.muzzle.y, 60, '255,230,150', 0.9); g.fillStyle = '#fffbe0'; g.beginPath(); for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4, r = q % 2 ? 6 : 16; g.lineTo(D.muzzle.x + Math.cos(an) * r, D.muzzle.y + Math.sin(an) * r); } g.closePath(); g.fill(); g.fillStyle = 'rgba(255,250,220,.35)'; g.fillRect(0, 0, VW, VH); }
+    }
+    // mira
+    if (D.ph === 'aim') {
+      const a = D.aim, on = a.x > BODY.x0 && a.x < BODY.x1 && a.y > BODY.y0 && a.y < BODY.y1, c = on ? '#ff5a4a' : '#ffffff';
+      g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, 10, 0, 6.2832); g.stroke();
+      g.strokeStyle = c; g.lineWidth = 1.5; g.beginPath(); g.arc(a.x, a.y, 10, 0, 6.2832); g.moveTo(a.x - 16, a.y); g.lineTo(a.x - 5, a.y); g.moveTo(a.x + 5, a.y); g.lineTo(a.x + 16, a.y); g.moveTo(a.x, a.y - 16); g.lineTo(a.x, a.y - 5); g.moveTo(a.x, a.y + 5); g.lineTo(a.x, a.y + 16); g.stroke();
+      Rr(g, a.x - 1, a.y - 1, 2, 2, c);
+    }
+    fxTextDraw(g, D, 1 / 60);
+    g.restore();
+    // textos (sin sacudida)
+    if (D.ph === 'in' || D.ph === 'aim') {
+      retoBar(g, 0, 30); retoText(g, V.who.toUpperCase(), 200, 12, '#ffd2a0', 'center', 8); retoText(g, '«' + V.ultima + '»', 200, 25, '#ffe9a8', 'center', 6);
+      if (D.ph === 'aim') { retoBar(g, 32, 13); retoText(g, '[A] / ESPACIO: DISPARA CUANDO LA MIRA SE PONGA ROJA', 200, 42, Math.floor(D.t * 3) % 2 ? '#ffffff' : '#ffd24a', 'center', 5); }
+    }
+    if (D.ph === 'in') { g.fillStyle = 'rgba(0,0,0,' + clamp(1 - D.tt / 0.5, 0, 1).toFixed(2) + ')'; g.fillRect(0, 0, VW, VH); }
+    if (D.ph === 'hit' && D.tt > 1.6) { g.globalAlpha = clamp((D.tt - 1.6) / 0.5, 0, 1); retoBar(g, 120, 40); retoText(g, V.caido, 200, 140, '#ffd24a', 'center', 12); retoText(g, 'POR LOS PUEBLOS INDÍGENAS Y POR LA MEMORIA', 200, 154, '#ffffff', 'center', 6); g.globalAlpha = 1; }
+    if (D.ph === 'out') { const a = clamp(D.tt / 0.6, 0, 1); g.fillStyle = 'rgba(0,0,0,' + a.toFixed(2) + ')'; g.fillRect(0, 0, VW, VH); g.globalAlpha = clamp(Math.min(D.tt / 0.6, (2.2 - D.tt) / 0.5), 0, 1); retoText(g, V.caido, 200, 140, '#ffd24a', 'center', 12); retoText(g, 'POR LOS PUEBLOS INDÍGENAS Y POR LA MEMORIA', 200, 154, '#ffffff', 'center', 6); g.globalAlpha = 1; }
+  };
+  return D;
+}
+
+/* ---------- textos del relato ---------- */
+function prologoLineas() {
+  const faltan = islasConFaltantes().length;
+  return [
+    { who: 'Narrador', txt: 'Bitácora del capitán. Me llaman pirata porque navego sin la bandera de ningún rey. Anoche, la tormenta nos arrastró hasta una isla que no aparece en ningún mapa: la Isla Calavera.' },
+    { who: 'Narrador', txt: 'En la orilla, atado con grilletes a un poste, había un hombre. No era un prisionero de guerra: era prisionero de otros hombres.' },
+    { who: 'Indígena', txt: 'No te acerques al templo, extranjero. Ahí encierran todo lo que ellos llaman pecado, desorden o traición.' },
+    { who: 'Capitán', txt: '¿Ellos? ¿Quiénes son ellos?' },
+    { who: 'Indígena', txt: 'El rey, el inquisidor y el conquistador. Decidieron qué memoria es digna y cuál hay que esconder. Todo lo que creyeron contrario a sus normas y a su cultura terminó en esta isla.' },
+    { who: 'Indígena', txt: 'Grabados de la Violencia, banderas de quienes aman distinto, la papeleta de una nueva Constitución, una denuncia contra la minería… Se lo llevaron de ' + faltan + ' islas del museo, y dejaron los muros vacíos.' },
+    { who: 'Indígena', txt: 'A mí me trajeron para cuidarlo. A mi pueblo también lo escondieron así: primero nuestras cosas, después nuestra voz.' },
+    { who: 'Narrador', txt: 'El capitán rompe los grilletes con la culata de su pistola.' },
+    { who: 'Capitán', txt: 'Entonces esta isla no guarda tesoros: guarda historia robada. Y la historia no es de quien la encierra, sino de quien la vive. Voy a devolver cada obra a donde pertenece.' },
+    { who: 'Indígena', txt: 'Dentro hay trampas, y el chamán que protege el templo no confía en nadie que llegue en barco. Muchos vinieron antes con cruces y espadas.' },
+    { who: 'Indígena', txt: 'Si de verdad vienes a devolver y no a llevarte, demuéstraselo.' },
+    { who: '', txt: '[ Camina hacia la puerta del templo ▲ ]', sys: true }
+  ];
+}
+function chamanAceptaLineas() {
+  const L = islasConFaltantes(), nombres = L.map(placeName), lista = nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : (nombres[0] || '');
+  const quienes = L.map((i) => VILLANOS[villanoDe(i)].who.toLowerCase()), ql = quienes.length > 1 ? quienes.slice(0, -1).join(', ') + ' y ' + quienes[quienes.length - 1] : (quienes[0] || '');
+  return [
+    { who: 'Narrador', txt: 'El golpe rompe su escudo. El chamán se deshace en humo y luciérnagas… pero esta vez su voz no ataca: se queda a escuchar.' },
+    { who: 'Capitán', txt: 'No vine a robar, chamán. Vengo a devolver lo que otros escondieron aquí.' },
+    { who: 'Chamán', txt: '…Muchos llegaron hablando de devolver y se llevaron hasta el nombre de nuestros ríos. Pero tú liberaste al guardián de la orilla, y no golpeaste al vencido.' },
+    { who: 'Chamán', txt: 'Llévate las obras. Que vuelvan a las salas donde la gente pueda mirarlas y recordar.' },
+    { who: 'Chamán', txt: 'Te esperan en ' + lista + '. Allí siguen ' + ql + ': los que las arrancaron. No te dejarán colgarlas sin pelear.' },
+    { who: 'Chamán', txt: 'Que el viento te sea favorable, capitán. Buena suerte.' },
+    { who: '', txt: '[ Navega a las islas marcadas · Abre el saco con el botón SACO o la tecla I · Cada obra solo entra en su espacio ]', sys: true }
+  ];
+}
+
 /* ----------------------------- TÍTULO ----------------------------- */
 const title = {
   enter() {
@@ -3059,8 +3305,9 @@ function startFromTitle(fresh) {
   audioInit(); if (!ui.title || !discoveryDone) return;
   if (fresh) { save = defaultSave(); persist(); fog.alpha = 1; }
   ui.title = false; $('title').style.display = 'none'; sea.demo = false;
-  go('sea', { reset: true });
-  if (allExplored()) fog.alpha = 0;
+  fog.alpha = 0;
+  if (!save.recovered && !save.cineDone) go('arrival', { idx: SKULL_I, prologo: !save.prologo });   // el relato empieza en la Isla Calavera
+  else go('sea', { reset: true });
 }
 $('btnPlay').addEventListener('click', () => startFromTitle(false));
 $('btnNew').addEventListener('click', () => { if (window.confirm('¿Borrar tu progreso y empezar de nuevo?')) startFromTitle(true); });
@@ -3116,7 +3363,7 @@ function boot() {
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
 window.__art = { mk, buildArrivalBG, buildHall, drawFrame, drawCheck, drawPirate, WATER, CLOUD, FLAG };
-window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
+window.__juego = { flagFor, isRunning, oro, GOAL, ORO_DEF, completarJuego, oroInteract, openDialog, closeDialog, music, MUS, reto, RETOS, lanzarReto, llevarSaco, VILLANOS, get cur() { return cur; }, scenes, go, save: () => save, setScene, sea, museum, arrival, cine, ui, PLACES, FLAG, cheatExploreAll, cheatCalavera, reportStats, islandWorks };
 if (SHIP.length && SHIP.every((im) => im.complete)) boot();
 else { let n = 0; SHIP.forEach((im) => { const done = () => { if (++n === SHIP.length) boot(); }; if (im.complete) done(); else { im.onload = done; im.onerror = done; } }); }
 })();

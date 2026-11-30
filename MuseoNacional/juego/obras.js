@@ -173,6 +173,7 @@ window.MUSEO = {
     },
     {
       nombre: "Isla 4 · Memoria y nación",
+      villano: "rey",   // antagonista que aparece al devolver las obras (rey | inquisidor | conquistador)
       musica: "musica/isla4.mp3",
       obras: [
         {
@@ -280,6 +281,7 @@ window.MUSEO = {
     },
     {
       nombre: "Isla 6 · Hacer sociedad",
+      villano: "inquisidor",   // antagonista que aparece al devolver las obras (rey | inquisidor | conquistador)
       musica: "musica/isla6.mp3",
       obras: [
         {
@@ -401,6 +403,7 @@ window.MUSEO = {
     },
     {
       nombre: "Sala 8 · Tierra como recurso",
+      villano: "conquistador",   // antagonista que aparece al devolver las obras (rey | inquisidor | conquistador)
       musica: "musica/isla8.mp3",
       obras: [
         {
