@@ -320,7 +320,8 @@ body, html {
 .audio-status { font-size: 0.82rem; color: var(--gold-light); }
 
 /* ======================= NUEVO: decisiones, minijuegos, final ======================= */
-.cine-emoji { font-size: 3.6rem; animation: bouncePrompt 2s infinite; position: static; transform: none; letter-spacing: 8px; }
+@keyframes floatCine { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.cine-emoji { display: inline-flex; align-items: center; justify-content: center; gap: 18px; font-size: 3.4rem; animation: floatCine 2.2s ease-in-out infinite; letter-spacing: 0; }
 .toast { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%) translateY(10px); max-width: min(560px, 92vw); background: rgba(18,12,6,.96); border: 2px solid var(--gold); color: var(--text-main); padding: 12px 20px; border-radius: 14px; font-size: .95rem; line-height: 1.45; text-align: center; z-index: 70; opacity: 0; transition: all .3s; box-shadow: 0 10px 30px rgba(0,0,0,.7); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .hud-alerta { position: fixed; bottom: 70px; left: 16px; z-index: 45; background: var(--panel-dark); border: 1px solid var(--panel-border); padding: 7px 14px; border-radius: 14px; font-size: .78rem; font-weight: 700; color: #F5B7B1; width: 230px; }
@@ -373,7 +374,7 @@ body, html {
 .quiz-op.bien { background: rgba(78,204,163,.28); border-color: #4ECCA3; } .quiz-op.mal { background: rgba(224,90,76,.25); border-color: #E05A4C; opacity: .6; }
 
 /* colección */
-.col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+.col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 16px; }
 .col-card { background: rgba(255,255,255,.04); border: 1px solid var(--panel-border); border-radius: 12px; padding: 14px 10px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
 .col-card.ok { border-color: #4ECCA3; background: rgba(78,204,163,.1); } .col-card.rob { border-color: #E05A4C; background: rgba(224,90,76,.1); }
 .col-ico { font-size: 2rem; } .col-card strong { font-size: .85rem; } .col-card small { color: var(--text-muted); font-size: .72rem; } .col-card span { font-size: .78rem; }
@@ -397,3 +398,9 @@ body, html {
 @media (pointer: coarse) { .hud-controls-hint { display: none; } .interact-prompt { bottom: 200px; } .hud-progress-pill { left: auto; right: 8px; bottom: 8px; } .hud-alerta { left: auto; right: 8px; } }
 @media (max-width: 900px) { .hud-controls-hint { display: none; } .hud-progress-pill { max-width: 94vw; bottom: 8px; left: 8px; font-size: .74rem; } .hud-alerta { bottom: 62px; left: 8px; width: 200px; } .interact-prompt { bottom: 110px; } }
 @media (max-width: 720px) { .hud-top { top: 8px; left: 8px; right: 8px; } .hud-mission-box { display: none; } }
+
+/* Barra de progreso por hitos (25%, 50%, 75%, 100%) */
+.milestone-wrap { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.milestone-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.12); border-radius: 6px; overflow: hidden; }
+#milestone-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light)); transition: width 0.35s ease; }
+#milestone-pct { font-size: 0.74rem; font-weight: 700; color: var(--gold); min-width: 34px; text-align: right; }

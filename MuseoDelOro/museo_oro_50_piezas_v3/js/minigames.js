@@ -230,41 +230,244 @@ const MG = (() => {
 
     /* ============ INTERACTUAR 1: PULIR ============ */
     function pulir(ctl, obra) {
-        const W = 560, H = 340, cv = ctl.canvas(W, H), c = cv.getContext('2d');
+        const W = 560, H = 360, cv = ctl.canvas(W, H), c = cv.getContext('2d');
         const pt = document.createElement('canvas'); pt.width = W; pt.height = H; const pc = pt.getContext('2d');
-        pc.fillStyle = '#4b5a3b'; pc.fillRect(0, 0, W, H);
-        const cols = ['#3a4a2f', '#5c6b45', '#6e5a35', '#2f3d2a', '#7a6a40'];
-        for (let i = 0; i < 700; i++) { pc.fillStyle = cols[i % cols.length]; pc.globalAlpha = 0.55; pc.beginPath(); pc.arc(Math.random() * W, Math.random() * H, rnd(3, 20), 0, 7); pc.fill(); }
-        pc.globalAlpha = 1; pc.globalCompositeOperation = 'destination-in';
-        OroDraw.dibujar(pc, obra.forma, W / 2, H / 2 + 6, 6.6);
-        pc.globalCompositeOperation = 'source-over';
-        const mini = document.createElement('canvas'); mini.width = 140; mini.height = 85; const mc = mini.getContext('2d');
-        const cuenta = () => { mc.clearRect(0, 0, 140, 85); mc.drawImage(pt, 0, 0, 140, 85); const d = mc.getImageData(0, 0, 140, 85).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n; };
-        const total = Math.max(1, cuenta());
-        let down = false, lx = 0, ly = 0, limpio = 0, tt = 0, fr = 0, chispas = [], sfxT = 0;
-        const borrar = (x, y) => {
-            pc.globalCompositeOperation = 'destination-out'; pc.lineCap = 'round'; pc.lineWidth = 46;
-            pc.beginPath(); pc.moveTo(lx, ly); pc.lineTo(x, y); pc.stroke(); pc.globalCompositeOperation = 'source-over';
-            for (let i = 0; i < 2; i++) chispas.push({ x: x + rnd(-18, 18), y: y + rnd(-18, 18), v: rnd(0.4, 1), r: rnd(1.5, 3.5) });
-            if (performance.now() - sfxT > 110) { Sfx.play('pulir'); sfxT = performance.now(); }
+        const base = document.createElement('canvas'); base.width = W; base.height = H; const bc = base.getContext('2d');
+        const mini = document.createElement('canvas'); mini.width = 280; mini.height = 180; const mc = mini.getContext('2d');
+
+        let listo = false, total = 1000;
+        const cuenta = () => {
+            mc.clearRect(0, 0, 280, 180);
+            mc.drawImage(pt, 0, 0, 280, 180);
+            const d = mc.getImageData(0, 0, 280, 180).data;
+            let n = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i] > 25) n++;
+            return n;
         };
-        ctl.on(cv, 'pointerdown', e => { down = true; const p = cv.pos(e); lx = p.x; ly = p.y; borrar(p.x, p.y); cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
-        ctl.on(cv, 'pointermove', e => { if (!down) return; const p = cv.pos(e); borrar(p.x, p.y); lx = p.x; ly = p.y; });
+
+        const prepararCapas = (img) => {
+            bc.clearRect(0, 0, W, H);
+            const pad = 28, maxW = W - pad * 2, maxH = H - 72;
+            const cx = W / 2, cy = (H - 26) / 2;
+            if (img && img.width > 0 && img.height > 0) {
+                const r = Math.min(maxW / img.width, maxH / img.height);
+                const w = img.width * r, h = img.height * r;
+                bc.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+            } else {
+                OroDraw.dibujar(bc, obra.forma, cx, cy, 7.2);
+            }
+
+            // Capa de pátina, óxido y tierra ancestral sobre la pieza
+            pc.clearRect(0, 0, W, H);
+            pc.fillStyle = '#3f4e33';
+            pc.fillRect(0, 0, W, H);
+            const cols = ['#2f3d26', '#566642', '#6e5b36', '#25311e', '#7d6b41', '#48593a'];
+            for (let i = 0; i < 1100; i++) {
+                pc.fillStyle = cols[i % cols.length];
+                pc.globalAlpha = 0.62;
+                pc.beginPath();
+                pc.arc(Math.random() * W, Math.random() * H, rnd(3, 18), 0, Math.PI * 2);
+                pc.fill();
+            }
+            // Textura granular de tierra/mineral
+            for (let i = 0; i < 600; i++) {
+                pc.fillStyle = i % 2 ? 'rgba(25,20,12,0.45)' : 'rgba(155,140,95,0.35)';
+                pc.globalAlpha = 0.7;
+                pc.fillRect(Math.random() * W, Math.random() * H, rnd(1.5, 4), rnd(1.5, 4));
+            }
+            pc.globalAlpha = 1;
+
+            // Recortar pátina a la silueta de la pieza (o un óvalo central si la imagen tiene fondo transparente mínimo)
+            const mask = document.createElement('canvas'); mask.width = W; mask.height = H; const mctx = mask.getContext('2d');
+            mctx.drawImage(base, 0, 0);
+            const md = mctx.getImageData(0, 0, W, H).data;
+            let opacos = 0;
+            for (let i = 3; i < md.length; i += 4) if (md[i] > 30) opacos++;
+
+            pc.globalCompositeOperation = 'destination-in';
+            if (opacos > 4000) {
+                pc.drawImage(base, 0, 0);
+            } else {
+                pc.beginPath();
+                pc.ellipse(cx, cy, 150, 125, 0, 0, Math.PI * 2);
+                pc.fill();
+            }
+            pc.globalCompositeOperation = 'source-over';
+
+            total = Math.max(500, cuenta());
+            listo = true;
+        };
+
+        OroAssets.imagen(obra).then(img => prepararCapas(img));
+
+        let down = false, hover = false, mx = W / 2, my = H / 2, lx = 0, ly = 0;
+        let limpio = 0, tt = 0, fr = 0, chispas = [], estelas = [], sfxT = 0;
+        let distanciaFrotada = 0, terminado = false, destelloT = 0;
+
+        const borrar = (x, y) => {
+            if (!listo || terminado) return;
+            const dist = Math.hypot(x - lx, y - ly);
+            distanciaFrotada += Math.max(dist, 2);
+
+            pc.save();
+            pc.globalCompositeOperation = 'destination-out';
+            const rad = 26;
+            const grad = pc.createRadialGradient(x, y, rad * 0.35, x, y, rad);
+            grad.addColorStop(0, 'rgba(0,0,0,1)');
+            grad.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            pc.fillStyle = grad;
+            pc.beginPath(); pc.arc(x, y, rad, 0, Math.PI * 2); pc.fill();
+
+            if (dist > 1) {
+                pc.lineCap = 'round';
+                pc.lineWidth = rad * 1.65;
+                pc.strokeStyle = 'rgba(0,0,0,0.92)';
+                pc.beginPath(); pc.moveTo(lx, ly); pc.lineTo(x, y); pc.stroke();
+            }
+            pc.restore();
+
+            estelas.push({ x, y, v: 1 });
+            if (estelas.length > 18) estelas.shift();
+
+            for (let i = 0; i < 3; i++) {
+                chispas.push({
+                    x: x + rnd(-20, 20),
+                    y: y + rnd(-20, 20),
+                    vx: rnd(-28, 28),
+                    vy: rnd(-45, -10),
+                    v: rnd(0.55, 1.0),
+                    r: rnd(1.5, 3.8)
+                });
+            }
+            if (performance.now() - sfxT > 105) {
+                Sfx.play('pulir');
+                sfxT = performance.now();
+            }
+        };
+
+        ctl.on(cv, 'pointerenter', e => { hover = true; const p = cv.pos(e); mx = p.x; my = p.y; });
+        ctl.on(cv, 'pointerleave', () => { hover = false; });
+        ctl.on(cv, 'pointerdown', e => {
+            down = true; hover = true;
+            const p = cv.pos(e);
+            mx = lx = p.x; my = ly = p.y;
+            borrar(p.x, p.y);
+            cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+        });
+        ctl.on(cv, 'pointermove', e => {
+            const p = cv.pos(e);
+            mx = p.x; my = p.y; hover = true;
+            if (!down) return;
+            borrar(p.x, p.y);
+            lx = p.x; ly = p.y;
+        });
         ctl.on(window, 'pointerup', () => { down = false; });
-        ctl.status('Frota la pieza con el dedo o el ratón hasta quitar toda la pátina…');
+
+        ctl.status('Mantén presionado y frota toda la pieza para retirar la pátina (0%)');
         ctl.loop(dt => {
             tt += dt; fr++;
-            const g = c.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, 330); g.addColorStop(0, '#2a1d10'); g.addColorStop(1, '#0a0705');
+            if (terminado) destelloT += dt;
+
+            // Fondo ceremonial oscuro con halo dorado progresivo
+            const g = c.createRadialGradient(W / 2, (H - 26) / 2, 18, W / 2, (H - 26) / 2, 330);
+            g.addColorStop(0, terminado ? '#4a3314' : '#2a1d10');
+            g.addColorStop(1, '#0a0705');
             c.fillStyle = g; c.fillRect(0, 0, W, H);
-            const glow = limpio;
-            c.save(); c.shadowColor = 'rgba(255,215,100,' + (0.15 + glow * 0.7) + ')'; c.shadowBlur = 20 + glow * 40;
-            OroDraw.dibujar(c, obra.forma, W / 2, H / 2 + 6, 6.6); c.restore();
-            c.drawImage(pt, 0, 0);
-            chispas.forEach(s => { s.v -= dt * 1.8; c.fillStyle = 'rgba(255,245,190,' + Math.max(0, s.v) + ')'; c.beginPath(); c.arc(s.x, s.y, s.r * s.v + 0.5, 0, 7); c.fill(); });
+
+            if (!listo) {
+                c.fillStyle = '#F7DC88'; c.font = '600 14px sans-serif'; c.textAlign = 'center';
+                c.fillText('Preparando pieza ancestral…', W / 2, H / 2);
+                return;
+            }
+
+            // Pieza limpia debajo con resplandor proporcional al pulido
+            c.save();
+            c.shadowColor = 'rgba(255, 218, 110, ' + (0.12 + limpio * 0.78) + ')';
+            c.shadowBlur = 14 + limpio * 38;
+            c.drawImage(base, 0, 0);
+            c.restore();
+
+            // Capa restante de pátina encima
+            if (!terminado) {
+                c.drawImage(pt, 0, 0);
+            }
+
+            // Destello de brillo al completar
+            if (terminado) {
+                c.save();
+                const sweepX = -120 + destelloT * 950;
+                const sg = c.createLinearGradient(sweepX - 70, 0, sweepX + 70, H);
+                sg.addColorStop(0, 'rgba(255,248,210,0)');
+                sg.addColorStop(0.5, 'rgba(255,248,210,0.45)');
+                sg.addColorStop(1, 'rgba(255,248,210,0)');
+                c.fillStyle = sg;
+                c.fillRect(0, 0, W, H - 30);
+                c.restore();
+            }
+
+            // Estela suave del paño de pulido
+            estelas.forEach(st => {
+                st.v -= dt * 2.6;
+                if (st.v > 0) {
+                    c.fillStyle = 'rgba(255, 240, 180, ' + (st.v * 0.22) + ')';
+                    c.beginPath(); c.arc(st.x, st.y, 22 * st.v, 0, Math.PI * 2); c.fill();
+                }
+            });
+            estelas = estelas.filter(st => st.v > 0);
+
+            // Chispas doradas al frotar
+            chispas.forEach(s => {
+                s.x += s.vx * dt; s.y += s.vy * dt; s.v -= dt * 1.7;
+                c.fillStyle = 'rgba(255, 246, 195, ' + Math.max(0, s.v) + ')';
+                c.beginPath(); c.arc(s.x, s.y, s.r * Math.max(0.2, s.v), 0, Math.PI * 2); c.fill();
+            });
             chispas = chispas.filter(s => s.v > 0);
-            if (fr % 10 === 0) {
-                limpio = 1 - cuenta() / total; ctl.status('Brillo: ' + Math.min(100, Math.round(limpio / 0.94 * 100)) + '%', '#F7DC88');
-                if (limpio >= 0.94) ctl.fin({ ok: true, estrellas: tt < 22 ? 3 : tt < 45 ? 2 : 1, errores: 0 }, '¡Brilla como el sol!');
+
+            // Cursor de gamuza / paño de pulido
+            if (hover && !terminado) {
+                c.save();
+                c.translate(mx, my);
+                c.beginPath();
+                c.arc(0, 0, down ? 24 : 20, 0, Math.PI * 2);
+                c.fillStyle = down ? 'rgba(247, 220, 136, 0.24)' : 'rgba(247, 220, 136, 0.12)';
+                c.fill();
+                c.lineWidth = down ? 2.5 : 1.5;
+                c.strokeStyle = down ? '#F7DC88' : 'rgba(247, 220, 136, 0.7)';
+                c.stroke();
+                c.font = '18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText('🧽', 0, 1);
+                c.restore();
+            }
+
+            // Barra de progreso de brillo en la parte inferior del canvas
+            const pct = terminado ? 100 : Math.min(100, Math.max(0, Math.round((limpio / 0.92) * 100)));
+            const bx = 40, by = H - 22, bw = W - 80, bh = 10;
+            c.fillStyle = 'rgba(255,255,255,0.12)';
+            c.beginPath(); c.roundRect(bx, by, bw, bh, 5); c.fill();
+            const bg = c.createLinearGradient(bx, by, bx + bw, by);
+            bg.addColorStop(0, '#B8841E'); bg.addColorStop(1, '#FFF3B8');
+            c.fillStyle = bg;
+            c.beginPath(); c.roundRect(bx, by, bw * (pct / 100), bh, 5); c.fill();
+
+            if (!terminado && fr % 6 === 0) {
+                const rest = cuenta();
+                limpio = Math.max(0, 1 - rest / total);
+                const pShow = Math.min(100, Math.round((limpio / 0.92) * 100));
+                ctl.status(
+                    down
+                        ? `Puliendo pieza… Brillo: ${pShow}%`
+                        : `Mantén presionado y frota la pieza · Brillo: ${pShow}%`,
+                    '#F7DC88'
+                );
+                if (distanciaFrotada >= 80 && limpio >= 0.92) {
+                    terminado = true;
+                    pc.clearRect(0, 0, W, H);
+                    ctl.status('¡Brillo ancestral restaurado al 100%!', '#4ECCA3');
+                    setTimeout(() => {
+                        ctl.fin({ ok: true, estrellas: tt < 24 ? 3 : tt < 48 ? 2 : 1, errores: 0 }, '¡Brilla como el sol!');
+                    }, 550);
+                }
             }
         });
     }

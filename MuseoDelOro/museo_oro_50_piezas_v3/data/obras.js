@@ -1,5 +1,5 @@
 /* =====================================================================
-   DATOS DEL MUSEO DEL ORO · 30 PRIMERAS PIEZAS (SEGÚN GUIÓN OFICIAL)
+   DATOS DEL MUSEO DEL ORO · 50 PIEZAS COMPLETAS (SEGÚN GUIÓN OFICIAL)
    ===================================================================== */
 window.ORO_CONFIG = {
     museoId: 'oro',
@@ -22,7 +22,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida con núcleo",
         "emoji": "🏺",
         "imagenesPosibles": [
-            "01.jpg"
+            "01.jpg",
+            "01.png"
         ],
         "audioPosibles": [
             "01.mp3",
@@ -54,7 +55,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida con núcleo",
         "emoji": "🦋",
         "imagenesPosibles": [
-            "02.jpg"
+            "02.jpg",
+            "02.png"
         ],
         "audioPosibles": [
             "02.mp3",
@@ -86,7 +88,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida con núcleo",
         "emoji": "🐚",
         "imagenesPosibles": [
-            "03.jpg"
+            "03.jpg",
+            "03.png"
         ],
         "audioPosibles": [
             "03.mp3",
@@ -118,7 +121,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida, con placas martilladas",
         "emoji": "🎭",
         "imagenesPosibles": [
-            "04.jpg"
+            "04.jpg",
+            "04.png"
         ],
         "audioPosibles": [
             "04.mp3",
@@ -150,7 +154,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Aleación de oro, plata y cobre fundida a la cera perdida",
         "emoji": "🛶",
         "imagenesPosibles": [
-            "05.jpg"
+            "05.jpg",
+            "05.png"
         ],
         "audioPosibles": [
             "05.mp3",
@@ -182,7 +187,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida (22,5 × 21 cm)",
         "emoji": "🦅",
         "imagenesPosibles": [
-            "06.jpg"
+            "06.jpg",
+            "06.png"
         ],
         "audioPosibles": [
             "06.mp3",
@@ -214,7 +220,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida",
         "emoji": "🗿",
         "imagenesPosibles": [
-            "07.jpg"
+            "07.jpg",
+            "07.png"
         ],
         "audioPosibles": [
             "07.mp3",
@@ -246,7 +253,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Cerámica modelada",
         "emoji": "🏺",
         "imagenesPosibles": [
-            "08.jpg"
+            "08.jpg",
+            "08.png"
         ],
         "audioPosibles": [
             "08.mp3",
@@ -278,7 +286,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y repujado",
         "emoji": "✨",
         "imagenesPosibles": [
-            "09.jpg"
+            "09.jpg",
+            "09.png"
         ],
         "audioPosibles": [
             "09.mp3",
@@ -310,7 +319,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y repujado (más de 22 cm)",
         "emoji": "🐆",
         "imagenesPosibles": [
-            "10.jpg"
+            "10.jpg",
+            "10.png"
         ],
         "audioPosibles": [
             "10.mp3",
@@ -342,7 +352,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido a la cera perdida (2,5 × 5,9 cm)",
         "emoji": "⚱️",
         "imagenesPosibles": [
-            "11.jpg"
+            "11.jpg",
+            "11.png"
         ],
         "audioPosibles": [
             "11.mp3",
@@ -374,7 +385,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y repujado (28 × 22,3 cm)",
         "emoji": "🛡️",
         "imagenesPosibles": [
-            "12.jpg"
+            "12.jpg",
+            "12.png"
         ],
         "audioPosibles": [
             "12.mp3",
@@ -406,7 +418,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y ensamblado",
         "emoji": "🌺",
         "imagenesPosibles": [
-            "13.jpg"
+            "13.jpg",
+            "13.png"
         ],
         "audioPosibles": [
             "13.mp3",
@@ -438,7 +451,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado (17 cm de ancho)",
         "emoji": "👑",
         "imagenesPosibles": [
-            "14.jpg"
+            "14.jpg",
+            "14.png"
         ],
         "audioPosibles": [
             "14.mp3",
@@ -470,7 +484,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido a la cera perdida",
         "emoji": "🦅",
         "imagenesPosibles": [
-            "15.jpg"
+            "15.jpg",
+            "15.png"
         ],
         "audioPosibles": [
             "15.mp3",
@@ -502,7 +517,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida a la cera perdida",
         "emoji": "🐆",
         "imagenesPosibles": [
-            "16.jpg"
+            "16.jpg",
+            "16.png"
         ],
         "audioPosibles": [
             "16.mp3",
@@ -534,7 +550,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido a la cera perdida y martillado",
         "emoji": "🔱",
         "imagenesPosibles": [
-            "17.jpg"
+            "17.jpg",
+            "17.png"
         ],
         "audioPosibles": [
             "17.mp3",
@@ -566,7 +583,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido a la cera perdida y martillado",
         "emoji": "🦇",
         "imagenesPosibles": [
-            "18.jpg"
+            "18.jpg",
+            "18.png"
         ],
         "audioPosibles": [
             "18.mp3",
@@ -598,7 +616,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y repujado",
         "emoji": "🐯",
         "imagenesPosibles": [
-            "19.jpg"
+            "19.jpg",
+            "19.png"
         ],
         "audioPosibles": [
             "19.mp3",
@@ -630,7 +649,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y repujado (27 × 20,5 cm)",
         "emoji": "🌕",
         "imagenesPosibles": [
-            "20.jpg"
+            "20.jpg",
+            "20.png"
         ],
         "audioPosibles": [
             "20.mp3",
@@ -662,7 +682,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga rica en cobre, con dorado por oxidación",
         "emoji": "🦀",
         "imagenesPosibles": [
-            "21.jpg"
+            "21.jpg",
+            "21.png"
         ],
         "audioPosibles": [
             "21.mp3",
@@ -694,7 +715,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga fundida con falsa filigrana",
         "emoji": "🦢",
         "imagenesPosibles": [
-            "22.jpg"
+            "22.jpg",
+            "22.png"
         ],
         "audioPosibles": [
             "22.mp3",
@@ -726,7 +748,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Fundición, martillado, repujado y dorado por oxidación",
         "emoji": "👑",
         "imagenesPosibles": [
-            "23.jpg"
+            "23.jpg",
+            "23.png"
         ],
         "audioPosibles": [
             "23.mp3",
@@ -758,7 +781,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido a la cera perdida con filigrana",
         "emoji": "🐍",
         "imagenesPosibles": [
-            "24.jpg"
+            "24.jpg",
+            "24.png"
         ],
         "audioPosibles": [
             "24.mp3",
@@ -790,7 +814,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Piedra verde (jadeíta) tallada",
         "emoji": "💚",
         "imagenesPosibles": [
-            "25.jpg"
+            "25.jpg",
+            "25.png"
         ],
         "audioPosibles": [
             "25.mp3",
@@ -822,7 +847,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Hueso tallado",
         "emoji": "🦴",
         "imagenesPosibles": [
-            "26.jpg"
+            "26.jpg",
+            "26.png"
         ],
         "audioPosibles": [
             "26.mp3",
@@ -854,7 +880,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Tumbaga martillada con dorado por oxidación (casi 15 cm de diámetro)",
         "emoji": "💿",
         "imagenesPosibles": [
-            "27.jpg"
+            "27.jpg",
+            "27.png"
         ],
         "audioPosibles": [
             "27.mp3",
@@ -886,7 +913,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro martillado y calado (15,9 cm de alto)",
         "emoji": "☀️",
         "imagenesPosibles": [
-            "28.jpg"
+            "28.jpg",
+            "28.png"
         ],
         "audioPosibles": [
             "28.mp3",
@@ -918,7 +946,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Oro fundido con oro y platino sinterizados",
         "emoji": "🎭",
         "imagenesPosibles": [
-            "29.jpg"
+            "29.jpg",
+            "29.png"
         ],
         "audioPosibles": [
             "29.mp3",
@@ -950,7 +979,8 @@ window.OBRAS_MUSEO = [
         "tecnica": "Cerámica modelada",
         "emoji": "🗿",
         "imagenesPosibles": [
-            "30.jpg"
+            "30.jpg",
+            "30.png"
         ],
         "audioPosibles": [
             "30.mp3",
@@ -970,6 +1000,666 @@ window.OBRAS_MUSEO = [
             "correcta": 1
         },
         "creadaInicialmente": false
+    },
+    {
+        "id": "pectoral-hombre-murcielago-tairona",
+        "corto": "31. Hombre-Murciélago",
+        "numero": 31,
+        "forma": "murcielago",
+        "titulo": "Pectoral en forma de hombre-murciélago",
+        "cultura": "Tairona · Sierra Nevada de Santa Marta",
+        "periodo": "900 – 1600 d. C. · Ciénaga, Magdalena · 11,3 × 10,6 cm · Reg. O16300",
+        "tecnica": "Tumbaga fundida a la cera perdida con enriquecimiento superficial en oro",
+        "emoji": "🦇",
+        "imagenesPosibles": [
+            "31.png",
+            "31.jpg"
+        ],
+        "audioPosibles": [
+            "31.mp3",
+            "obra31.mp3",
+            "Vuelo en la Sombra.mp3"
+        ],
+        "descripcion": "Este pectoral representa a un personaje de alto rango —probablemente un cacique o chamán— transformado en hombre-murciélago. Porta un elaborado tocado de plumas, filigrana y aves, y su cinturón remata en espirales con cabezas de serpiente. Para las comunidades indígenas actuales de la Sierra Nevada, tanto los murciélagos como las serpientes simbolizan el mundo inferior y el principio femenino del cosmos.",
+        "secreto": "Para los pueblos indígenas de la Sierra Nevada de Santa Marta, el murciélago y la serpiente encarnan el mundo inferior y el principio femenino del cosmos, complementarios al mundo celeste.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué simbolizan los murciélagos y las serpientes en la Sierra Nevada?",
+            "opciones": [
+                "El mundo inferior y el principio femenino del cosmos",
+                "La sequía de los ríos costeros",
+                "El comercio marítimo con el Caribe",
+                "La cosecha anual del algodón"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "pectoral-figura-trompeta-tairona",
+        "corto": "32. Músico con Trompeta",
+        "numero": 32,
+        "forma": "tairona",
+        "titulo": "Pectoral antropozoomorfo (figura con trompeta)",
+        "cultura": "Tairona · Sierra Nevada de Santa Marta",
+        "periodo": "900 – 1600 d. C. · Sierra Nevada de Santa Marta · 7,6 × 7,6 cm · Reg. O23822",
+        "tecnica": "Tumbaga fundida a la cera perdida con dorado por oxidación",
+        "emoji": "🎺",
+        "imagenesPosibles": [
+            "32.png",
+            "32.jpg"
+        ],
+        "audioPosibles": [
+            "32.mp3",
+            "obra32.mp3",
+            "Viento en la Filigrana.mp3"
+        ],
+        "descripcion": "Esta pequeña pero detalladísima pieza muestra a un músico tocando una trompeta con las mejillas infladas. Viste un tocado de plumas coronado por un ave de pico curvo —un cóndor o un cormorán—, cinturón tejido, brazaletes, orejeras y dos grandes tubos nasales. El uso prolongado desgastó la capa superficial de dorado por oxidación y dejó al descubierto el tono rosado de la tumbaga interior, prueba de que fue portada en vida durante ceremonias.",
+        "secreto": "El desgaste en su superficie dejó visible el tono rosado de la tumbaga interior: la prueba directa de que esta joya fue usada en vida durante ceremonias reales, no fabricada solo para la tumba.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué demuestra el desgaste rosado en la superficie de esta pieza?",
+            "opciones": [
+                "Que fue portada en vida durante ceremonias",
+                "Que estuvo sumergida en el mar",
+                "Que fue pintada con pigmentos minerales",
+                "Que se fundió con plata pura"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "pectoral-ave-serpiente-tairona",
+        "corto": "33. Ave y Serpiente",
+        "numero": 33,
+        "forma": "ave",
+        "titulo": "Pectoral en forma de ave",
+        "cultura": "Tairona · Sierra Nevada de Santa Marta",
+        "periodo": "900 – 1600 d. C. · Sierra Nevada de Santa Marta · 9,3 × 12,3 cm · Reg. O23820",
+        "tecnica": "Tumbaga fundida a la cera perdida y martillada con dorado por oxidación",
+        "emoji": "🦅",
+        "imagenesPosibles": [
+            "33.png",
+            "33.jpg"
+        ],
+        "audioPosibles": [
+            "33.mp3",
+            "obra33.mp3",
+            "El Resplandor del Cobre y el Oro.mp3"
+        ],
+        "descripcion": "Esta insignia, propia de los personajes principales de la sociedad tairona, representa un ave encorvada que sujeta una serpiente de dos cabezas. La unión de ambos animales sintetiza una dualidad esencial de su cosmovisión: el ave encarna el mundo de arriba y las esferas celestes, mientras que la serpiente representa el mundo de abajo y las fuerzas de la tierra.",
+        "secreto": "Al reunir al ave celeste con la serpiente terrestre bicéfala en una sola joya, el portador demostraba mediar entre el mundo de arriba y el mundo de abajo.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué dualidad cosmológica sintetizan el ave y la serpiente bicéfala?",
+            "opciones": [
+                "El mundo de arriba (celeste) y el mundo de abajo (tierra)",
+                "El día de pesca y la noche de caza",
+                "La guerra y la agricultura",
+                "El oro y la cerámica"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "ocarina-antropozoomorfa-tairona",
+        "corto": "34. Ocarina Tairona",
+        "numero": 34,
+        "forma": "ceramica",
+        "titulo": "Ocarina antropozoomorfa",
+        "cultura": "Tairona · Sierra Nevada de Santa Marta",
+        "periodo": "900 – 1600 d. C. · Santa Marta, Magdalena · 8,6 × 11,4 cm · Reg. C01038",
+        "tecnica": "Cerámica modelada en arcilla",
+        "emoji": "🎶",
+        "imagenesPosibles": [
+            "34.png",
+            "34.jpg"
+        ],
+        "audioPosibles": [
+            "34.mp3",
+            "obra34.mp3",
+            "Eco Ancestral y Viento de los Andes.mp3"
+        ],
+        "descripcion": "Más allá de su valor escultórico, esta pieza de cerámica es un instrumento musical funcional. Se soplaba a través de un orificio rectangular situado entre las orejas, mientras que los agujeros de digitación se ubican a los lados del rostro y en el ombligo para modular las notas. La figura lleva una gran máscara sobre los hombros y los brazos en jarras, evocando los cantos y sonidos que acompañaban los rituales de la Sierra.",
+        "secreto": "Los agujeros de digitación de esta ocarina están ubicados a los lados del rostro y en el ombligo de la figura, permitiendo modular melodías rituales al soplar entre sus orejas.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué función cumplía además de su valor escultórico esta pieza de arcilla?",
+            "opciones": [
+                "Era un instrumento musical funcional (ocarina)",
+                "Servía para medir el nivel de lluvia",
+                "Guardaba polvo de cal para el mambeo",
+                "Era un molde para fundir tumbaga"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "vasija-escena-ceremonial-tairona",
+        "corto": "35. Vasija Ceremonial",
+        "numero": 35,
+        "forma": "ceramica",
+        "titulo": "Vasija con escena ceremonial",
+        "cultura": "Tairona · Sierra Nevada de Santa Marta",
+        "periodo": "900 – 1600 d. C. · Sierra Nevada de Santa Marta · 22,0 × 11,5 cm · Reg. C00738",
+        "tecnica": "Cerámica modelada en arcilla",
+        "emoji": "🏺",
+        "imagenesPosibles": [
+            "35.png",
+            "35.jpg"
+        ],
+        "audioPosibles": [
+            "35.mp3",
+            "obra35.mp3",
+            "Rostros de Tierra y Luz.mp3"
+        ],
+        "descripcion": "Considerada una de las vasijas mejor decoradas de la Sierra Nevada de Santa Marta, esta pieza narra en relieve una escena ceremonial protagonizada por figuras enmascaradas, acompañadas por serpientes modeladas en la base. La cerámica ritual permitía conservar la memoria visual de las danzas y ofrendas colectivas de la comunidad.",
+        "secreto": "Sus relieves muestran sacerdotes o danzantes enmascarados rodeados de serpientes en la base, fijando en barro la coreografía de los ritos colectivos taironas.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué escena narra en relieve esta vasija tairona?",
+            "opciones": [
+                "Una ceremonia con figuras enmascaradas y serpientes en la base",
+                "Una batalla naval en el mar Caribe",
+                "La construcción de terrazas de cultivo",
+                "La extracción de oro en minas subterráneas"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "ornamento-aves-nahuange",
+        "corto": "36. Ornamento Nahuange",
+        "numero": 36,
+        "forma": "ave",
+        "titulo": "Ornamento con figuras de aves",
+        "cultura": "Sierra Nevada de Santa Marta · Período Nahuange",
+        "periodo": "200 – 900 d. C. · Santa Marta, Magdalena · 15,0 × 7,8 cm · Reg. O30644",
+        "tecnica": "Tumbaga martillada y repujada",
+        "emoji": "🕊️",
+        "imagenesPosibles": [
+            "36.png",
+            "36.jpg"
+        ],
+        "audioPosibles": [
+            "36.mp3",
+            "obra36.mp3",
+            "Viento en la Filigrana.mp3"
+        ],
+        "descripcion": "Este adorno corporal pertenece al período Nahuange, antecedente directo de la cultura Tairona. Elaborado en lámina de tumbaga martillada y repujada, está decorado con figuras de aves. Muestra cómo, siglos antes del auge de las ciudades de piedra de la Sierra, los orfebres locales ya empleaban el simbolismo de las aves como emblema de prestigio.",
+        "secreto": "El período Nahuange (200–900 d. C.) precedió al auge de las ciudades de piedra taironas, demostrando que el simbolismo sagrado de las aves en la Sierra tiene raíces milenarias.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué relación guarda el período Nahuange con la cultura Tairona?",
+            "opciones": [
+                "Es su antecedente directo en la Sierra Nevada de Santa Marta",
+                "Fue una cultura vecina del altiplano cundiboyacense",
+                "Surgió después de la llegada de los españoles",
+                "Se desarrolló exclusivamente en la costa del Pacífico"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "brazalete-tierradentro-medio",
+        "corto": "37. Brazalete Tierradentro",
+        "numero": 37,
+        "forma": "collar",
+        "titulo": "Brazalete",
+        "cultura": "Tierradentro · Período Medio",
+        "periodo": "200 a. C. – 900 d. C. · Páez, Cauca · 5,4 × 8,0 cm · Reg. O28443",
+        "tecnica": "Oro martillado, repujado y ensamblado",
+        "emoji": "💫",
+        "imagenesPosibles": [
+            "37.png",
+            "37.jpg"
+        ],
+        "audioPosibles": [
+            "37.mp3",
+            "obra37.mp3",
+            "El Canto de los Guardianes de Piedra.mp3"
+        ],
+        "descripcion": "Hallado en Páez, Cauca, este brazalete fue confeccionado con finas láminas de oro martilladas, repujadas y ensambladas. Presenta un patrón repetitivo de un ser mítico con ojos, nariz, boca y pies, dispuesto de manera alternada hacia arriba y hacia abajo. Un dato notable es que este mismo motivo iconográfico aparece en regiones distantes como Tumaco-La Tolita, Calima-Malagana y Quimbaya, revelando redes de intercambio simbólico en el suroccidente prehispánico.",
+        "secreto": "El motivo del ser mítico alternado hacia arriba y hacia abajo conecta a Tierradentro con Tumaco-La Tolita, Calima-Malagana y Quimbaya en una extensa red de intercambio simbólico.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué revela el motivo iconográfico de este brazalete hallado en Páez, Cauca?",
+            "opciones": [
+                "Redes de intercambio simbólico entre regiones del suroccidente prehispánico",
+                "El aislamiento absoluto de los pueblos del Alto Magdalena",
+                "El uso exclusivo de cobre sin aleaciones",
+                "La influencia de técnicas europeas del siglo XVI"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "aplique-rostro-tierradentro",
+        "corto": "38. Rostro Tierradentro",
+        "numero": 38,
+        "forma": "mascara",
+        "titulo": "Aplique en forma de rostro antropomorfo",
+        "cultura": "Tierradentro · Período Medio",
+        "periodo": "200 a. C. – 900 d. C. · Páez, Cauca · 12,7 × 8,7 cm · Reg. O28918",
+        "tecnica": "Oro martillado y repujado",
+        "emoji": "🎭",
+        "imagenesPosibles": [
+            "38.png",
+            "38.jpg"
+        ],
+        "audioPosibles": [
+            "38.mp3",
+            "obra38.mp3",
+            "Rostros de Tierra y Luz.mp3"
+        ],
+        "descripcion": "Este aplique metálico captura un rostro humano con rasgos muy expresivos logrados mediante el martillado y el repujado. Los trazos sobre las mejillas y la frente sugieren la costumbre prehispánica de decorar el rostro con pintura corporal para ceremonias o actos de guerra, fijando en oro la identidad de quien portaba la insignia.",
+        "secreto": "Las líneas repujadas sobre mejillas y frente inmortalizan en oro los diseños de pintura facial ritual que distinguían los linajes y roles ceremoniales.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué sugieren los trazos repujados sobre las mejillas y la frente de este rostro?",
+            "opciones": [
+                "La costumbre de decorar el rostro con pintura corporal ritual",
+                "Cicatrices provocadas por accidentes en la fragua",
+                "El mapa de los caminos hacia la laguna",
+                "Marcas de conteo de tributos"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "diadema-serpiente-malagana",
+        "corto": "39. Diadema Serpiente",
+        "numero": 39,
+        "forma": "diadema",
+        "titulo": "Diadema en forma de serpiente",
+        "cultura": "Calima · Período Malagana",
+        "periodo": "100 a. C. – 400 d. C. · Palmira, Valle del Cauca · 2,1 × 57,0 cm · Reg. O33276",
+        "tecnica": "Oro martillado y repujado",
+        "emoji": "🐍",
+        "imagenesPosibles": [
+            "39.png",
+            "39.jpg"
+        ],
+        "audioPosibles": [
+            "39.mp3",
+            "obra39.mp3",
+            "El Rugido del Sol.mp3"
+        ],
+        "descripcion": "Esta espectacular diadema alargada, de 57 centímetros de longitud, fue martillada y repujada a partir de una lámina de oro hasta darle la silueta sinuosa de una serpiente. Al rodear la cabeza de un dignatario de Malagana, la pieza convertía al reptil en una corona radiante que vinculaba al líder con la sabiduría y la regeneración de la naturaleza.",
+        "secreto": "Con sus 57 centímetros de largo, esta lámina rodeaba por completo la cabeza del dignatario como una serpiente dorada símbolo de renovación y sabiduría.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿con qué cualidades vinculaba esta diadema de 57 cm al dignatario de Malagana?",
+            "opciones": [
+                "Con la sabiduría y la regeneración de la naturaleza",
+                "Con la navegación en mar abierto",
+                "Con el dominio de los vientos nevados",
+                "Con la domesticación de llamas"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "orejeras-par-yotoco",
+        "corto": "40. Orejeras Yotoco",
+        "numero": 40,
+        "forma": "nariguera",
+        "titulo": "Orejeras (par)",
+        "cultura": "Calima · Período Yotoco",
+        "periodo": "200 a. C. – 1300 d. C. · Valle del Cauca · 8,8 cm de ancho · Reg. O03394–O03395",
+        "tecnica": "Oro martillado, repujado y ensamblado",
+        "emoji": "✨",
+        "imagenesPosibles": [
+            "40.png",
+            "40.jpg"
+        ],
+        "audioPosibles": [
+            "40.mp3",
+            "obra40.mp3",
+            "Ecos en la Sala de Cristal.mp3"
+        ],
+        "descripcion": "Este par de orejeras ilustra el refinamiento técnico del período Yotoco: varias láminas de oro fueron martilladas, repujadas y cuidadosamente ensambladas para crear volumen y ligereza. En la sociedad calima, las grandes orejeras enmarcaban el rostro junto con narigueras y diademas, ampliando visualmente la presencia del portador.",
+        "secreto": "Al ensamblar láminas huecas de oro martillado, los orfebres Yotoco lograban joyas monumentales pero muy ligeras, cómodas de portar durante largas ceremonias.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿cómo lograban los orfebres Yotoco que estas grandes orejeras fueran ligeras?",
+            "opciones": [
+                "Martillando, repujando y ensamblando varias láminas delgadas de oro",
+                "Rellenándolas de madera de balsa",
+                "Fundiéndolas en un solo bloque macizo",
+                "Mezclando oro con arcilla cocida"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "pectoral-antropomorfo-yotoco",
+        "corto": "41. Pectoral Monumental",
+        "numero": 41,
+        "forma": "pectoral",
+        "titulo": "Pectoral con figura antropomorfa",
+        "cultura": "Calima · Período Yotoco",
+        "periodo": "200 a. C. – 1300 d. C. · Valle del Cauca · 31,5 × 25,5 cm · Reg. O05607",
+        "tecnica": "Oro martillado y repujado",
+        "emoji": "☀️",
+        "imagenesPosibles": [
+            "41.png",
+            "41.jpg"
+        ],
+        "audioPosibles": [
+            "41.mp3",
+            "obra41.mp3",
+            "El Rugido del Sol.mp3"
+        ],
+        "descripcion": "Con sus imponentes 31,5 por 25,5 centímetros, este pectoral resume la estética monumental del período Yotoco. Su composición se centra en un rostro humano estilizado rodeado por grandes narigueras y orejeras repujadas. Cubría casi todo el pecho del dignatario, actuando como un espejo solar que proclamaba su autoridad.",
+        "secreto": "Con más de 31 centímetros de altura, su superficie bruñida reflejaba la luz del sol como un espejo ceremonial sobre el pecho del gobernante.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿cómo actuaba este gran pectoral Yotoco sobre el pecho del dignatario?",
+            "opciones": [
+                "Como un espejo solar que proclamaba su autoridad",
+                "Como escudo contra flechas en batalla",
+                "Como recipiente para ofrendas líquidas",
+                "Como instrumento de percusión"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "tunjo-madre-hijo-muisca",
+        "corto": "42. Madre con su Hijo",
+        "numero": 42,
+        "forma": "baston",
+        "titulo": "Figura votiva antropomorfa (madre con su hijo)",
+        "cultura": "Muisca · Cordillera Oriental",
+        "periodo": "600 – 1600 d. C. · Cordillera Oriental · 2,5 × 8,4 cm · Reg. O04678",
+        "tecnica": "Tumbaga fundida a la cera perdida",
+        "emoji": "🤱",
+        "imagenesPosibles": [
+            "42.png",
+            "42.jpg"
+        ],
+        "audioPosibles": [
+            "42.mp3",
+            "obra42.mp3",
+            "El Canto de la Laguna.mp3"
+        ],
+        "descripcion": "Este tunjo muisca retrata una escena íntima y cotidiana convertida en plegaria: una madre sostiene a su hijo en el brazo izquierdo mientras empuña una especie de bastón en la mano derecha. Elaborado mediante trazos esquemáticos sobre un soporte triangular, este tipo de ofrendas se entregaba en santuarios para pedir protección, salud o fertilidad familiar.",
+        "secreto": "Los tunjos muiscas se fabricaban como mensajes materiales dirigidos a las divinidades: al depositarlos en cuevas, templos o lagunas, la petición quedaba sellada.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿con qué propósito se entregaba este tunjo de madre e hijo en los santuarios?",
+            "opciones": [
+                "Para pedir protección, salud o fertilidad familiar",
+                "Como moneda de cambio en los mercados",
+                "Para decorar la proa de las balsas",
+                "Como insignia exclusiva de los guerreros"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "tunjo-mujer-sentada-muisca",
+        "corto": "43. Mujer con Bastón",
+        "numero": 43,
+        "forma": "baston",
+        "titulo": "Figura votiva antropomorfa (mujer sentada con bastón)",
+        "cultura": "Muisca · Cordillera Oriental",
+        "periodo": "600 – 1600 d. C. · Cordillera Oriental · 6,6 × 15,9 cm · Reg. O00078",
+        "tecnica": "Oro fundido a la cera perdida",
+        "emoji": "👑",
+        "imagenesPosibles": [
+            "43.png",
+            "43.jpg"
+        ],
+        "audioPosibles": [
+            "43.mp3",
+            "obra43.mp3",
+            "El Canto de la Laguna.mp3"
+        ],
+        "descripcion": "Fundida en oro a la cera perdida, esta figura representa a una mujer desnuda y sentada que porta un gran tocado y un bastón rematado en un ave. Estos atributos señalan su jerarquía y su papel activo dentro de los rituales muiscas. Como los demás tunjos, fue concebida para ser depositada en vasijas ceremoniales o lugares sagrados.",
+        "secreto": "El gran tocado y el bastón rematado en ave evidencian la autoridad ritual y liderazgo femenino en la sociedad muisca.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué atributos señalan la jerarquía ritual de esta mujer sentada muisca?",
+            "opciones": [
+                "Un gran tocado y un bastón rematado en un ave",
+                "Una corona de esmeraldas y un escudo",
+                "Una trompeta de caracol marino",
+                "Un arco y un carcaj de flechas"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "tunjo-personaje-litera-muisca",
+        "corto": "44. Personaje en Litera",
+        "numero": 44,
+        "forma": "balsa",
+        "titulo": "Figura votiva con figuras antropomorfas (personaje en litera)",
+        "cultura": "Muisca · Cordillera Oriental",
+        "periodo": "600 – 1600 d. C. · Pasca, Cundinamarca · 22,6 × 8,3 cm · Reg. O11374",
+        "tecnica": "Oro fundido a la cera perdida",
+        "emoji": "🪑",
+        "imagenesPosibles": [
+            "44.png",
+            "44.jpg"
+        ],
+        "audioPosibles": [
+            "44.mp3",
+            "obra44.mp3",
+            "El Canto de la Laguna.mp3"
+        ],
+        "descripcion": "Procedente de Pasca, Cundinamarca, esta escena votiva muestra a un personaje de alto rango ataviado con nariguera, transportado sobre una litera y flanqueado por dos acompañantes. En el lenguaje visual muisca, la diferencia de tamaño entre las figuras indica directamente la jerarquía social: el dignatario domina la composición mientras sus servidores aparecen en escala menor.",
+        "secreto": "En el arte muisca, la escala no busca realismo anatómico sino jerarquía simbólica: quien tiene mayor rango o poder espiritual es representado más grande.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué indica la diferencia de tamaño entre las figuras en el lenguaje visual muisca?",
+            "opciones": [
+                "La jerarquía social entre el dignatario y sus acompañantes",
+                "La diferencia de edad entre adultos y niños",
+                "La distancia en perspectiva del paisaje",
+                "La cantidad de oro disponible al fundir"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "tunjo-recinto-ceremonial-muisca",
+        "corto": "45. Recinto Ceremonial",
+        "numero": 45,
+        "forma": "balsa",
+        "titulo": "Figura votiva en forma de recinto con figuras antropomorfas",
+        "cultura": "Muisca · Cordillera Oriental",
+        "periodo": "600 – 1600 d. C. · Pasca, Cundinamarca · 4,5 × 12,8 cm · Reg. O15117",
+        "tecnica": "Tumbaga fundida a la cera perdida",
+        "emoji": "🏛️",
+        "imagenesPosibles": [
+            "45.png",
+            "45.jpg"
+        ],
+        "audioPosibles": [
+            "45.mp3",
+            "obra45.mp3",
+            "Poporo Ritual y Memoria.mp3"
+        ],
+        "descripcion": "Esta pieza permite observar tanto el ritual representado como el oficio del orfebre: fue fundida boca abajo en Pasca y aún conserva los canales por donde fluyó el metal líquido. Dentro de un recinto ceremonial aparecen varias figuras jerarquizadas por tamaño; la principal sostiene una bandeja destinada al consumo de rapé alucinógeno, sustancia clave para entrar en contacto con los ancestros.",
+        "secreto": "Al conservar intactos los bebederos o canales de fundición boca abajo, esta pieza es un testimonio excepcional del proceso técnico de la cera perdida.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué rasgo técnico del oficio del orfebre aún conserva visible esta pieza de Pasca?",
+            "opciones": [
+                "Los canales de fundición por donde fluyó el metal líquido",
+                "El molde original de arcilla sin romper",
+                "Las herramientas de piedra usadas para pulirla",
+                "Las marcas de soldadura de plata"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "colgante-pez-alado-san-agustin",
+        "corto": "46. Pez Alado",
+        "numero": 46,
+        "forma": "ave",
+        "titulo": "Colgante en forma de pez alado",
+        "cultura": "San Agustín · Período Clásico Regional",
+        "periodo": "1 – 900 d. C. · San Agustín, Huila · 9,7 × 3,1 × 8,8 cm · Reg. O32924",
+        "tecnica": "Oro fundido a la cera perdida",
+        "emoji": "🐟",
+        "imagenesPosibles": [
+            "46.png",
+            "46.jpg"
+        ],
+        "audioPosibles": [
+            "46.mp3",
+            "obra46.mp3",
+            "El Canto de los Guardianes de Piedra.mp3"
+        ],
+        "descripcion": "Hallado dentro de una tumba en San Agustín, Huila, este colgante fusiona rasgos de ave, pez y felino: un pez alado dotado de dientes y ojos prominentes asociados al poder del jaguar. Al reunir criaturas del agua, el aire y la selva, esta joya conectaba al cacique que la portaba con todos los niveles del cosmos.",
+        "secreto": "Pez (agua), ave (aire) y jaguar (selva y tierra): en menos de diez centímetros, esta pieza sintetiza los tres planos cósmicos de San Agustín.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué tres criaturas fusiona este colgante funerario de San Agustín?",
+            "opciones": [
+                "Ave, pez y felino (jaguar)",
+                "Serpiente, rana y cóndor",
+                "Murciélago, venado y tortuga",
+                "Caimán, mono y colibrí"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "diadema-felina-san-agustin",
+        "corto": "47. Diadema San Agustín",
+        "numero": 47,
+        "forma": "diadema",
+        "titulo": "Diadema con figura antropozoomorfa",
+        "cultura": "San Agustín · Período Clásico Regional",
+        "periodo": "1 – 900 d. C. · Alto Magdalena · 35,2 × 30,5 cm · Reg. O00112",
+        "tecnica": "Oro martillado y repujado",
+        "emoji": "🐆",
+        "imagenesPosibles": [
+            "47.png",
+            "47.jpg"
+        ],
+        "audioPosibles": [
+            "47.mp3",
+            "obra47.mp3",
+            "El Canto de los Guardianes de Piedra.mp3"
+        ],
+        "descripcion": "Esta gran diadema en forma de H fue martillada y repujada en lámina de oro y presenta manchas que evocan la piel de un felino. Un detalle fascinante es que bandas idénticas aparecen talladas en la frente de algunas estatuas de piedra volcánica de San Agustín, demostrando cómo la orfebrería y la escultura monumental compartían los mismos símbolos de poder.",
+        "secreto": "Las mismas bandas en forma de H con manchas felinas aparecen esculpidas en la frente de las estatuas megalíticas de piedra volcánica de San Agustín.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿dónde más aparecen talladas bandas idénticas a esta diadema en forma de H?",
+            "opciones": [
+                "En la frente de estatuas de piedra volcánica de San Agustín",
+                "En los muros de adobe de la costa Caribe",
+                "En los remos de las balsas muiscas",
+                "En las puertas de los hipogeos de Tierradentro"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "colgante-antropozoomorfo-quimbaya",
+        "corto": "48. Colgante Quimbaya",
+        "numero": 48,
+        "forma": "hombrejaguar",
+        "titulo": "Colgante antropozoomorfo",
+        "cultura": "Quimbaya · Período Temprano",
+        "periodo": "500 a. C. – 700 d. C. · Cauca Medio · 5,3 × 7,2 cm · Reg. O00351",
+        "tecnica": "Tumbaga fundida a la cera perdida",
+        "emoji": "✨",
+        "imagenesPosibles": [
+            "48.png",
+            "48.jpg"
+        ],
+        "audioPosibles": [
+            "48.mp3",
+            "obra48.mp3",
+            "El Resplandor del Cobre y el Oro.mp3"
+        ],
+        "descripcion": "Este colgante de la orfebrería quimbaya temprana integra armoniosamente rasgos humanos y animales en una sola silueta de tumbaga fundida a la cera perdida. Refleja la fluidez entre humanidad y naturaleza propia del pensamiento chamanístico del Cauca Medio.",
+        "secreto": "En la cosmovisión del Cauca Medio, el chamán no dominaba la naturaleza desde afuera, sino que se transformaba en ella para mantener el equilibrio vital.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué idea del pensamiento chamanístico refleja este colgante quimbaya?",
+            "opciones": [
+                "La fluidez y unión entre humanidad y naturaleza",
+                "La separación estricta entre el hombre y los animales",
+                "El calendario lunar de las cosechas",
+                "La navegación fluvial por el río Magdalena"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
+    },
+    {
+        "id": "cubreorejera-ave-tumaco",
+        "corto": "49. Cóndor y Serpientes",
+        "numero": 49,
+        "forma": "ave",
+        "titulo": "Cubreorejera en forma de ave",
+        "cultura": "Tumaco · Período Inguapí",
+        "periodo": "700 a. C. – 350 d. C. · Cisneros, Valle del Cauca · 5,0 × 8,4 cm · Reg. O29253",
+        "tecnica": "Oro martillado y repujado con platino y oro sinterizados",
+        "emoji": "🦅",
+        "imagenesPosibles": [
+            "49.png",
+            "49.jpg"
+        ],
+        "audioPosibles": [
+            "49.mp3",
+            "obra49.mp3",
+            "Eco Ancestral y Viento de los Andes.mp3"
+        ],
+        "descripcion": "Esta pieza demuestra nuevamente la maestría metalúrgica de la Costa Pacífica: combina oro martillado y repujado con platino sinterizado. En el centro destaca la cabeza de un cóndor con pico de platino, rodeada por ocho cabezas de serpiente repujadas. Esta pareja simbólica entre ave y serpiente expresa la complementariedad entre el cielo y la tierra.",
+        "secreto": "El pico del cóndor central fue trabajado en platino sinterizado siglos antes de que Europa pudiera fundir este metal, rodeado de ocho serpientes repujadas.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿de qué metal está hecho el pico del cóndor central en esta cubreorejera Tumaco?",
+            "opciones": [
+                "Platino sinterizado",
+                "Plata martillada",
+                "Cobre oxidado",
+                "Estaño fundido"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": false
+    },
+    {
+        "id": "alcarraza-antropozoomorfa-tumaco",
+        "corto": "50. Alcarraza Tumaco",
+        "numero": 50,
+        "forma": "ceramica",
+        "titulo": "Alcarraza antropozoomorfa",
+        "cultura": "Tumaco · Período Inguapí",
+        "periodo": "700 a. C. – 350 d. C. · Costa Pacífica · 30,0 × 16,8 cm · Reg. C02702",
+        "tecnica": "Cerámica modelada en arcilla y pintada",
+        "emoji": "🏺",
+        "imagenesPosibles": [
+            "50.png",
+            "50.jpg"
+        ],
+        "audioPosibles": [
+            "50.mp3",
+            "obra50.mp3",
+            "Fragmentos de Barro y Distancia.mp3"
+        ],
+        "descripcion": "Esta vasija de doble vertedera y asa puente —conocida como alcarraza— cierra el recorrido ilustrando el tema central de la transformación en la cosmología indígena americana. Modelada en arcilla y pintada, funde la boca amenazante y los grandes colmillos de un felino con una nariz y unas orejas humanas, recordándonos que tanto el barro como el metal servían para dar forma visible al mundo espiritual.",
+        "secreto": "Con doble vertedera y asa puente, esta alcarraza cierra las 50 piezas del recorrido uniendo el rostro humano y los colmillos del jaguar en arcilla pintada.",
+        "pregunta": {
+            "q": "El cacique pregunta: ¿qué tema central de la cosmología indígena cierra esta alcarraza de doble vertedera?",
+            "opciones": [
+                "La transformación entre el ser humano y el animal (felino)",
+                "La conquista de nuevos territorios",
+                "La astronomía de los eclipses solares",
+                "La metalurgia del hierro"
+            ],
+            "correcta": 0
+        },
+        "creadaInicialmente": true
     }
 ];
 

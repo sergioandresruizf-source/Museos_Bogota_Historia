@@ -13,19 +13,19 @@ const Engine25D = (() => {
     resize(); window.addEventListener('resize', resize);
 
     /* ---------- Geometría del mundo ---------- */
-    const CASITA = { x: 100, y: -390, w: 940, h: 446 };            // piso interior ampliado para 30 obras
-    const PUERTA = { x1: 530, x2: 610 };                           // hueco en el muro sur
+    const CASITA = { x: 90, y: -730, w: 1500, h: 786 };           // piso interior amplio para 50 obras sin encimarse
+    const PUERTA = { x1: 795, x2: 885 };                           // hueco centrado en el muro sur
     const TALLER = { x: -420, y: -230, w: 230, h: 160 };           // huella del taller
     const MURO_Y = 56;
     const MUROS = [
-        { x: 88, y: -402, w: 964, h: 12 }, { x: 88, y: -402, w: 12, h: 472 }, { x: 1040, y: -402, w: 12, h: 472 },
-        { x: 88, y: MURO_Y, w: PUERTA.x1 - 88, h: 14 }, { x: PUERTA.x2, y: MURO_Y, w: 1052 - PUERTA.x2, h: 14 },
+        { x: 78, y: -742, w: 1524, h: 12 }, { x: 78, y: -742, w: 12, h: 812 }, { x: 1590, y: -742, w: 12, h: 812 },
+        { x: 78, y: MURO_Y, w: PUERTA.x1 - 78, h: 14 }, { x: PUERTA.x2, y: MURO_Y, w: 1602 - PUERTA.x2, h: 14 },
         { x: TALLER.x, y: TALLER.y, w: TALLER.w, h: TALLER.h }
     ];
     const PIER = { x: -520, y: 236, w: 90, h: 84 };
     const AGUA_Y = 246;
-    const ARBOLES = [{ x: -560, y: -190 }, { x: -600, y: 60 }, { x: 1120, y: -220 }, { x: 1110, y: 120 }, { x: 20, y: -250 }, { x: 70, y: 200 }, { x: -130, y: 130 }, { x: 860, y: 190 }, { x: -700, y: -60 }];
-    const ROCAS = [{ x: 250, y: 150, r: 14 }, { x: -30, y: 20, r: 12 }, { x: 460, y: 110, r: 16 }];
+    const ARBOLES = [{ x: -560, y: -190 }, { x: -600, y: 60 }, { x: 1660, y: -320 }, { x: 1650, y: 110 }, { x: 20, y: -250 }, { x: 70, y: 200 }, { x: -130, y: 130 }, { x: 1220, y: 190 }, { x: -700, y: -60 }];
+    const ROCAS = [{ x: 250, y: 150, r: 14 }, { x: -30, y: 20, r: 12 }, { x: 640, y: 110, r: 16 }];
     const SPAWN = { indigena: { x: 20, y: 130 }, espanol: { x: -470, y: 215 } };
 
     /* ---------- Estado ---------- */
@@ -36,7 +36,7 @@ const Engine25D = (() => {
     let target = null, joy = { x: 0, y: 0 }, interactable = null;
     let npcs = [], pedestals = [], guardias = [], textos = [], particulas = [], torchas = [];
     let carrying = null, galeonSway = 0, shake = 0, interior = 0, flash = 0, avisoT = 0;
-    const S = { respeto: 0, sabiduria: 0, botin: 0, danos: 0, capturas: 0, alerta: 0 };
+    const S = { respeto: 0, sabiduria: 0, botin: 0, danos: 0, capturas: 0, alerta: 0, hito: 0 };
     let pat = {};                                                   // patrones pre-renderizados
 
     const R = id => window.OBRAS_MUSEO.find(o => o.id === id);
@@ -48,7 +48,7 @@ const Engine25D = (() => {
     /* ---------- Cinemática del español ---------- */
     const cinematicsEspanol = [
         { badge: 'Capítulo I · Puerto de Sevilla, 1536', title: 'La Ambición por El Dorado', visual: '🏰 📜 💰 ⚔️', text: 'En España se hablaba sin cesar de tierras al otro lado del mar donde un cacique se cubría de polvo de oro. Tú, capitán, obtienes permiso para cruzar el Atlántico. Pero en tierra firme tendrás que decidir qué haces con lo que encuentres: ¿conversar o saquear?', btn: 'Embarcar en el Galeón →' },
-        { badge: 'Capítulo II · Costa de Colombia', title: 'Frente a la Casita Sagrada', visual: '⛵ 🌊 🧭 🌴', text: 'El galeón echa anclas junto a una aldea. En la Casita Sagrada brillan treinta obras de oro bajo la vigilancia de los guardianes. Cada obra te ofrecerá dos caminos: INTERACTUAR con ella o ROBARLA. Lo que elijas cambiará el final.', btn: 'Desembarcar →' }
+        { badge: 'Capítulo II · Costa de Colombia', title: 'Frente a la Casita Sagrada', visual: '⛵ 🌊 🧭 🌴', text: 'El galeón echa anclas junto a una aldea. En la Casita Sagrada brillan cincuenta obras de oro bajo la vigilancia de los guardianes. Cada obra te ofrecerá dos caminos: INTERACTUAR con ella o ROBARLA. Lo que elijas cambiará el final.', btn: 'Desembarcar →' }
     ];
 
     window.iniciarJuego = r => {
@@ -84,15 +84,15 @@ const Engine25D = (() => {
     /* ---------- Montaje del mundo ---------- */
     function montarMundo() {
         const sp = SPAWN[role]; player.x = sp.x; player.y = sp.y; camera.x = sp.x; camera.y = sp.y; target = null; carrying = null;
-        Object.assign(S, { respeto: 0, sabiduria: 0, botin: 0, danos: 0, capturas: 0, alerta: 0 });
+        Object.assign(S, { respeto: 0, sabiduria: 0, botin: 0, danos: 0, capturas: 0, alerta: 0, hito: 0 });
         window.OBRAS_MUSEO.forEach(o => { delete o._r; const r = rec(o); r.creada = role === 'espanol' ? true : !!o.creadaInicialmente; });
         textos = []; particulas = []; construirPatrones();
-        torchas = [{ x: 140, y: -384 }, { x: 570, y: -384 }, { x: 1000, y: -384 }, { x: 522, y: 64 }, { x: 618, y: 64 }, { x: -380, y: -64 }, { x: -230, y: -64 }];
-        const filasY = [-300, -180, -60];
+        torchas = [{ x: 150, y: -724 }, { x: 840, y: -724 }, { x: 1530, y: -724 }, { x: 102, y: -350 }, { x: 1578, y: -350 }, { x: 785, y: 64 }, { x: 895, y: 64 }, { x: -380, y: -64 }, { x: -230, y: -64 }];
+        const filasY = [-630, -492, -354, -216, -78];
         pedestals = window.OBRAS_MUSEO.map((o, i) => ({
             obra: o,
-            x: 155 + (i % 10) * 92,
-            y: filasY[Math.floor(i / 10)] || -60
+            x: 175 + (i % 10) * 148,
+            y: filasY[Math.floor(i / 10)] || -78
         }));
 
         if (role === 'indigena') {
@@ -102,7 +102,7 @@ const Engine25D = (() => {
             npcs = [
                 { id: 'sabio', name: 'Abuelo Sabio', rol: 'Guía Espiritual', x: -60, y: 70, tipo: 'sabio', dialog: 'Las obras no son adornos: guardan la memoria del sol, el agua y la transformación. En la Casita puedes PULIR, RECONSTRUIR o DESCIFRAR cada una. Las que aún no existen se forjan en el Taller, a la izquierda.', accion: 'Ir al Taller', fn: () => teleport(-305, -30) },
                 { id: 'tejedora', name: 'Wayra', rol: 'Guardiana de los Atuendos', x: -250, y: 170, tipo: 'tejedora', dialog: 'El oro ilumina el espíritu de quien lo porta. Puedes vestirte con nuestras narigueras, diademas y pectorales sagrados cuando quieras.', accion: 'Abrir Vestidor de Oro', fn: () => { cerrarModal('modal-dialog'); abrirVestidor(); } },
-                { id: 'guardian', name: 'Bochica', rol: 'Custodio de la Casita', x: 495, y: 112, tipo: 'guardian', dialog: 'Dentro reposan nuestras treinta obras sagradas. Si falta alguna, hay un hueco en su pedestal: es una obra que aún debe nacer en la fragua. Cuando todas estén vivas, la Casita brillará entera.' }
+                { id: 'guardian', name: 'Bochica', rol: 'Custodio de la Casita', x: 750, y: 112, tipo: 'guardian', dialog: 'Dentro reposan nuestras cincuenta obras sagradas. Si falta alguna, hay un hueco en su pedestal: es una obra que aún debe nacer en la fragua. Cuando todas estén vivas, la Casita brillará entera.' }
             ];
             guardias = []; galeon = null;
         } else {
@@ -111,24 +111,24 @@ const Engine25D = (() => {
             document.getElementById('btn-vestidor').classList.add('hidden'); document.getElementById('txt-btn-exposicion').textContent = 'Ir a la Casita';
             npcs = [
                 { id: 'marinero', name: 'Contramaestre Rodrigo', rol: 'Tripulación Española', x: -420, y: 190, tipo: 'marinero', dialog: '¡Capitán! Los guardianes patrullan: dentro y fuera de la Casita. Si te ven, la sospecha sube; si se llena, te atrapan y pierdes lo que lleves. Robar en SILENCIO es lento; la GANZÚA hace ruido; la FUERZA es rápida pero destroza la pieza. También podéis hablar con ellos…', accion: null },
-                { id: 'cacique', name: 'Cacique Anciano', rol: 'Autoridad de la aldea', x: 455, y: 135, tipo: 'cacique', dialog: 'Extranjero… estas treinta piezas no son moneda. Cada una guarda una historia. Si la escuchas con respeto, quizá te dejemos admirarla.', accion: null }
+                { id: 'cacique', name: 'Cacique Anciano', rol: 'Autoridad de la aldea', x: 710, y: 135, tipo: 'cacique', dialog: 'Extranjero… estas cincuenta piezas no son moneda. Cada una guarda una historia. Si la escuchas con respeto, quizá te dejemos admirarla.', accion: null }
             ];
             guardias = [
-                { x: 160, y: -240, ruta: [[160, -240], [540, -240], [540, -120], [160, -120]], i: 1, a: 0, v: 54, dentro: true },
-                { x: 600, y: -240, ruta: [[600, -240], [980, -240], [980, -120], [600, -120]], i: 1, a: 0, v: 54, dentro: true },
-                { x: -160, y: 60, ruta: [[-160, 60], [220, 150], [530, 190], [-80, 200]], i: 1, a: 0, v: 58, dentro: false }
+                { x: 180, y: -420, ruta: [[180, -420], [810, -420], [810, -145], [180, -145]], i: 1, a: 0, v: 56, dentro: true },
+                { x: 870, y: -420, ruta: [[870, -420], [1500, -420], [1500, -145], [870, -145]], i: 1, a: 0, v: 56, dentro: true },
+                { x: -160, y: 60, ruta: [[-160, 60], [340, 150], [780, 190], [-80, 200]], i: 1, a: 0, v: 58, dentro: false }
             ];
         }
     }
     let galeon = null;
     function teleport(x, y) { player.x = x; player.y = y; target = null; cerrarModal('modal-dialog'); }
-    window.teletransportarZonaEspecial = () => { teleport(570, 20); toast('Entraste a la Casita Sagrada', '#F7DC88'); };
+    window.teletransportarZonaEspecial = () => { teleport(840, 20); toast('Entraste a la Casita Sagrada', '#F7DC88'); };
 
     /* ---------- Colisiones ---------- */
     const circRect = (x, y, r, b) => { const cx = Math.max(b.x, Math.min(x, b.x + b.w)), cy = Math.max(b.y, Math.min(y, b.y + b.h)); return (x - cx) ** 2 + (y - cy) ** 2 < r * r; };
     function libre(x, y) {
         const r = 11;
-        if (x < -745 || x > 1160 || y < -382 || y > 312) return false;
+        if (x < -745 || x > 1700 || y < -722 || y > 312) return false;
         if (y > AGUA_Y && !(x > PIER.x + 6 && x < PIER.x + PIER.w - 6)) return false;
         for (const b of MUROS) if (circRect(x, y, r, b)) return false;
         for (const t of ARBOLES) if ((x - t.x) ** 2 + (y - t.y) ** 2 < (r + 9) ** 2) return false;
@@ -150,7 +150,7 @@ const Engine25D = (() => {
     canvas.addEventListener('click', e => {
         if (!gameActive || uiAbierta()) return;
         const r = canvas.getBoundingClientRect(), wx = e.clientX - r.left - width / 2 + camera.x, wy = e.clientY - r.top - height / 2 + camera.y;
-        target = { x: Math.max(-740, Math.min(1150, wx)), y: Math.max(-378, Math.min(308, wy)) };
+        target = { x: Math.max(-740, Math.min(1690, wx)), y: Math.max(-718, Math.min(308, wy)) };
         if (interactable && Math.hypot(wx - interactable.x, wy - interactable.y) < 70) ejecutarInteraccion();
     });
     // joystick táctil
@@ -294,7 +294,7 @@ const Engine25D = (() => {
         const obras = window.OBRAS_MUSEO, n = obras.length; let titulo_, txt, cls;
         if (role === 'indigena') {
             const est = obras.reduce((a, o) => a + Object.values(rec(o).hecho).reduce((x, y) => x + y, 0), 0);
-            titulo_ = est >= 120 ? 'Maestro de la Memoria' : 'Guardián de la Casita';
+            titulo_ = est >= 200 ? 'Maestro de la Memoria' : 'Guardián de la Casita';
             txt = `Las ${n} obras brillan en la Casita Sagrada. Conocerlas, pulirlas y reconstruirlas es la manera de cuidar un patrimonio: no se guarda solo, se mantiene vivo.`; cls = 'bueno';
             document.getElementById('final-stats').innerHTML = `<div><b>${n}/${n}</b><span>Obras en la Casita</span></div><div><b>${S.sabiduria}</b><span>Sabiduría</span></div><div><b>${est}</b><span>Estrellas</span></div>`;
         } else {
@@ -343,6 +343,22 @@ const Engine25D = (() => {
             const e = os.filter(o => rec(o).entregada).length, rs = os.filter(o => rec(o).resuelta).length;
             a = `🗡️ Robadas: <b>${e}</b> · 🤝 Respetadas: <b>${rs}</b> · 🎒 ${carrying ? titulo(carrying) : '—'} · Resueltas: <b>${e + rs}/${n}</b>`;
             b = carrying ? 'Llevas una pieza: ¡al galeón, abajo a la izquierda!' : 'Para cada obra decide: INTERACTUAR (respeto) o ROBAR (botín y riesgo).';
+        }
+        const hechas = os.filter(o => { const r = rec(o); return role === 'indigena' ? (r.creada && r.resuelta) : (r.entregada || r.resuelta); }).length;
+        const pct = Math.round((hechas / n) * 100);
+        const mf = document.getElementById('milestone-fill'), mp = document.getElementById('milestone-pct');
+        if (mf) mf.style.width = pct + '%';
+        if (mp) mp.textContent = pct + '%';
+        for (const h of [25, 50, 75, 100]) {
+            if (pct >= h && S.hito < h) {
+                S.hito = h;
+                if (h < 100) {
+                    const msgHito = role === 'indigena'
+                        ? `🌟 ¡Hito del ${h}% alcanzado! (${hechas}/${n} obras activas en la Casita Sagrada)`
+                        : `⚓ ¡Hito del ${h}% alcanzado! (${hechas}/${n} piezas resueltas en la expedición)`;
+                    toast(msgHito, '#F7DC88', 4200);
+                }
+            }
         }
         document.getElementById('hud-progress-text').innerHTML = a; document.getElementById('hud-mission-text').textContent = b;
         const ab = document.getElementById('hud-alerta'); ab.classList.toggle('hidden', role !== 'espanol');
@@ -433,7 +449,7 @@ const Engine25D = (() => {
         if (role === 'espanol') { cielo.addColorStop(0, '#2a1830'); cielo.addColorStop(0.5, '#a3503a'); cielo.addColorStop(1, '#2a1d15'); }
         else { cielo.addColorStop(0, '#2b3f5c'); cielo.addColorStop(0.45, '#e0a45a'); cielo.addColorStop(1, '#2a2417'); }
         ctx.fillStyle = cielo; ctx.fillRect(0, 0, width, height);
-        const hz = height / 2 - (camera.y + 520);                      // línea del horizonte (y mundo = -520)
+        const hz = height / 2 - (camera.y + 740);                      // línea del horizonte (y mundo = -740)
         const capas = [{ p: 0.15, a: 90, c: role === 'espanol' ? '#4a2c3c' : '#4d5c77', f: 0.004, o: 0 }, { p: 0.3, a: 70, c: role === 'espanol' ? '#38212d' : '#37485b', f: 0.007, o: 40 }, { p: 0.5, a: 45, c: role === 'espanol' ? '#25161e' : '#26382f', f: 0.011, o: 90 }];
         capas.forEach(l => {
             ctx.fillStyle = l.c; ctx.beginPath(); ctx.moveTo(0, hz + 20);
@@ -446,29 +462,29 @@ const Engine25D = (() => {
     }
 
     function dibujarSuelo(time) {
-        ctx.fillStyle = pat.pasto; ctx.fillRect(-1600, -520, 3600, 770);
+        ctx.fillStyle = pat.pasto; ctx.fillRect(-1600, -760, 4200, 1010);
         // sombra de profundidad en el horizonte
-        const hg = ctx.createLinearGradient(0, -520, 0, -370); hg.addColorStop(0, 'rgba(10,8,4,0.55)'); hg.addColorStop(1, 'rgba(10,8,4,0)'); ctx.fillStyle = hg; ctx.fillRect(-1600, -520, 3600, 150);
-        // sendero
+        const hg = ctx.createLinearGradient(0, -760, 0, -590); hg.addColorStop(0, 'rgba(10,8,4,0.55)'); hg.addColorStop(1, 'rgba(10,8,4,0)'); ctx.fillStyle = hg; ctx.fillRect(-1600, -760, 4200, 170);
+        // sendero hacia la entrada centrada en x = 840
         ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const camino = () => { ctx.beginPath(); ctx.moveTo(-470, 250); ctx.bezierCurveTo(-300, 190, -100, 190, 120, 130); ctx.bezierCurveTo(320, 70, 460, 120, 570, 70); ctx.lineTo(570, 56); };
+        const camino = () => { ctx.beginPath(); ctx.moveTo(-470, 250); ctx.bezierCurveTo(-220, 185, 160, 185, 440, 135); ctx.bezierCurveTo(640, 95, 760, 115, 840, 70); ctx.lineTo(840, 56); };
         ctx.strokeStyle = 'rgba(40,28,14,0.55)'; ctx.lineWidth = 74; camino(); ctx.stroke();
         ctx.strokeStyle = pat.tierra; ctx.lineWidth = 62; camino(); ctx.stroke(); ctx.restore();
         // agua
-        const ag = ctx.createLinearGradient(0, AGUA_Y, 0, 800); ag.addColorStop(0, role === 'espanol' ? '#1c4b5e' : '#1d5a64'); ag.addColorStop(1, '#0b2230'); ctx.fillStyle = ag; ctx.fillRect(-1600, AGUA_Y, 3200, 700);
+        const ag = ctx.createLinearGradient(0, AGUA_Y, 0, 800); ag.addColorStop(0, role === 'espanol' ? '#1c4b5e' : '#1d5a64'); ag.addColorStop(1, '#0b2230'); ctx.fillStyle = ag; ctx.fillRect(-1600, AGUA_Y, 4200, 700);
         ctx.strokeStyle = 'rgba(150,220,240,0.22)'; ctx.lineWidth = 2;
-        for (let wy = AGUA_Y + 22; wy < 480; wy += 30) { ctx.beginPath(); for (let wx = -900; wx < 900; wx += 36) ctx.lineTo(wx, wy + Math.sin(time * 1.6 + wx * 0.03 + wy) * 3.5); ctx.stroke(); }
+        for (let wy = AGUA_Y + 22; wy < 480; wy += 30) { ctx.beginPath(); for (let wx = -900; wx < 1800; wx += 36) ctx.lineTo(wx, wy + Math.sin(time * 1.6 + wx * 0.03 + wy) * 3.5); ctx.stroke(); }
         // orilla
-        ctx.fillStyle = 'rgba(230,214,170,0.35)'; ctx.fillRect(-1600, AGUA_Y - 6, 3200, 8);
+        ctx.fillStyle = 'rgba(230,214,170,0.35)'; ctx.fillRect(-1600, AGUA_Y - 6, 4200, 8);
         // muelle
         ctx.fillStyle = '#5a3d22'; ctx.fillRect(PIER.x, PIER.y, PIER.w, PIER.h); ctx.strokeStyle = '#2f1e0f'; ctx.lineWidth = 1.5;
         for (let y = PIER.y; y < PIER.y + PIER.h; y += 9) { ctx.beginPath(); ctx.moveTo(PIER.x, y); ctx.lineTo(PIER.x + PIER.w, y); ctx.stroke(); }
         ctx.fillStyle = '#3a2614'; [PIER.x, PIER.x + PIER.w - 6].forEach(x => { for (let y = PIER.y + 6; y < PIER.y + PIER.h; y += 26) ctx.fillRect(x, y, 6, 10); });
-        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '600 12px "Plus Jakarta Sans"'; ctx.textAlign = 'center'; ctx.fillText(role === 'espanol' ? 'Mar Caribe' : 'Laguna Sagrada', 250, 296);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '600 12px "Plus Jakarta Sans"'; ctx.textAlign = 'center'; ctx.fillText(role === 'espanol' ? 'Mar Caribe' : 'Laguna Sagrada', 350, 296);
     }
 
     function dibujarCasitaInterior(time) {
-        const C = CASITA;
+        const C = CASITA, cxMid = (PUERTA.x1 + PUERTA.x2) / 2;
         // sombra proyectada
         ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(C.x + 22, C.y + 12, C.w + 20, C.h + 22);
         // piso
@@ -476,7 +492,7 @@ const Engine25D = (() => {
         const pg = ctx.createLinearGradient(0, C.y, 0, C.y + C.h); pg.addColorStop(0, 'rgba(0,0,0,0.5)'); pg.addColorStop(0.35, 'rgba(0,0,0,0)'); ctx.fillStyle = pg; ctx.fillRect(C.x, C.y, C.w, C.h);
         // alfombra
         ctx.fillStyle = '#7a2a1f'; ctx.fillRect(PUERTA.x1 + 6, C.y + 10, PUERTA.x2 - PUERTA.x1 - 12, C.h + 10); ctx.strokeStyle = '#D4A63A'; ctx.lineWidth = 2; ctx.strokeRect(PUERTA.x1 + 8, C.y + 12, PUERTA.x2 - PUERTA.x1 - 16, C.h + 6);
-        ctx.fillStyle = 'rgba(212,166,58,0.5)'; for (let y = C.y + 30; y < C.y + C.h; y += 34) { ctx.beginPath(); ctx.moveTo(570, y - 8); ctx.lineTo(578, y); ctx.lineTo(570, y + 8); ctx.lineTo(562, y); ctx.closePath(); ctx.fill(); }
+        ctx.fillStyle = 'rgba(212,166,58,0.5)'; for (let y = C.y + 30; y < C.y + C.h; y += 34) { ctx.beginPath(); ctx.moveTo(cxMid, y - 8); ctx.lineTo(cxMid + 8, y); ctx.lineTo(cxMid, y + 8); ctx.lineTo(cxMid - 8, y); ctx.closePath(); ctx.fill(); }
         // muro de fondo (cara extruida)
         const bh = 84, by = C.y - bh;
         const mg = ctx.createLinearGradient(0, by, 0, C.y); mg.addColorStop(0, '#2a1c10'); mg.addColorStop(1, '#4b3420'); ctx.fillStyle = mg; ctx.fillRect(C.x - 12, by, C.w + 24, bh + 12);
@@ -484,9 +500,9 @@ const Engine25D = (() => {
         for (let x = C.x + 8; x < C.x + C.w - 30; x += 40) { ctx.beginPath(); ctx.moveTo(x, by + 22); ctx.lineTo(x + 10, by + 22); ctx.lineTo(x + 10, by + 34); ctx.lineTo(x + 20, by + 34); ctx.lineTo(x + 20, by + 22); ctx.lineTo(x + 30, by + 22); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, by + 60); ctx.lineTo(x + 10, by + 60); ctx.lineTo(x + 10, by + 48); ctx.lineTo(x + 20, by + 48); ctx.lineTo(x + 20, by + 60); ctx.lineTo(x + 30, by + 60); ctx.stroke(); }
         ctx.fillStyle = '#D4A63A'; ctx.fillRect(C.x - 12, by, C.w + 24, 4); ctx.fillRect(C.x - 12, C.y - 4, C.w + 24, 4);
         // nichos de luz
-        [200, 340, 480, 620, 760, 900].forEach(x => { const g = ctx.createRadialGradient(x, by + 38, 2, x, by + 38, 34); g.addColorStop(0, 'rgba(255,220,130,0.55)'); g.addColorStop(1, 'rgba(255,220,130,0)'); ctx.fillStyle = g; ctx.fillRect(x - 36, by + 2, 72, 72); ctx.fillStyle = '#17100a'; ctx.fillRect(x - 12, by + 18, 24, 40); ctx.strokeStyle = '#D4A63A'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 12, by + 18, 24, 40); });
+        [240, 480, 720, 960, 1200, 1440].forEach(x => { const g = ctx.createRadialGradient(x, by + 38, 2, x, by + 38, 34); g.addColorStop(0, 'rgba(255,220,130,0.55)'); g.addColorStop(1, 'rgba(255,220,130,0)'); ctx.fillStyle = g; ctx.fillRect(x - 36, by + 2, 72, 72); ctx.fillStyle = '#17100a'; ctx.fillRect(x - 12, by + 18, 24, 40); ctx.strokeStyle = '#D4A63A'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 12, by + 18, 24, 40); });
         // letrero
-        ctx.fillStyle = '#F7DC88'; ctx.font = '700 15px "Cinzel"'; ctx.textAlign = 'center'; ctx.fillText('CASITA SAGRADA · 30 PIEZAS', 570, by - 8);
+        ctx.fillStyle = '#F7DC88'; ctx.font = '700 15px "Cinzel"'; ctx.textAlign = 'center'; ctx.fillText('CASITA SAGRADA · 50 PIEZAS', cxMid, by - 8);
         // muros laterales (cara visible)
         [C.x - 12, C.x + C.w].forEach(x => { const g = ctx.createLinearGradient(x, 0, x + 12, 0); g.addColorStop(0, '#2a1c10'); g.addColorStop(1, '#4b3420'); ctx.fillStyle = g; ctx.fillRect(x, by + bh, 12, C.h + 26); ctx.fillStyle = '#D4A63A'; ctx.fillRect(x, by + bh, 12, 3); });
     }
@@ -554,10 +570,24 @@ const Engine25D = (() => {
         ctx.strokeStyle = 'rgba(212,166,58,0.6)'; ctx.lineWidth = 1.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x - 8, y - 66 + i * 16); ctx.lineTo(x, y - 58 + i * 16); ctx.lineTo(x + 8, y - 66 + i * 16); ctx.stroke(); }
     }
     function vigaPuerta() {
+        const cxMid = (PUERTA.x1 + PUERTA.x2) / 2;
         ctx.fillStyle = '#4a3320'; ctx.fillRect(PUERTA.x1 - 6, MURO_Y - 84, PUERTA.x2 - PUERTA.x1 + 12, 12); ctx.fillStyle = '#D4A63A'; ctx.fillRect(PUERTA.x1 - 6, MURO_Y - 84, PUERTA.x2 - PUERTA.x1 + 12, 3);
-        ctx.fillStyle = '#8c2f22'; ctx.fillRect(PUERTA.x1 + 14, MURO_Y - 72, PUERTA.x2 - PUERTA.x1 - 28, 14); ctx.fillStyle = '#F7DC88'; ctx.font = '700 9px "Cinzel"'; ctx.textAlign = 'center'; ctx.fillText('ENTRADA', 570, MURO_Y - 62);
+        ctx.fillStyle = '#8c2f22'; ctx.fillRect(PUERTA.x1 + 14, MURO_Y - 72, PUERTA.x2 - PUERTA.x1 - 28, 14); ctx.fillStyle = '#F7DC88'; ctx.font = '700 9px "Cinzel"'; ctx.textAlign = 'center'; ctx.fillText('ENTRADA', cxMid, MURO_Y - 62);
     }
     function muroSur(a, b) { const g = ctx.createLinearGradient(0, MURO_Y - 20, 0, MURO_Y + 14); g.addColorStop(0, '#6a4a2e'); g.addColorStop(1, '#3a2614'); ctx.fillStyle = g; ctx.fillRect(a, MURO_Y - 22, b - a, 36); ctx.fillStyle = '#D4A63A'; ctx.fillRect(a, MURO_Y - 22, b - a, 3); }
+
+    function dividirEtiqueta(txt) {
+        if (txt.length <= 15) return [txt];
+        const palabras = txt.split(' ');
+        if (palabras.length <= 1) return [txt];
+        const mitad = Math.ceil(txt.length / 2);
+        let l1 = '', l2 = '';
+        for (const w of palabras) {
+            if (!l1 || (l1 + ' ' + w).length <= mitad + 2 && !l2) l1 = l1 ? l1 + ' ' + w : w;
+            else l2 = l2 ? l2 + ' ' + w : w;
+        }
+        return l2 ? [l1, l2] : [l1];
+    }
 
     function pedestalDib(p, time) {
         const o = p.obra, r = rec(o), cerca = interactable && interactable.data === p, fy = Math.sin(time * 2 + p.x) * 3;
@@ -574,7 +604,18 @@ const Engine25D = (() => {
             if (role === 'espanol' && !r.resuelta) { ctx.fillStyle = 'rgba(170,215,235,0.18)'; ctx.fillRect(p.x - 17, p.y - 66, 34, 52); ctx.strokeStyle = 'rgba(200,235,250,0.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 17, p.y - 66, 34, 52); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(p.x - 14, p.y - 63, 5, 46); }
             if (r.resuelta) { ctx.fillStyle = '#4ECCA3'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✔', p.x + 15, p.y - 60); }
         }
-        ctx.font = '600 10px "Plus Jakarta Sans"'; ctx.textAlign = 'center'; ctx.fillStyle = cerca ? '#fff' : '#D9B14A'; ctx.fillText(o.corto || titulo(o), p.x, p.y + 25);
+        // Cartela limpia en 1 o 2 líneas con fondo sutil para que nunca se encimen los nombres
+        const lineas = dividirEtiqueta(o.corto || titulo(o));
+        ctx.font = cerca ? '700 10.5px "Plus Jakarta Sans"' : '600 10px "Plus Jakarta Sans"';
+        ctx.textAlign = 'center';
+        const maxW = Math.max(...lineas.map(l => ctx.measureText(l).width));
+        const boxW = Math.min(132, maxW + 14), boxH = lineas.length * 12 + 6, bx = p.x - boxW / 2, by = p.y + 16;
+        ctx.fillStyle = cerca ? 'rgba(28, 19, 10, 0.94)' : 'rgba(14, 9, 5, 0.80)';
+        ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 6); ctx.fill();
+        ctx.strokeStyle = cerca ? 'rgba(247, 220, 136, 0.85)' : 'rgba(212, 166, 58, 0.35)';
+        ctx.lineWidth = cerca ? 1.2 : 0.8; ctx.stroke();
+        ctx.fillStyle = cerca ? '#FFF7D6' : '#E5C467';
+        lineas.forEach((l, idx) => ctx.fillText(l, p.x, by + 11.5 + idx * 12, 126));
     }
 
     function conoGuardia(g) {
@@ -602,7 +643,11 @@ const Engine25D = (() => {
         luz(player.x, player.y - 20, 150 + interior * 20, 0.85);
         torchas.forEach((q, i) => luz(q.x, q.y - 30, 120 + Math.sin(t * 9 + i * 2) * 8, 0.8));
         pedestals.forEach(p => luz(p.x, p.y - 30, 78, 0.55));
-        luz(320, -180, 320, 0.45 * interior); luz(570, -180, 320, 0.45 * interior); luz(820, -180, 320, 0.45 * interior);
+        [320, 680, 1040, 1400].forEach(lx => {
+            luz(lx, -180, 340, 0.45 * interior);
+            luz(lx, -420, 340, 0.45 * interior);
+            luz(lx, -620, 320, 0.42 * interior);
+        });
         lctx.globalCompositeOperation = 'source-over'; ctx.drawImage(lc, 0, 0);
     }
 
@@ -625,7 +670,7 @@ const Engine25D = (() => {
         ARBOLES.forEach(a => lista.push({ y: a.y + 8, f: () => arbol(a, time) }));
         ROCAS.forEach(r => lista.push({ y: r.y, f: () => roca(r) }));
         lista.push({ y: TALLER.y + TALLER.h, f: () => dibujarTaller(time) });
-        lista.push({ y: MURO_Y + 14, f: () => { muroSur(88, PUERTA.x1); muroSur(PUERTA.x2, 1052); } });
+        lista.push({ y: MURO_Y + 14, f: () => { muroSur(78, PUERTA.x1); muroSur(PUERTA.x2, 1602); } });
         lista.push({ y: MURO_Y + 6, f: () => columna(PUERTA.x1 - 4, MURO_Y + 6) }); lista.push({ y: MURO_Y + 6, f: () => columna(PUERTA.x2 + 4, MURO_Y + 6) });
         lista.push({ y: MURO_Y + 8, f: vigaPuerta });
         lista.push({ y: player.y, f: () => { const est = role === 'indigena' ? { ropa: '#E5D3B3', faja: '#B83A2D', piel: '#B87A4B', diadema: J('diadema'), nariguera: J('nariguera'), pectoral: J('pectoral') } : { ropa: '#6b7a8c', pantalon: '#3a3a44', piel: '#E2B49A', cruz: true, yelmo: true }; persona(player.x, player.y, Object.assign(est, { facing: player.facing, walk: player.walk, cargado: carrying ? carrying.forma : null }), time, !!(target || keys.w || keys.a || keys.s || keys.d || joy.x || joy.y || keys.arrowup || keys.arrowdown || keys.arrowleft || keys.arrowright)); } });
