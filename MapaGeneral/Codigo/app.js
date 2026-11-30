@@ -69,7 +69,7 @@ const M=[
 ];
 
 const L={nacional:'../../MuseoNacional/juego/index.html',
-        oro:'../../MuseoDelOro/museo_oro_30_piezas/index.html',
+        oro:'../../MuseoDelOro/museo_oro_50_piezas_v3/index.html',
         mambo:'../../MuseoDeArteModerno/museo_V4/index.html',
         florero:'../../MuseoDeLaIndependencia/index.html',
         moneda:'../../MuseoCasaDeMoneda/index.html',
