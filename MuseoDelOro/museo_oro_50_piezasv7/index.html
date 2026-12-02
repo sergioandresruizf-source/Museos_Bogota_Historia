@@ -429,8 +429,14 @@
 
     <script>
     (() => {
-      const RUTA_SELVA = '../../index_2.html#selva';
-
+     const RUTA_SELVA = (() => {
+        try {
+          if (window.top && window.top !== window && window.top.location.pathname) {
+            return window.top.location.origin + window.top.location.pathname + '#selva';
+          }
+        } catch (e) {}
+        return '../../MapaGeneral/Codigo/index.html#selva';
+      })();
       const reliquia = document.getElementById('reliquia-olvidada');
       const modal = document.getElementById('modal-abandono');
       const btnQuedarse = document.getElementById('btn-quedarse-museo');
