@@ -404,3 +404,5 @@ body, html {
 .milestone-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.12); border-radius: 6px; overflow: hidden; }
 #milestone-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light)); transition: width 0.35s ease; }
 #milestone-pct { font-size: 0.74rem; font-weight: 700; color: var(--gold); min-width: 34px; text-align: right; }
+
+.mini-thumb { width: 54px; height: 54px; object-fit: contain; border-radius: 10px; background: radial-gradient(circle, rgba(212,166,58,0.18), rgba(10,7,4,0.85)); border: 1px solid rgba(212,166,58,0.35); padding: 4px; margin: 0 auto 6px; display: block; }

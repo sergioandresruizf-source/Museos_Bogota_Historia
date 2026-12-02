@@ -86,7 +86,7 @@ const Engine25D = (() => {
         const sp = SPAWN[role]; player.x = sp.x; player.y = sp.y; camera.x = sp.x; camera.y = sp.y; target = null; carrying = null;
         Object.assign(S, { respeto: 0, sabiduria: 0, botin: 0, danos: 0, capturas: 0, alerta: 0, hito: 0 });
         window.OBRAS_MUSEO.forEach(o => { delete o._r; const r = rec(o); r.creada = role === 'espanol' ? true : !!o.creadaInicialmente; });
-        textos = []; particulas = []; construirPatrones();
+        textos = []; particulas = []; construirPatrones(); OroAssets.precargarTodas();
         torchas = [{ x: 150, y: -724 }, { x: 840, y: -724 }, { x: 1530, y: -724 }, { x: 102, y: -350 }, { x: 1578, y: -350 }, { x: 785, y: 64 }, { x: 895, y: 64 }, { x: -380, y: -64 }, { x: -230, y: -64 }];
         const filasY = [-630, -492, -354, -216, -78];
         pedestals = window.OBRAS_MUSEO.map((o, i) => ({
@@ -184,7 +184,7 @@ const Engine25D = (() => {
     /* ---------- Taller (Indígena) ---------- */
     function abrirTaller() {
         const g = document.getElementById('craft-selector'); document.getElementById('craft-workspace').classList.add('hidden');
-        g.innerHTML = window.OBRAS_MUSEO.map(o => { const r = rec(o); return `<div class="craft-item-btn ${r.creada ? 'done' : ''}" onclick="Engine25D.forjar('${o.id}')"><span class="craft-item-emoji">${o.emoji}</span><span class="craft-item-name">${titulo(o)}</span><span class="craft-item-status">${r.creada ? '✅ En la Casita' : '🔨 Forjar (minijuego)'}</span></div>`; }).join('');
+        g.innerHTML = window.OBRAS_MUSEO.map(o => { const r = rec(o), src = o._imgSrc || ('assets/img/' + String(o.numero).padStart(2, '0') + '.png'); return `<div class="craft-item-btn ${r.creada ? 'done' : ''}" onclick="Engine25D.forjar('${o.id}')"><img class="mini-thumb" src="${src}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span class="craft-item-emoji" style="display:none">${o.emoji}</span><span class="craft-item-name">${titulo(o)}</span><span class="craft-item-status">${r.creada ? '✅ En la Casita' : '🔨 Forjar (minijuego)'}</span></div>`; }).join('');
         document.getElementById('modal-craft').classList.remove('hidden');
     }
     async function forjar(id) {
@@ -314,7 +314,7 @@ const Engine25D = (() => {
     window.continuarRuta = () => {
         if (!finalEnviado) {
             finalEnviado = true;
-            try { if (window.parent && window.parent !== window) window.parent.postMessage({ tipo: 'museo-completo', museo: window.ORO_CONFIG.museoId, stats: Array.from(document.querySelectorAll('#final-stats > div')).slice(0, 6).map((d) => [((d.querySelector('span') || {}).textContent || '').trim(), ((d.querySelector('b') || {}).textContent || '').trim()]) }, '*'); } catch (e) { }
+            try { if (window.parent && window.parent !== window) window.parent.postMessage({ tipo: 'museo-completo', museo: window.ORO_CONFIG.museoId }, '*'); } catch (e) { }
         }
         const b = document.getElementById('btn-continuar'); b.textContent = window.parent !== window ? '✔ Ruta continuada' : '✔ (Aviso enviado al mapa)'; b.disabled = true;
     };
@@ -325,7 +325,8 @@ const Engine25D = (() => {
         document.getElementById('coleccion-grid').innerHTML = window.OBRAS_MUSEO.map(o => {
             const r = rec(o), est = Object.values(r.hecho).reduce((a, b) => a + b, 0);
             let tag = role === 'indigena' ? (!r.creada ? '🕳️ Por forjar' : r.resuelta ? '✅ Activa' : '⚪ Sin explorar') : (r.entregada ? (r.danada ? '💥 Robada (dañada)' : '🗡️ Robada') : r.resuelta ? '🤝 Respetada' : carrying === o ? '🎒 La llevas' : '⚪ Intacta');
-            return `<div class="col-card ${r.resuelta ? 'ok' : ''} ${r.entregada ? 'rob' : ''}"><div class="col-ico">${o.emoji}</div><strong>${titulo(o)}</strong><small>${o.cultura.split('·')[0]}</small><span>${tag}</span><span class="st">${'★'.repeat(Math.min(est, 9))}</span></div>`;
+            const src = o._imgSrc || ('assets/img/' + String(o.numero).padStart(2, '0') + '.png');
+            return `<div class="col-card ${r.resuelta ? 'ok' : ''} ${r.entregada ? 'rob' : ''}" onclick="cerrarModal('modal-coleccion');Engine25D.ficha('${o.id}')" style="cursor:pointer"><img class="mini-thumb" src="${src}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="col-ico" style="display:none">${o.emoji}</div><strong>${titulo(o)}</strong><small>${o.cultura.split('·')[0]}</small><span>${tag}</span><span class="st">${'★'.repeat(Math.min(est, 9))}</span></div>`;
         }).join('');
         document.getElementById('modal-coleccion').classList.remove('hidden');
     };
@@ -600,11 +601,20 @@ const Engine25D = (() => {
             ctx.fillStyle = 'rgba(247,220,136,0.35)'; ctx.font = '700 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(role === 'indigena' && !r.creada ? '?' : '∅', p.x, p.y - 29);
         } else {
             const g = ctx.createRadialGradient(p.x, p.y - 36 + fy, 3, p.x, p.y - 36 + fy, cerca ? 46 : 32); g.addColorStop(0, `rgba(255,225,130,${r.resuelta ? 0.75 : 0.5})`); g.addColorStop(1, 'rgba(255,225,130,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y - 36 + fy, cerca ? 46 : 32, 0, 7); ctx.fill();
-            ctx.save(); ctx.globalAlpha = r.danada ? 0.7 : 1; OroDraw.dibujar(ctx, o.forma, p.x, p.y - 36 + fy, 0.95); ctx.restore();
+            ctx.save(); ctx.globalAlpha = r.danada ? 0.7 : 1;
+            if (o._sprite) {
+                const sp = o._sprite, maxH = 44, maxW = 38;
+                const sc = Math.min(maxW / sp.width, maxH / sp.height);
+                const dw = sp.width * sc, dh = sp.height * sc;
+                ctx.shadowColor = 'rgba(247, 220, 136, 0.55)'; ctx.shadowBlur = 8;
+                ctx.drawImage(sp, p.x - dw / 2, p.y - 16 - dh + fy, dw, dh);
+            } else {
+                OroDraw.dibujar(ctx, o.forma, p.x, p.y - 36 + fy, 0.95);
+            }
+            ctx.restore();
             if (role === 'espanol' && !r.resuelta) { ctx.fillStyle = 'rgba(170,215,235,0.18)'; ctx.fillRect(p.x - 17, p.y - 66, 34, 52); ctx.strokeStyle = 'rgba(200,235,250,0.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - 17, p.y - 66, 34, 52); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(p.x - 14, p.y - 63, 5, 46); }
             if (r.resuelta) { ctx.fillStyle = '#4ECCA3'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✔', p.x + 15, p.y - 60); }
         }
-<<<<<<< HEAD:MuseoDelOro/museo_oro_50_piezas_v3/js/engine25d.js
         // Cartela limpia en 1 o 2 líneas con fondo sutil para que nunca se encimen los nombres
         const lineas = dividirEtiqueta(o.corto || titulo(o));
         ctx.font = cerca ? '700 10.5px "Plus Jakarta Sans"' : '600 10px "Plus Jakarta Sans"';
@@ -617,9 +627,6 @@ const Engine25D = (() => {
         ctx.lineWidth = cerca ? 1.2 : 0.8; ctx.stroke();
         ctx.fillStyle = cerca ? '#FFF7D6' : '#E5C467';
         lineas.forEach((l, idx) => ctx.fillText(l, p.x, by + 11.5 + idx * 12, 126));
-=======
-        { const tx = o.corto || titulo(o); let fs = 10; ctx.font = '600 ' + fs + 'px "Plus Jakarta Sans"'; while (ctx.measureText(tx).width > 88 && fs > 6.5) { fs -= 0.5; ctx.font = '600 ' + fs + 'px "Plus Jakarta Sans"'; } ctx.textAlign = 'center'; ctx.fillStyle = cerca ? '#fff' : '#D9B14A'; ctx.fillText(tx, p.x, p.y + 25); }
->>>>>>> cf3e95c735b06d7331e76361fd0ea57fa6ee8258:MuseoDelOro/museo_oro_30_piezas/js/engine25d.js
     }
 
     function conoGuardia(g) {

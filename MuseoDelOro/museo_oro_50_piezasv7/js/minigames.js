@@ -152,6 +152,44 @@ window.OroDraw = OroDraw;
 
 /* ---------- Carga de imágenes y audios de las obras ---------- */
 const OroAssets = {
+    _crearSprite(im) {
+        try {
+            const maxS = 96;
+            const sc = Math.min(maxS / im.naturalWidth, maxS / im.naturalHeight, 1);
+            const w = Math.max(16, Math.round(im.naturalWidth * sc));
+            const h = Math.max(16, Math.round(im.naturalHeight * sc));
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const c = cv.getContext('2d');
+            c.drawImage(im, 0, 0, w, h);
+            const id = c.getImageData(0, 0, w, h), d = id.data;
+            const esNegro = idx => d[idx] < 22 && d[idx + 1] < 22 && d[idx + 2] < 22;
+            const bordes = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+            if (bordes.filter(esNegro).length >= 3) {
+                const vis = new Uint8Array(w * h);
+                const q = [];
+                const push = (x, y) => {
+                    if (x < 0 || y < 0 || x >= w || y >= h) return;
+                    const p = y * w + x;
+                    if (vis[p]) return;
+                    vis[p] = 1;
+                    if (esNegro(p * 4)) q.push(p);
+                };
+                for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+                for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+                while (q.length) {
+                    const p = q.pop();
+                    d[p * 4 + 3] = 0;
+                    const x = p % w, y = (p - x) / w;
+                    push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+                }
+                c.putImageData(id, 0, 0);
+            }
+            return cv;
+        } catch (e) {
+            return im;
+        }
+    },
     imagen(obra) {
         if (obra._imgP) return obra._imgP;
         obra._imgP = new Promise(res => {
@@ -159,12 +197,20 @@ const OroAssets = {
             const sig = () => {
                 if (i >= lista.length) { obra._img = null; res(null); return; }
                 const im = new Image(); const nombre = lista[i++];
-                im.onload = () => { obra._img = im; obra._imgSrc = 'assets/img/' + nombre; res(im); };
+                im.onload = () => {
+                    obra._img = im;
+                    obra._imgSrc = 'assets/img/' + nombre;
+                    obra._sprite = OroAssets._crearSprite(im);
+                    res(im);
+                };
                 im.onerror = sig; im.src = 'assets/img/' + nombre;
             };
             sig();
         });
         return obra._imgP;
+    },
+    precargarTodas() {
+        if (window.OBRAS_MUSEO) window.OBRAS_MUSEO.forEach(o => OroAssets.imagen(o));
     }
 };
 window.OroAssets = OroAssets;
