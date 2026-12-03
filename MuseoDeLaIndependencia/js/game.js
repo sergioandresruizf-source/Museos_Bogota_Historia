@@ -15,6 +15,9 @@ import { openReport } from "./ui/report.js";
 import { openDiploma } from "./ui/diploma.js";
 import { ICONS, escapeHTML } from "./ui/icons.js";
 
+import { createExitWarning } from "./ui/exitWarning.js";
+import { openFloreroPortal, confirmPortalTravel, PORTAL_URL } from "./ui/floreroPortal.js";
+
 const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 
 async function loadModule(path) {
@@ -60,6 +63,7 @@ async function main() {
     getState: () => store.state,
     hooks: {
       onExamine: (work) => app.actions.openWork(work),
+      onPortalEnter: () => app.actions.travelPortal(),
       onLockedDoor: (door) => {
         const sala = salas.find((s) => s.id === door.to);
         const need = sala?.unlockAt || 35;
@@ -109,6 +113,13 @@ async function main() {
     store.save();
   }
 
+  const exitWarning = createExitWarning({
+    shouldWarn: () => (app.started || store.hadSave) && !progress.checkpointPassed(store.state, 100),
+    save: () => { savePosition(); store.save(); },
+  });
+  exitWarning.refresh();
+  store.subscribe(() => exitWarning.refresh());
+
   // --- tiempo jugado ---
   let lastTick = performance.now();
   setInterval(() => {
@@ -140,7 +151,24 @@ async function main() {
   // ------------------------------------------------------------
   let pendingBefore = progress.pendingCheckpoint(store.state);
 
+  function maybeOpenPortal() {
+    if (!app.started || modalCount() > 0 || store.state.floreroPortalSeen || progress.percent(store.state) < 35) return false;
+    store.update(s => { s.floreroPortalSeen = true; }, "floreroPortal");
+    savePosition();
+    openFloreroPortal({ onStay: () => {
+      const p = progress.pendingCheckpoint(store.state);
+      if (p != null) { pendingBefore = p; openCabildo(app, p); }
+    }});
+    return true;
+  }
+
   Object.assign(app.actions, {
+    async travelPortal() {
+      if (!app.started || modalCount() > 0) return;
+      if (maybeOpenPortal()) return;
+      if (await confirmPortalTravel()) exitWarning.navigate(PORTAL_URL);
+    },
+    requestExit: () => exitWarning.request(new URL("./acerca.html", location.href).href),
     openWork: (work) => openWorkModal(app, work),
     openReport: () => openReport(app),
     openPause: () => openPause(app),
@@ -168,6 +196,7 @@ async function main() {
 
     /** Tras cerrar la ficha: abrir el Cabildo si se acaba de alcanzar un umbral. */
     afterWorkModal() {
+      if (maybeOpenPortal()) { hud.update({ animate: false }); return; }
       const p = progress.pendingCheckpoint(store.state);
       if (p != null && p !== pendingBefore) {
         pendingBefore = p;
@@ -197,7 +226,7 @@ async function main() {
     resetGame() {
       store.reset(true);
       try { localStorage.removeItem("cronista1810.v1"); } catch (e) { /* sin almacenamiento */ }
-      location.reload();
+      exitWarning.navigate(location.href);
     },
 
     goHome() {
@@ -237,6 +266,7 @@ async function main() {
     store.save();
     audio.unlock();
     app.started = true;
+    exitWarning.refresh();
     document.body.classList.add("is-playing");
     hud.show(true);
     hud.update({ animate: false });
@@ -250,6 +280,7 @@ async function main() {
     if (fresh) toast(`<span>¡Bienvenido, <strong>${escapeHTML(store.state.player.name)}</strong>! Acércate a un cuadro y examínalo.</span>`, { ms: 4200 });
     const pend = progress.pendingCheckpoint(store.state);
     pendingBefore = pend;
+    setTimeout(() => maybeOpenPortal(), 500);
     if (pend != null) setTimeout(() => toast(`${ICONS.scroll}<span>Tienes un <strong>Cabildo pendiente</strong>. Búscalo arriba en la barra.</span>`, { ms: 4200 }), 1200);
   }
 
@@ -267,7 +298,7 @@ async function main() {
   if (DEMO) {
     window.cronistaDemo = {
       app,
-      complete(id, stars = 3) { const w = works.find((x) => x.id === id); if (w) { app.actions.completeWork(w, { score: 100, stars, timeMs: 1000 }); } },
+      complete(id, stars = 3) { const w = works.find((x) => x.id === id); if (w) { app.actions.completeWork(w, { score: 100, stars, timeMs: 1000 }); app.actions.afterWorkModal(); } },
       completeMany(n, stars = 3) {
         let k = 0;
         for (const w of works) {
