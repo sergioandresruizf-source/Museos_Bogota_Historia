@@ -255,6 +255,14 @@
         .dpad-btn:active {
             background: #f1254e;
         }
+        #eagler-viewport:fullscreen {
+            max-width: none !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            aspect-ratio: auto !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
         #museum-viewport:fullscreen {
             max-width: none !important;
             width: 100vw !important;
@@ -279,7 +287,8 @@
                 <a href="#hero" class="hover:text-[#f1254e] transition-colors mr-6">01 INICIO</a>
                 <a href="#about" class="hover:text-[#f1254e] transition-colors mr-6">02 EL PROYECTO</a>
                 <a href="#demo" class="hover:text-[#f1254e] transition-colors mr-6">03 MUSEO 2D</a>
-                <a href="#connect" class="hover:text-[#f1254e] transition-colors">04 CONECTARSE</a>
+                <a href="#eagler" class="hover:text-[#f1254e] transition-colors mr-6">04 JUGAR</a>
+                <a href="#connect" class="hover:text-[#f1254e] transition-colors">05 CONECTARSE</a>
             </span>
         </div>
         
@@ -571,7 +580,71 @@
         </div>
     </section>
 
-    <!-- SECTION 4: CONECTARSE AL SERVIDOR -->
+    <!-- SECTION 4: ARCADE EAGLERCRAFT (MINECRAFT EN EL NAVEGADOR) -->
+    <section id="eagler" class="bg-white min-h-screen py-20 px-4 sm:px-6 md:px-12 flex flex-col justify-center relative border-t-8 border-black">
+
+        <div class="w-full max-w-7xl mx-auto mb-8 flex justify-between items-end border-b-4 border-black pb-4">
+            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none">04 Jugar en el Navegador</h2>
+            <span class="font-teko text-2xl md:text-4xl hidden sm:block">EAGLERCRAFT · MINECRAFT SIN INSTALAR</span>
+        </div>
+
+        <div class="max-w-7xl mx-auto w-full flex flex-col gap-5 items-center">
+            <p class="font-mono text-base sm:text-lg md:text-xl text-center max-w-4xl font-bold">
+                ¿No tienes Minecraft? Juega <span class="highlight-red">Eaglercraft</span> directamente desde aquí: una versión de Minecraft que corre en tu navegador, sin descargas ni instalaciones.
+            </p>
+
+            <!-- Barra de herramientas -->
+            <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 bg-[#111] border-4 border-black p-2.5 text-white">
+                <div class="flex flex-1 min-w-[260px] items-center gap-1.5">
+                    <span class="text-[11px] text-[#f1254e] font-bold uppercase tracking-widest mr-1">Cliente:</span>
+                    <input id="eagler-url" type="text" spellcheck="false" aria-label="Dirección del cliente Eaglercraft"
+                           class="flex-1 min-w-0 bg-black border-2 border-zinc-600 focus:border-[#f1254e] outline-none px-2.5 py-1 text-xs text-white" />
+                    <button id="eagler-load" type="button" class="mc-btn" title="Cargar esta dirección">Cargar</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="mc-btn cursor-pointer inline-flex items-center gap-1" title="Selecciona el archivo HTML offline de Eaglercraft que descargaste">
+                        📁 Cargar archivo
+                        <input id="eagler-file" type="file" accept=".html,.htm,text/html" class="hidden">
+                    </label>
+                    <button id="eagler-reload" type="button" class="mc-btn" title="Recargar el juego">↻ Recargar</button>
+                    <a id="eagler-newtab" href="#" target="_blank" rel="noopener noreferrer" class="mc-btn inline-block" title="Abrir en una pestaña nueva">↗ Pestaña nueva</a>
+                    <button id="eagler-fullscreen" type="button" class="mc-btn" title="Pantalla completa">⛶</button>
+                </div>
+            </div>
+
+            <!-- Contenedor del juego -->
+            <div id="eagler-viewport" class="w-full max-w-6xl aspect-[16/10] sm:aspect-video border-8 border-black shadow-[16px_16px_0px_0px_#f1254e] bg-[#16181c] relative overflow-hidden">
+                <iframe id="eagler-frame" title="Eaglercraft · Minecraft en el navegador"
+                        class="absolute inset-0 w-full h-full border-0 bg-black"
+                        allow="fullscreen; autoplay; clipboard-write; gamepad"
+                        allowfullscreen referrerpolicy="no-referrer"></iframe>
+
+                <!-- Pantalla de bienvenida -->
+                <div id="eagler-start-overlay" class="absolute inset-0 z-30 bg-[#111]/90 flex flex-col items-center justify-center p-6 text-center text-white"
+                     style="background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:30px 30px;">
+                    <div class="border-4 border-white bg-[#111] p-6 sm:p-8 max-w-lg shadow-[10px_10px_0_#f1254e]">
+                        <div class="text-xs text-[#f1254e] font-bold uppercase tracking-widest mb-1">Eaglercraft · Minecraft en tu navegador</div>
+                        <h3 class="font-teko text-4xl sm:text-5xl uppercase font-bold leading-none mb-3">Entrar a Minecraft</h3>
+                        <p class="text-xs sm:text-sm text-zinc-300 mb-5 leading-relaxed">
+                            Pulsa el botón para cargar el juego (usa el archivo <code class="text-white">eaglercraft.html</code> junto a este <code class="text-white">index.html</code>, o elige uno con <strong>📁 Cargar archivo</strong>). Muévete con <strong>WASD</strong>, mira con el <strong>ratón</strong> y usa <strong>Esc</strong> para liberar el cursor. Tus mundos se guardan en este navegador.
+                        </p>
+                        <button id="eagler-start" type="button" class="border-4 border-white bg-[#f1254e] hover:bg-white hover:text-black text-white font-teko text-3xl uppercase font-bold px-8 py-2 transition-colors">
+                            ▶ Jugar Ahora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="w-full max-w-6xl flex flex-wrap justify-between items-center gap-3 text-xs text-zinc-600 font-mono px-1">
+                <div><strong>Controles:</strong> [WASD] Caminar · [Espacio] Saltar · [Ratón] Mirar · [E] Inventario · [Esc] Soltar cursor</div>
+                <div><strong>¿Error "rechazó la conexión"?</strong> Esa web no permite iframes: descarga la versión offline y guárdala como <code>eaglercraft.html</code> junto a este archivo.</div>
+                <div><strong>Para jugar, ingresa tu nombre de usuario, entra a multijugador, y agrega un servidor con la dirección IP de abajo :D</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: CONECTARSE AL SERVIDOR -->
     <section id="connect" class="bg-grid-pattern py-32 px-6 md:px-16 flex flex-col items-center justify-center relative border-t-8 border-black overflow-hidden">
         <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
             <h2 class="font-teko text-[15rem] leading-none uppercase font-bold text-white whitespace-nowrap">
@@ -580,7 +653,7 @@
         </div>
 
         <div class="z-10 w-full max-w-5xl flex flex-col items-center text-center gap-8">
-            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase text-white leading-none">04 Conectar al Servidor</h2>
+            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase text-white leading-none">05 Conectar al Servidor</h2>
             
             <p class="font-mono text-lg md:text-xl text-white mb-4 max-w-2xl">
                 Ingresa directamente desde tu cliente de Minecraft (Java Edition 1.21.1) utilizando la dirección IP del servidor: 
@@ -3175,6 +3248,68 @@
             requestAnimationFrame(loop);
         }
         requestAnimationFrame(loop);
+    })();
+    </script>
+
+    <script>
+    /* ===== Eaglercraft embebido (sección 04) ===== */
+    (function () {
+        // Cambia esta dirección si quieres usar otro cliente/espejo de Eaglercraft
+        const DEFAULT_EAGLER_URL = 'eaglercraft.html';
+        const KEY = 'eagler-url-v2';
+
+        const frame = document.getElementById('eagler-frame');
+        const input = document.getElementById('eagler-url');
+        const overlay = document.getElementById('eagler-start-overlay');
+        const viewport = document.getElementById('eagler-viewport');
+        const newTab = document.getElementById('eagler-newtab');
+
+        let blobUrl = null;
+        let url = DEFAULT_EAGLER_URL;
+        try { url = localStorage.getItem(KEY) || DEFAULT_EAGLER_URL; } catch (e) {}
+        input.value = url;
+        newTab.href = url;
+
+        function normalize(v) {
+            v = (v || '').trim();
+            if (!v) return DEFAULT_EAGLER_URL;
+            if (!/^(https?:)?\/\//i.test(v) && !/^(\.{0,2}\/)?[\w\-. ]+(\/[\w\-. ]+)*\.html?$/i.test(v)) v = 'https://' + v;
+            return v;
+        }
+
+        function load() {
+            if (input.value.startsWith('Archivo local') && blobUrl) { overlay.classList.add('hidden'); frame.src = blobUrl; return; }
+            url = normalize(input.value);
+            input.value = url;
+            newTab.href = url;
+            try { localStorage.setItem(KEY, url); } catch (e) {}
+            overlay.classList.add('hidden');
+            frame.src = url;
+            setTimeout(() => frame.focus(), 300);
+        }
+
+        document.getElementById('eagler-file').addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            if (blobUrl) URL.revokeObjectURL(blobUrl);
+            blobUrl = URL.createObjectURL(f);
+            overlay.classList.add('hidden');
+            frame.src = blobUrl;
+            input.value = 'Archivo local: ' + f.name;
+            newTab.href = blobUrl;
+            setTimeout(() => frame.focus(), 300);
+        });
+        document.getElementById('eagler-start').addEventListener('click', load);
+        document.getElementById('eagler-load').addEventListener('click', load);
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+        document.getElementById('eagler-reload').addEventListener('click', () => {
+            if (frame.getAttribute('src')) frame.src = frame.src; else load();
+        });
+        newTab.addEventListener('click', () => { if (!input.value.startsWith('Archivo local')) newTab.href = normalize(input.value); });
+        document.getElementById('eagler-fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) viewport.requestFullscreen?.();
+            else document.exitFullscreen?.();
+        });
     })();
     </script>
 
