@@ -287,7 +287,11 @@ function transicion(i,j,cargar,alTerminar){   // alTerminar (opcional): se llama
 /* un museo puede traer su propio enlace "Volver al mapa" (mapa.html): lo conectamos con el visor, respetando las reglas del modo */
 /* Ctrl+Alt+F (o Ctrl+Shift+F en Linux, donde el escritorio puede quedarse con Ctrl+Alt): da por terminado el museo abierto
    (para presentaciones). Se escucha también dentro del museo, porque mientras se juega el teclado lo recibe la página del museo. */
-const atajoFin=e=>{if(!(e.ctrlKey&&(e.altKey||e.shiftKey)&&e.code==='KeyF')||act<0||cumplido||!salida.hidden)return;e.preventDefault();e.stopPropagation();cumplido=true;hecho()};
+/* Algunos museos (Independencia, Casa de Moneda) piden confirmación del navegador antes de salir si no se han terminado.
+   Con el atajo eso bloqueaba el cambio de museo, así que primero se SACA la ventana del museo de la página y se vuelve a
+   poner vacía: al quitar un iframe el navegador no pregunta nada. Las protecciones de cada museo siguen igual en todo lo demás. */
+const soltarMuseo=()=>{try{const p=fr.parentNode,n=fr.nextSibling;p.removeChild(fr);fr.src='about:blank';p.insertBefore(fr,n)}catch(e){}};
+const atajoFin=e=>{if(!(e.ctrlKey&&(e.altKey||e.shiftKey)&&e.code==='KeyF')||act<0||cumplido||!salida.hidden)return;e.preventDefault();e.stopPropagation();cumplido=true;soltarMuseo();hecho()};
 addEventListener('keydown',atajoFin,true);
 fr.onload=()=>{try{fr.contentWindow.addEventListener('keydown',atajoFin,true);fr.contentDocument.querySelectorAll('a[href$="mapa.html"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();pedirSalida()}))}catch(e){}};
 /* aviso de "museo terminado" enviado por el propio museo:  parent.postMessage({tipo:'museo-completo',museo:'<id>'},'*')
