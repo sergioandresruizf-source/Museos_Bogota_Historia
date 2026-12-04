@@ -17,6 +17,8 @@
    · Videos opcionales en la carpeta Videos/ de la raíz:
        Videos/Intro/intro.webm + intro-2.mp3 · Videos/Final/final.webm + final-2.mp3 · Videos/Transiciones/<desde>-<hasta>.webm */
 const VIDEOS='../../Videos/';   // ÚNICA ruta a cambiar si la carpeta se mueve (relativa a MapaGeneral/Codigo/)
+/* formato que entiende este navegador: .webm (más liviano) o, si no lo lee (Safari/iPhone antiguos), .mp4. Vacío = ninguno */
+const EXT_VIDEO=(()=>{try{const v=document.createElement('video');return v.canPlayType('video/webm; codecs="vp9"')?'.webm':v.canPlayType('video/mp4')?'.mp4':''}catch(e){return ''}})();
 
 /* ---------- sonido de selva (sintetizado: no descarga ningún archivo) ----------
    Viento lejano, dron grave de misterio, grillos, ranas y aves al azar. Arranca con el primer toque del visitante
@@ -269,8 +271,8 @@ function transicion(i,j,cargar,alTerminar){   // alTerminar (opcional): se llama
  /* con voz si el sonido está activo; si el navegador no deja reproducir con sonido, sigue en silencio */
  trV.onloadeddata=()=>{tr.classList.add('vid');trV.muted=!SON.on;const falla=()=>{tr.classList.remove('vid');porDefecto()};const pr=trV.play();if(pr&&pr.catch)pr.catch(()=>{if(trV.muted)return falla();trV.muted=true;const p2=trV.play();if(p2&&p2.catch)p2.catch(falla)})};
  trV.dataset.mp4='';
- if(typeof trV.canPlayType!=='function'||!trV.canPlayType('video/webm')){trV.dataset.mp4='1';porDefecto()}   // sin soporte de video → animación por defecto
- else trV.src=base+'.webm';
+ if(!EXT_VIDEO){trV.dataset.mp4='1';porDefecto()}   // sin soporte de video → animación por defecto
+ else{if(EXT_VIDEO==='.mp4')trV.dataset.mp4='1';trV.src=base+EXT_VIDEO}
 }
 /* un museo puede traer su propio enlace "Volver al mapa" (mapa.html): lo conectamos con el visor, respetando las reglas del modo */
 fr.onload=()=>{try{fr.contentDocument.querySelectorAll('a[href$="mapa.html"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();pedirSalida()}))}catch(e){}};
@@ -711,7 +713,7 @@ function escena(o,despues){
  <button type="button" class="esc-s">Saltar ▶▶</button>`;
  document.body.appendChild(d);document.body.style.overflow='hidden';
  const v=d.querySelector('.esc-v'),go=d.querySelector('.esc-go'),L2=d.querySelector('.esc-l'),tms=[];
- if(o.video&&!rm){v.onloadeddata=()=>{d.classList.add('con-video');const p=v.play();if(p&&p.catch)p.catch(()=>d.classList.remove('con-video'))};v.onerror=()=>d.classList.remove('con-video');v.src=o.video}
+ if(o.video&&!rm){v.onloadeddata=()=>{d.classList.add('con-video');const p=v.play();if(p&&p.catch)p.catch(()=>d.classList.remove('con-video'))};v.onerror=()=>{if(/\.webm$/.test(v.getAttribute('src')||'')){v.src=o.video.replace(/\.webm$/,'.mp4');return}d.classList.remove('con-video')};v.src=EXT_VIDEO?o.video.replace(/\.webm$/,EXT_VIDEO):o.video}   // si el .webm falla, prueba el .mp4
  let fase=o.toque?0:1,listo=false;
  const terminar=()=>{if(listo)return;listo=true;tms.forEach(clearTimeout);callar();removeEventListener('museos-sonido',offSon);SON.activar();d.classList.add('sale');
   setTimeout(()=>{d.remove();if(!ov.className)document.body.style.overflow='';if(despues)despues()},rm?0:700)};
