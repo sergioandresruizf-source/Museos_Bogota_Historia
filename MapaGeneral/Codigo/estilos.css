@@ -26,6 +26,13 @@ button{font-family:inherit}
 @keyframes deriva{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
 .mece{animation:mece 7s ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes mece{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+/* teléfonos (clase .lite, ver app.js): selva quieta y sin desenfoque, menos luciérnagas */
+.lite #primer{filter:none}
+.lite .mece,.lite .rio-l{animation:none}
+.lite .lu:nth-child(n+8){display:none}
+/* museo abierto: lo que queda detrás no se pinta */
+body.museo-abierto #selva,body.museo-abierto #primer,body.museo-abierto #rayos,body.museo-abierto #lu{display:none}
+body.museo-abierto #app{visibility:hidden}
 
 /* ----- cartel de madera ----- */
 .cartel{position:relative;width:min(calc(100% - 2.4rem),640px);margin:4rem auto 0;padding:1.1rem 1.4rem 1.2rem;text-align:center;

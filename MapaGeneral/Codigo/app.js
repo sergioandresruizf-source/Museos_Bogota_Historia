@@ -51,7 +51,7 @@ const SON=(()=>{
  const S={
   get on(){return on},
   activar(){if(!on||!iniciar())return;if(ac.resume)ac.resume();activo=true;fundir(.55,1.5)},
-  pausar(){activo=false;fundir(0,.6)},
+  pausar(){activo=false;fundir(0,.6);setTimeout(()=>{if(!activo&&ac&&ac.suspend)ac.suspend()},700)},   // suspendido no gasta procesador
   alternar(){on=!on;try{localStorage.setItem('museos.sonido',on?'1':'0')}catch(e){}if(on)S.activar();else S.pausar();dispatchEvent(new CustomEvent('museos-sonido',{detail:on}));return on},   // el aviso silencia también la narración
   /* acorde que se abre: final de la ruta */
   revelar(){suelto((t0,out)=>[261.6,329.6,392,523.3,659.3].forEach((fr,k)=>{const t=t0+k*.2,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(g).connect(out);o.start(t);o.stop(t+2.7)}))},
@@ -90,6 +90,10 @@ const logros=new Set();try{JSON.parse(localStorage.getItem('museos.logros')||'[]
 const guardarLogros=()=>{try{localStorage.setItem('museos.logros',JSON.stringify([...logros]))}catch(e){}};
 const guardarModo=()=>{try{localStorage.setItem('museos.modo',modo)}catch(e){}};
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* teléfonos y equipos modestos: el ambiente de selva queda quieto (las frondas que se mecen y el desenfoque del primer plano
+   obligaban a repintar toda la pantalla en cada cuadro). Se ve igual, solo sin ese balanceo. */
+const LITE=matchMedia('(pointer:coarse)').matches||innerWidth<760||(navigator.hardwareConcurrency||8)<=4;
+document.documentElement.classList.toggle('lite',LITE);
 let stT=0;const st=t=>{const e=document.getElementById('st');if(!e)return;e.textContent=t;clearTimeout(stT);if(t)stT=setTimeout(()=>{e.textContent=''},5200)};
 const idx=h=>M.findIndex(m=>m.id===h.slice(1));
 const prox=i=>{let j=i+1;while(j<N&&!L[M[j].id])j++;return j};   // siguiente museo que ya tiene enlace
@@ -167,6 +171,8 @@ function abrir(i,panel){
  act=i;cumplido=false;desdePanel=!!panel;const m=M[i];
  const r=reg(m.id);r.entradas++;tEntrada=Date.now();guardarBit();salida.hidden=true;SON.pausar();
  ov.className='';void ov.offsetWidth;ov.className='on';   // reinicia la animación de entrada
+ /* con el museo encima, el mapa y la selva no se ven: se dejan de pintar para que el museo tenga todo el procesador */
+ clearTimeout(abrir.t);abrir.t=setTimeout(()=>{if(act>=0)document.body.classList.add('museo-abierto')},450);
  fr.src=L[m.id];document.body.style.overflow='hidden';botones(i);
  if(location.hash!=='#'+m.id)history.pushState(null,'','#'+m.id);
 }
@@ -174,6 +180,7 @@ function refrescar(){if(modo==='lineal')render();else if(modo==='libre')galeria(
 function cerrar(){
  /* (ya no se completa la ruta solo por cerrar Minecraft: ahora Minecraft avisa con su botón "Finalizar la ruta") */
  acumular();tEntrada=0;salida.hidden=true;
+ clearTimeout(abrir.t);document.body.classList.remove('museo-abierto');
  ov.className='';fr.src='about:blank';document.body.style.overflow='';act=-1;desdePanel=false;SON.activar();
  if(location.hash)history.pushState(null,'',location.pathname+location.search);
  refrescar();if(aviso){st(aviso);aviso=''}
@@ -585,6 +592,20 @@ function galeria(){
  if(nv){const e=g.querySelector('.nueva');if(e)e.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'})}
 }
 
+/* ----- pergamino del mapa: imagen ya hecha (papel.webp) -----
+   El papel usa filtros SVG muy caros (ruido fractal, relieve con luz, desplazamiento de bordes). El navegador los volvía a
+   calcular cada vez que algo se movía en el mapa (el pulso de la parada actual, el río, el scroll…): en un teléfono eran
+   segundos de dibujo por cada segundo de uso. Ahora esos filtros se aplicaron UNA vez y se guardaron en papel.webp
+   (MapaGeneral/herramientas/generar_papel.js lo vuelve a generar si se cambia el pergamino). Se ve igual.
+   Si la imagen no carga, se vuelve a mostrar el pergamino original con sus filtros. */
+function fijarPapel(svg){
+ const g=svg.querySelector('#pergamino');if(!g)return;
+ const im=document.createElementNS('http://www.w3.org/2000/svg','image');
+ [['href','papel.webp'],['x',0],['y',0],['width',600],['height',1100],['preserveAspectRatio','none']].forEach(([k,v])=>im.setAttribute(k,v));
+ im.addEventListener('error',()=>{im.remove();g.style.display=''});
+ g.style.display='none';g.before(im);
+}
+
 /* ----- ruta lineal: mapa del tesoro ----- */
 function lineal(){
  modo='lineal';window.scrollTo(0,0);document.body.classList.remove('fin');
@@ -604,14 +625,14 @@ function lineal(){
   <radialGradient id="perg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#f1e2b6"/><stop offset=".7" stop-color="#e3cd96"/><stop offset="1" stop-color="#c9a965"/></radialGradient>
   <radialGradient id="glow"><stop offset="0" stop-color="#ffe58a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd24a" stop-opacity="0"/></radialGradient>
  </defs>
- <g filter="url(#rough)"><rect x="16" y="16" width="568" height="1068" fill="url(#perg)"/><rect x="16" y="16" width="568" height="1068" filter="url(#fibra)" opacity=".5"/>
+ <g id="pergamino" filter="url(#rough)"><rect x="16" y="16" width="568" height="1068" fill="url(#perg)"/><rect x="16" y="16" width="568" height="1068" filter="url(#fibra)" opacity=".5"/>
   <ellipse cx="460" cy="160" rx="90" ry="60" fill="#8a5f22" opacity=".1"/><ellipse cx="120" cy="690" rx="80" ry="110" fill="#8a5f22" opacity=".09"/><ellipse cx="420" cy="880" rx="110" ry="70" fill="#8a5f22" opacity=".1"/>
   <rect x="16" y="16" width="568" height="1068" filter="url(#papel)" style="mix-blend-mode:multiply" opacity=".6"/>
   <ellipse cx="478" cy="560" rx="64" ry="42" fill="#9a6a2a" opacity=".13" filter="url(#suave)"/><circle cx="92" cy="262" r="34" fill="none" stroke="#7a4a18" stroke-width="3.2" opacity=".2" filter="url(#suave)"/><ellipse cx="190" cy="905" rx="52" ry="30" fill="#8a5a22" opacity=".12" filter="url(#suave)"/>
   <rect x="296" y="16" width="9" height="1068" fill="url(#plv)"/><rect x="16" y="366" width="568" height="9" fill="url(#plh)"/><rect x="16" y="732" width="568" height="9" fill="url(#plh)"/>
   <rect x="42" y="42" width="516" height="1016" fill="none" stroke="#2f1704" stroke-width="52" opacity=".5" filter="url(#suave)"/><rect x="42" y="42" width="516" height="1016" fill="none" stroke="#8a4a14" stroke-width="22" opacity=".4" filter="url(#suave)"/><rect x="42" y="42" width="516" height="1016" fill="none" stroke="#5b3a14" stroke-width="20" opacity=".5" filter="url(#suave)"/></g>
  <g id="ter"></g><g id="dyn"></g></svg><div id="tip" role="tooltip"></div></main>`;
- svg=document.getElementById('m');dyn=document.getElementById('dyn');
+ svg=document.getElementById('m');dyn=document.getElementById('dyn');fijarPapel(svg);
  document.getElementById('ter').innerHTML=terreno();
  render();
  const W0=document.querySelector('.mapw'),tip=document.getElementById('tip');
