@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Museo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="juego">
+    <canvas id="pantalla"></canvas>
+    <div id="mira">+</div>
+    <div id="titulo"></div>
+    <div id="sala"></div>
+    <button id="b-salir" title="Salir del juego (Q)">Salir</button>
+    <div id="contador">
+      <h4>Obras vistas</h4>
+      <div class="c-fila"><span>Museo</span><b id="c-total"></b></div>
+      <div class="c-fila"><span id="c-nombre"></span><b id="c-piso"></b></div>
+      <div id="c-barra"><i id="c-relleno"></i><i id="c-marca"></i></div>
+      <div id="c-estado"></div>
+    </div>
+    <div id="mensajes" hidden></div>
+    <div id="jefe-barra" hidden>
+      <div id="jb-nombre"></div>
+      <div id="jb-marco"><i id="jb-relleno"></i></div>
+    </div>
+    <div id="pista"></div>
+    <div id="ayuda"></div>
+    <div id="giro">Gira el dispositivo en horizontal para jugar mejor</div>
+    <div id="tactil" hidden>
+      <div id="joy"><div id="knob"></div></div>
+      <div id="b-top"><button id="b-mapa">Mapa</button><button id="b-son">🔊</button><button id="b-full">⛶</button><button id="b-salir-t">Salir</button></div>
+      <button id="b-act">Interactuar</button>
+      <button id="b-rec" hidden>Recargar</button>
+    </div>
+    <div id="mapa-ui" hidden>
+      <button class="cerrar" id="m-cerrar">✕</button>
+      <h2 id="m-titulo"></h2>
+      <canvas id="m-canvas" width="960" height="600"></canvas>
+      <div id="m-tabs"></div>
+      <small>← / → o 1-4 para cambiar de piso · [M] o [Tab] cerrar</small>
+    </div>
+    <div id="panel" hidden>
+      <button class="cerrar" id="p-cerrar">✕</button>
+      <h2 id="p-titulo"></h2>
+      <h3 id="p-sub"></h3>
+      <img id="p-img" alt="">
+      <p id="p-texto"></p>
+      <ol id="p-lista" hidden></ol>
+      <div id="p-botones"></div>
+      <small>[E] / [Esc] para cerrar</small>
+    </div>
+    <div id="salir-ui" hidden>
+      <div id="s-caja" role="dialog" aria-labelledby="s-titulo">
+        <h2 id="s-titulo">¿Salir del museo?</h2>
+        <div id="s-resumen"><span>Obras visitadas</span><b id="s-total"></b></div>
+        <div id="s-pisos"></div>
+        <p>¿Seguro que quieres salir? Volverás a la pantalla de inicio y el recorrido empezará de cero.</p>
+        <div id="s-botones"><button id="s-si">Sí, salir</button><button id="s-no">No, seguir en el museo</button></div>
+      </div>
+    </div>
+    <div id="aviso" hidden></div>
+    <div id="fin" hidden>
+      <div id="f-caja">
+        <h1>¡Gracias por visitar el museo!</h1>
+        <p>Venciste a Rogelio Salmona y la colección está a salvo.<br>Esperamos que hayas disfrutado del recorrido por el Museo de Arte Moderno de Bogotá.</p>
+        <div id="f-stats"></div>
+        <div id="f-botones"><button id="f-seguir">Seguir recorriendo</button><button id="f-reiniciar">Volver a empezar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- fundido a negro (entrada al juego, al museo y salida) -->
+  <div id="fundido"></div>
+
+  <!-- PANTALLA DE BIENVENIDA (datos del museo tomados del PDF del proyecto) -->
+  <div id="bienvenida">
+    <div id="b-caja">
+      <header>
+        <h1>MAMBO</h1>
+        <p class="b-sub">Museo de Arte Moderno de Bogotá · recreación en miniatura</p>
+      </header>
+      <div id="b-columnas">
+        <section>
+          <h2>El museo</h2>
+          <p>El MAMBO se creó el 27 de julio de 1955 para conservar y difundir el arte moderno y contemporáneo, colombiano e internacional.</p>
+          <p>Su sede, diseñada por el arquitecto Rogelio Salmona e inaugurada en 1988, está en el centro de Bogotá, junto a la Biblioteca Nacional.
+             Tiene 5.300 m² en cuatro pisos, fachadas y suelos de ladrillo a la vista y grandes ventanales hacia los cerros orientales y el Parque de la Independencia.</p>
+          <p>Su colección supera las 3.000 obras, con artistas como Fernando Botero, Alejandro Obregón, Ana Mercedes Hoyos, Pablo Picasso y Joan Miró.</p>
+        </section>
+        <section>
+          <h2>En esta recreación</h2>
+          <ul>
+            <li>Empiezas en la calle, frente a la fachada de ladrillo. Abre la puerta principal y entra para comenzar.</li>
+            <li><b data-total-obras>50</b> obras de exposiciones del MAMBO en cuatro pisos: Sótano, Nivel 1, Nivel 2 y Nivel 3, con salas como la Marta Traba, la Alejandro Obregón y la Carlos Rojas, patios de esculturas, un mirador, un auditorio y la bodega de obras.</li>
+            <li>Acércate a una obra para verla en grande con su ficha. Las placas de cada piso dicen qué obras hay en él.</li>
+            <li>El contador lleva las obras que has visto. Para que el elevador te lleve al siguiente piso, mira al menos el <b data-umbral>65</b> % de las obras del piso o encuentra su obra principal.</li>
+            <li>El mapa te ayuda a orientarte, y quien complete el recorrido encontrará un secreto…</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Controles</h2>
+          <ul class="solo-pc">
+            <li><b>W A S D</b> moverte · <b>Shift</b> correr</li>
+            <li><b>Ratón</b> mirar (sin hacer clic) · también <b>← →</b></li>
+            <li><b>E</b> o <b>Espacio</b> ver obras, abrir puertas, leer placas y usar el elevador</li>
+            <li><b>M</b> o <b>Tab</b> mapa · <b>N</b> sonido · <b>Q</b> o botón «Salir» para salir</li>
+            <li><b>Esc</b> libera el cursor; vuelve al pulsar cualquier tecla o hacer clic</li>
+          </ul>
+          <ul class="solo-tactil">
+            <li><b>Joystick</b> moverte · <b>arrastrar la pantalla</b> mirar</li>
+            <li><b>Interactuar</b> ver obras, abrir puertas, leer placas y usar el elevador</li>
+            <li>Arriba: <b>Mapa</b>, sonido, pantalla completa y <b>Salir</b></li>
+          </ul>
+        </section>
+      </div>
+      <button id="jugar">Jugar</button>
+      <p class="b-nota solo-pc">o pulsa Enter</p>
+      <p class="b-fuente">Datos del museo: J. P. Sarmiento Martínez, «Ampliación del Museo de Arte Moderno de Bogotá», Universidad Piloto de Colombia, 2016.</p>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/obras.js"></script>
+  <script src="js/nivel.js"></script>
+  <script src="js/recursos.js"></script>
+  <script src="js/sonido.js"></script>
+  <script src="js/combate.js"></script>
+  <script src="js/motor.js"></script>
+</body>
+</html>
