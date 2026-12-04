@@ -6,6 +6,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    <meta name="theme-color" content="#2b2f4a" />
+    <meta name="description" content="Explora la colección del Museo de la Moneda mediante juegos y experiencias interactivas." />
+    <meta name="color-scheme" content="light dark" />
     <title>Museo de la Moneda · Sala de Juegos</title>
     <link rel="stylesheet" href="style.css" />
     <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
@@ -13,6 +16,15 @@
     <script src="app.js" defer></script>
   </head>
   <body>
+    <a
+      class="back-btn"
+      id="back-btn"
+      href="https://sergioandresruizf-source.github.io/Museos_Bogota_Historia/"
+      aria-label="Volver a Museos Bogotá Historia"
+    >
+      <span class="arrow" aria-hidden="true">←</span
+      ><span class="txt">Volver</span>
+    </a>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
       <filter id="wob">
         <feTurbulence
@@ -179,21 +191,145 @@
         </div>
       </section>
 
-      <section class="shelf" id="fisica">
-        <h2>Mesa numismática interactiva</h2>
+      <section class="shelf" id="burbuja">
+        <h2>Reto final · La burbuja de billetes</h2>
         <p class="hint" style="margin-top: -4px">
-          Arrastra, lanza o haz clic sobre una pieza para voltearla.
+          Dentro de la burbuja rebotan billetes al azar, pero <b>siempre</b>
+          hay uno de $10.000. Atrápalo, sácalo de la burbuja y suéltalo en la
+          <b>ranura de la derecha</b>. Toca cualquier billete para saber cuál
+          es.
         </p>
-        <div class="arena" id="arena"></div>
-        <button class="btn" id="soltar">Soltar piezas</button>
-        <button class="btn" id="limpiar">Limpiar mesa</button>
+
+        <div class="g-target">
+          <div class="g-timg" id="g-timg"></div>
+          <div>
+            <small>OBJETIVO</small>
+            <b id="g-tname"></b>
+          </div>
+        </div>
+
+        <div class="g-hud">
+          <span class="pill">⏱️ <span id="g-time">0.0</span>s</span>
+          <span class="pill">❌ Fallos: <span id="g-fails">0</span></span>
+          <span class="pill">🏆 Mejor: <span id="g-best">--</span></span>
+          <button class="btn" id="g-hint">💡 Pista</button>
+          <button class="btn" id="g-reset">Reiniciar</button>
+        </div>
+
+        <div class="bubble-game">
+          <div class="bubble-wrap">
+            <div class="bubble-glass"></div>
+            <div class="bubble-field" id="bfield"></div>
+            <div class="bubble-shine"></div>
+          </div>
+          <div class="bill-slot" id="bslot" aria-label="Ranura para el billete">
+            <div class="slit" id="bslit"></div>
+            <span class="slot-label">INSERTA AQUÍ</span>
+          </div>
+        </div>
+
+        <div class="g-toast" id="g-toast" aria-live="polite"></div>
       </section>
     </main>
     <div class="modal" id="modal"><div class="panel" id="panel"></div></div>
+
+    <!-- Aviso al salir -->
+    <div
+      class="modal exit"
+      id="exit-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exit-title"
+    >
+      <div class="panel exit-panel">
+        <div class="exit-emoji" aria-hidden="true">🏛️</div>
+        <h2 id="exit-title">¿Estás seguro de que quieres salir?</h2>
+        <p id="exit-msg"></p>
+        <div class="exit-progress"><i id="exit-bar"></i></div>
+        <div class="hint" id="exit-count"></div>
+        <div class="exit-actions">
+          <button class="btn" id="exit-stay">Seguir explorando</button>
+          <button class="btn btn-sec" id="exit-leave">
+            Salir de todos modos
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Noticia que aparece al meter el billete en la ranura -->
+    <div
+      class="modal"
+      id="news-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="news-title"
+    >
+      <div class="panel news-panel">
+        <span class="news-tag">📰 ÚLTIMA HORA · NOVIEMBRE DE 2026</span>
+        <h2 id="news-title">
+          El billete de $10.000 se despide de los cajeros de Bancolombia
+        </h2>
+        <p class="news-stats" id="news-stats"></p>
+        <div class="facts">
+          <div class="fact">
+            <b>Qué pasó</b>
+            <span
+              >Bancolombia empezó a retirar de forma gradual los billetes de
+              $10.000 de sus cajeros automáticos. En los equipos donde ya aplicó
+              el cambio no se pueden retirar $10.000 ni $30.000 y el retiro
+              mínimo pasa a $20.000. Algunas pantallas mostraron el aviso «El
+              billete de $10.000 nos dice adiós».</span
+            >
+          </div>
+          <div class="fact">
+            <b>Por qué lo hicieron</b>
+            <span
+              >El banco habló de la menor disponibilidad del billete en el
+              mercado y del estado físico en que algunos llegan a los cajeros,
+              que puede afectar su procesamiento. Además está incorporando el
+              billete de $100.000 para que cada cajero tenga más
+              capacidad.</span
+            >
+          </div>
+          <div class="fact">
+            <b>Ojo: no lo retiró el gobierno</b>
+            <span
+              >Fue una decisión operativa de un banco, no del Gobierno ni del
+              Banco de la República. El billete sigue siendo de curso legal y se
+              puede usar en comercios. El Emisor aclaró que mantiene su
+              producción y distribución (según datos que entregó: 129,7 millones
+              de billetes de $10.000 en 2025 y 138,2 millones en 2026). Los
+              cajeros multifuncionales de Bancolombia siguen recibiéndolo.</span
+            >
+          </div>
+          <div class="fact">
+            <b>Dato del museo</b>
+            <span
+              >Retrata a la antropóloga Virginia Gutiérrez de Pineda
+              (1921-1999). Circula desde el 7 de diciembre de 2016 como el
+              último billete de la familia actual y, según una circular del
+              Banco de la República, su serie más reciente (BD) empezó a
+              circular el 22 de junio de 2026.</span
+            >
+          </div>
+        </div>
+        <p class="news-src">
+          Fuentes: Minuto60 e Infobae (26/11/2026), Pulzo/dataiFX, Radio
+          Nacional y Banco de la República. Verifica siempre en banrep.gov.co.
+        </p>
+        <div class="news-actions">
+          <button class="btn" id="news-again">Jugar otra vez</button>
+          <button class="btn btn-sec" id="news-close">Cerrar</button>
+        </div>
+      </div>
+    </div>
     <footer>
       Datos con fines educativos; verifícalos con el Museo de la Moneda (Banco
       de la República, La Candelaria, Bogotá). Piezas dibujadas de forma
       ilustrativa.
+      <br /><button class="btn btn-sec" id="reset-progress" type="button">
+        Borrar mi progreso
+      </button>
     </footer>
   </body>
 </html>
