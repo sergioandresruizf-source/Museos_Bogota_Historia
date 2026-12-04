@@ -697,7 +697,7 @@ function escena(o,despues){
  const R=rnd(o.clase==='final'?23:5);let ojos='';
  for(let k=0;k<9;k++){const x=R()<.5?4+R()*24:72+R()*24,y=12+R()*76,s=.6+R()*.9;
   ojos+=`<span class="ojo" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${s.toFixed(2)};--d:${(R()*7).toFixed(1)}s;--t:${(5+R()*6).toFixed(1)}s"><i></i><i></i></span>`}
- d.innerHTML=`<video class="esc-v" muted loop playsinline preload="none" aria-hidden="true"></video>
+ d.innerHTML=`<video class="esc-v" muted loop playsinline preload="auto" aria-hidden="true"></video>
  <div class="esc-fondo" aria-hidden="true"></div><svg class="esc-selva" aria-hidden="true" viewBox="0 0 ${dim[0]||innerWidth} ${dim[1]||innerHeight}" preserveAspectRatio="none">${(document.getElementById('selva')||{}).innerHTML||''}${(document.getElementById('primer')||{}).innerHTML||''}</svg><div class="niebla n1" aria-hidden="true"></div><div class="niebla n2" aria-hidden="true"></div><div class="ojos" aria-hidden="true">${ojos}</div>
  <div class="esc-c"><p class="esc-k">${esc(o.kicker)}</p><h1>${esc(o.titulo)}</h1><div class="esc-l" aria-live="polite"></div>
  <button type="button" class="esc-go">${o.toque?'Toca para despertar la selva':esc(o.boton)}</button></div>
