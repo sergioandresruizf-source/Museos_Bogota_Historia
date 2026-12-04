@@ -852,7 +852,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'KeyI' && !e.repeat) toggleSack();
   if (CFG.atajos && e.shiftKey && e.code === 'KeyE') cheatExploreAll();
-  if (CFG.atajos && e.shiftKey && e.code === 'KeyC') cheatCine();
+  if (CFG.atajos && e.shiftKey && e.code === 'KeyC' && save.retos.salida) cheatCine();   // la cinemática de prueba no salta al Chamán
   if (CFG.atajos && e.shiftKey && e.code === 'KeyK') cheatCalavera();
   if (CFG.atajos && e.shiftKey && e.code === 'KeyP' && cur && cur.name === 'reto') reto.skip();
 });
@@ -2191,7 +2191,7 @@ const reto = {
     else if (kind === 'win') dialogue(this.lines('win'), () => { this.state = 'done'; const f = this.onWin; if (f) f(); });
     else {
       const opts = [{ t: 'REINTENTAR', f: () => this.start() }];
-      if (CFG.retosOmitibles !== false && this.fails >= (CFG.retoOmitirTrasFallos || 3)) opts.push({ t: 'OMITIR RETO', f: () => this.skip() });
+      if (CFG.retosOmitibles !== false && this.id !== 'salida' && this.fails >= (CFG.retoOmitirTrasFallos || 3)) opts.push({ t: 'OMITIR RETO', f: () => this.skip() });   // el Chamán no se puede omitir
       dialogue([{ who: 'Capitán', txt: (i.derrota || '¡Nos derrotaron!') + (this.fails ? '  (Intentos: ' + this.fails + ')' : ''), opts }], null);
     }
   },
@@ -2208,7 +2208,8 @@ const reto = {
     else { drawShaman(g, { x: 200, y: 120, vis: 1, hurt: 0, st: 'cast', shield: true }); drawPirate(g, 200, 244, 'u', 0, true); }
   },
   start() { this.G = this.info.make(); this.state = 'play'; sfx.open(); },
-  skip() { if (this.state === 'card' || this.state === 'play') this.win(); },
+  /* El reto del Chamán (salida) es OBLIGATORIO: no se omite ni tras varios intentos, ni con el atajo Shift+P. */
+  skip() { if (this.id === 'salida') return; if (this.state === 'card' || this.state === 'play') this.win(); },
   win() { this.state = 'card'; sfx.win(); this.card('win'); },
   update(dt) {
     if (this.state === 'card' || this.state === 'done') return;
