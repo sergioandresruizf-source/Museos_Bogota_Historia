@@ -444,7 +444,10 @@
       b.className = i === activo ? 'act' : bloq ? 'bloq' : ''; b.onclick = () => fn(i); c.appendChild(b);
     });
   }
-  function ui(m, id) { modo = m; $(id).hidden = false; CB.gatillo(false); document.exitPointerLock && document.exitPointerLock(); }
+  /* Al leer una obra o una placa (modo 'texto') el ratón SIGUE capturado: el cursor queda oculto en el centro y la vista no gira.
+     Antes se soltaba y se volvía a capturar al cerrar, y el navegador mostraba cada vez su aviso «la página controla el puntero».
+     En el elevador, el mapa y la salida (Q) sí se suelta, porque ahí hay botones que se pulsan con el cursor. */
+  function ui(m, id) { modo = m; $(id).hidden = false; CB.gatillo(false); if (m !== 'texto' && document.exitPointerLock) document.exitPointerLock(); }
   // PLACAS ("placa_piso"): obras del piso donde estás, solo título y autor (sin años, países ni cuál es la principal).
   // Si dos paredes muestran la misma obra (mismo título y autor) sale una sola vez.
   const sinAnio = t => t.replace(/\s*\(\s*\d{4}(\s*[-–]\s*\d{4})?\s*\)\s*$/, '').trim();   // «Paisaje (1968)» → «Paisaje»
@@ -670,7 +673,7 @@
     if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab') e.preventDefault();
     if (modo === 'fin' || modo === 'transicion') return;
     if (!modo && e.code !== 'Escape') capturarRaton();   // cualquier tecla vuelve a capturar el ratón si se soltó con Esc
-    if (e.code === 'KeyQ' && !modo && !e.repeat) return abrirSalir();
+    if (e.code === 'KeyQ' && (!modo || modo === 'texto') && !e.repeat) return abrirSalir();   // Q = salir, también leyendo una obra (suelta el cursor)
     const n = /^Digit(\d)$/.exec(e.code), k = n && museo.includes(n[1] - 1) ? n[1] - 1 : -1;
     if (modo === 'mapa') {
       const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code], j = museo.indexOf(pisoMapa);
@@ -688,6 +691,7 @@
   cv.addEventListener('pointerdown', e => {   // clic izquierdo: dispara (con el arma) y captura el ratón para mirar
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     iniciarAudio();
+    if (modo === 'texto') { cerrar(); return; }   // con el ratón capturado no hay cursor para la ✕: un clic cierra la obra
     if (modo) return;
     if (CB.usar()) return;
     if (CB.armado()) CB.gatillo(true);
