@@ -1,5 +1,5 @@
 /* ===== IMÁGENES: pega la dirección de la foto entre las comillas. a = anverso (frente), r = reverso (al revés). Si lo dejas vacío se usa el dibujo. ===== */
-const CARPETA = "assets/"; // carpeta de tus imágenes, relativa a este HTML[cite: 1]
+const CARPETA = "assets/"; // carpeta de tus imágenes, relativa a este HTML
 const IMAGENES = {
   moneda_colonial_1810: { a: "monedas/1.png", r: "monedas/1.2.png" },
   medio_peso_1868: { a: "monedas/19.png", r: "monedas/19.2.png" },
@@ -1683,6 +1683,7 @@ function jAtrapa(sc, it, done) {
       if (best === null || tt < best) {
         best = tt;
         $("#rec").textContent = tt.toFixed(1) + "s";
+        guardarProgreso();
       }
     }
     done(win);
@@ -1830,7 +1831,11 @@ ITEMS.forEach((it) => {
     let g = null;
     const slot = $("#slot");
     const mv = (ev) => {
-      if (!g && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
+      if (
+        !g &&
+        e.pointerType !== "touch" &&
+        Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6
+      ) {
         g = document.createElement("div");
         g.className = "ghost";
         g.innerHTML = face(it, "a");
@@ -1853,6 +1858,7 @@ ITEMS.forEach((it) => {
     const up = (ev) => {
       removeEventListener("pointermove", mv);
       removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
       const hot = slot.classList.contains("hot");
       slot.classList.remove("hot");
       if (g) {
@@ -1861,8 +1867,20 @@ ITEMS.forEach((it) => {
       }
       if (!g || hot) insert(it, d);
     };
+    const cancel = () => {
+      // el navegador tomó el gesto (scroll horizontal): no insertar nada
+      removeEventListener("pointermove", mv);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
+      if (g) {
+        g.remove();
+        d.classList.remove("gone");
+      }
+      slot.classList.remove("hot");
+    };
     addEventListener("pointermove", mv);
     addEventListener("pointerup", up);
+    addEventListener("pointercancel", cancel);
   });
 });
 let best = null;
@@ -1892,6 +1910,7 @@ function burst() {
 }
 function reveal(it, el) {
   done.add(it.id);
+  guardarProgreso();
   el.classList.add("done");
   el.classList.remove("gone");
   $("#cnt").textContent = done.size;
@@ -1910,11 +1929,8 @@ function close() {
   $("#modal").classList.remove("on");
   $("#screen").innerHTML =
     done.size === ITEMS.length
-      ? '<div class="msg">🏆 ¡Completaste la colección!' + (window.parent !== window ? '<br><button class="btn" id="ruta">Finalizar y continuar →</button>' : '') + '</div>'
+      ? '<div class="msg">🏆 ¡Completaste la colección!</div>'
       : '<div class="msg">Elige otra pieza para jugar 👇</div>';
-  /* CONEXIÓN CON LA RUTA: avisa al mapa que este museo terminó */
-  const rutaBtn = $("#ruta");
-  if (rutaBtn) rutaBtn.onclick = () => { try { window.parent.postMessage({ tipo: "museo-completo", museo: "moneda", stats: [["Piezas completadas", done.size + " / " + ITEMS.length]] }, "*"); } catch (e) {} };
   $("#t").textContent = "--";
   $("#s").textContent = 0;
 }
@@ -1963,7 +1979,7 @@ const VOLUMEN = 0.7; // de 0 a 1
 
 const audio = new Audio();
 audio.volume = VOLUMEN;
-audio.preload = "metadata"; // rendimiento: no descarga la canción entera al abrir (se carga mientras suena)
+audio.preload = "auto";
 let idx = MEZCLAR ? Math.floor(Math.random() * CANCIONES.length) : 0;
 let fallos = 0;
 
@@ -2009,161 +2025,505 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) audio.pause();
   else sonar();
 });
-/* ===== MESA NUMISMÁTICA / SALA DE REBOTE (físicas realistas con Matter.js) ===== */
-const { Engine, Bodies, Body, Composite, Mouse, MouseConstraint, Events } =
-  Matter;
-const arena = $("#arena");
-const engine = Engine.create();
-engine.gravity.y = 0.85; // Gravedad ligeramente más natural para apreciar el planeo
-
-const piezas = []; // { body, el, w, h, it, lado, fase }
-const MAX_PIEZAS = 65;
-let paredes = [];
-
-function crearParedes() {
-  Composite.remove(engine.world, paredes);
-  const W = arena.clientWidth,
-    H = arena.clientHeight,
-    g = 200;
-  const opt = { isStatic: true, friction: 0.75, restitution: 0.2 };
-  paredes = [
-    Bodies.rectangle(W / 2, H + g / 2, W + 2 * g, g, opt), // piso (paño de mesa)
-    Bodies.rectangle(-g / 2, H / 2, g, H * 4, opt), // pared izquierda
-    Bodies.rectangle(W + g / 2, H / 2, g, H * 4, opt), // pared derecha
-  ];
-  Composite.add(engine.world, paredes);
-}
-crearParedes();
-new ResizeObserver(crearParedes).observe(arena);
-
-function soltarPieza(x = 55 + Math.random() * (arena.clientWidth - 110)) {
-  const it = ITEMS[Math.floor(Math.random() * ITEMS.length)];
-  let lado = Math.random() < 0.5 ? "a" : "r";
-  const esMoneda = it.t === "coin";
-  const w = esMoneda ? 60 : 116;
-  const h = esMoneda ? 60 : 68;
-
-  // Metal denso con rebote seco vs. papel ligero con alta resistencia al aire
-  const body = esMoneda
-    ? Bodies.circle(x, -40, w / 2, {
-        restitution: 0.34, // Rebote metálico realista (no pelota de goma)
-        friction: 0.45,
-        frictionAir: 0.004,
-        density: 0.0085, // 10x más pesada que el papel: desplaza billetes al caer
-      })
-    : Bodies.rectangle(x, -40, w, h, {
-        restitution: 0.05, // El papel casi no rebota
-        friction: 0.8, // No desliza como hielo sobre otros billetes
-        frictionAir: 0.065, // Alta resistencia aerodinámica
-        density: 0.0008,
-        chamfer: { radius: 4 },
-      });
-
-  Body.setAngle(
-    body,
-    esMoneda ? Math.random() * Math.PI * 2 : (Math.random() - 0.5) * 0.5,
-  );
-  Body.setVelocity(body, { x: (Math.random() - 0.5) * 2.5, y: 0 });
-  Body.setAngularVelocity(
-    body,
-    esMoneda ? (Math.random() - 0.5) * 0.25 : (Math.random() - 0.5) * 0.05,
-  );
-
-  const el = document.createElement("div");
-  el.className = "pz " + it.t;
-  el.style.width = w + "px";
-  el.style.cursor = "grab";
-  el.innerHTML = face(it, lado);
-
-  // Clic rápido sin arrastrar: voltea anverso / reverso
-  let px0 = 0,
-    py0 = 0;
-  el.addEventListener("pointerdown", (e) => {
-    px0 = e.clientX;
-    py0 = e.clientY;
-  });
-  el.addEventListener("pointerup", (e) => {
-    if (Math.hypot(e.clientX - px0, e.clientY - py0) < 6) {
-      lado = lado === "a" ? "r" : "a";
-      el.innerHTML = face(it, lado);
-      Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.15);
-    }
-  });
-
-  arena.appendChild(el);
-  Composite.add(engine.world, body);
-  piezas.push({ body, el, w, h, it, fase: Math.random() * Math.PI * 2 });
-
-  if (piezas.length > MAX_PIEZAS) {
-    const v = piezas.shift();
-    Composite.remove(engine.world, v.body);
-    v.el.remove();
+/* ===== PROGRESO GUARDADO EN EL NAVEGADOR (localStorage) =====
+   Guarda: piezas descubiertas, mejor tiempo de Cazamonedas y récord de la burbuja.
+   Si el navegador bloquea el almacenamiento (modo privado), el sitio sigue funcionando. */
+const CLAVE_PROGRESO = "museoMoneda:progreso:v1";
+function leerProgreso() {
+  try {
+    const raw = localStorage.getItem(CLAVE_PROGRESO);
+    const o = raw ? JSON.parse(raw) : {};
+    return o && typeof o === "object" ? o : {};
+  } catch (_) {
+    return {};
   }
 }
+function guardarProgreso(extra) {
+  try {
+    const o = Object.assign(
+      leerProgreso(),
+      { v: 1, done: [...done], best: best, t: Date.now() },
+      extra || {},
+    );
+    localStorage.setItem(CLAVE_PROGRESO, JSON.stringify(o));
+  } catch (_) {}
+}
+(() => {
+  const s = leerProgreso();
+  const validos = new Set(ITEMS.map((i) => i.id));
+  (Array.isArray(s.done) ? s.done : []).forEach((id) => {
+    if (validos.has(id)) done.add(id);
+  });
+  document.querySelectorAll(".grid .item").forEach((el) => {
+    if (done.has(el.dataset.id)) el.classList.add("done");
+  });
+  $("#cnt").textContent = done.size;
+  if (typeof s.best === "number") {
+    best = s.best;
+    $("#rec").textContent = best.toFixed(1) + "s";
+  }
+  if (done.size === ITEMS.length)
+    $("#screen").innerHTML =
+      '<div class="msg">🏆 ¡Completaste la colección!</div>';
+  else if (done.size > 0)
+    $("#screen").innerHTML =
+      `<div class="msg">¡Qué bueno verte de nuevo! Llevas ${done.size} de ${ITEMS.length} piezas. Elige otra para seguir 👇</div>`;
 
-// Simulación de sustentación y planeo en zigzag para billetes en caída
-Events.on(engine, "beforeUpdate", () => {
-  const t = engine.timing.timestamp * 0.0045;
-  for (let i = 0; i < piezas.length; i++) {
-    const p = piezas[i];
-    if (p.it.t !== "note") continue;
-    const { body, fase } = p;
-    // Si el billete está cayendo o en el aire (velocidad vertical > 0.35)
-    if (body.velocity.y > 0.35) {
-      const oscilacion = Math.sin(t + fase);
-      // Empuje lateral suave + ligera sustentación hacia arriba
-      Body.applyForce(body, body.position, {
-        x: oscilacion * 0.00014,
-        y: -0.00009 * Math.abs(oscilacion),
-      });
-      // Torque suave para que se balancee como una hoja al planear
-      Body.setAngularVelocity(
-        body,
-        body.angularVelocity * 0.92 + oscilacion * 0.0035,
+  const rb = $("#reset-progress");
+  if (rb)
+    rb.onclick = () => {
+      if (!confirm("¿Borrar tu progreso guardado en este dispositivo?")) return;
+      done.clear();
+      best = null;
+      document
+        .querySelectorAll(".item.done")
+        .forEach((e) => e.classList.remove("done"));
+      $("#cnt").textContent = 0;
+      $("#rec").textContent = "--";
+      const gb = $("#g-best");
+      if (gb) gb.textContent = "--";
+      try {
+        localStorage.removeItem(CLAVE_PROGRESO);
+      } catch (_) {}
+      $("#screen").innerHTML =
+        '<div class="msg">Progreso borrado. ¡A empezar de nuevo! 👇</div>';
+    };
+})();
+
+/* ===== RETO FINAL: LA BURBUJA DE BILLETES (Matter.js) =====
+   Billetes aleatorios rebotan dentro de una burbuja. Siempre está el de $10.000
+   (Virginia Gutiérrez de Pineda). Hay que sacarlo de la burbuja y soltarlo en la
+   ranura de la derecha para ver la noticia. */
+(() => {
+  const field = $("#bfield");
+  if (!field || typeof Matter === "undefined") return;
+
+  const { Engine, Bodies, Body, Composite, Events } = Matter;
+  const TARGET_ID = "billete_10000_virginia_gutierrez_2016";
+  const CAT_NOTE = 1,
+    CAT_WALL = 2;
+  const MASK_NORMAL = CAT_NOTE | CAT_WALL;
+
+  const slot = $("#bslot"),
+    slit = $("#bslit");
+  const elTime = $("#g-time"),
+    elFails = $("#g-fails"),
+    toast = $("#g-toast");
+  const newsModal = $("#news-modal");
+  const target = ITEMS.find((i) => i.id === TARGET_ID);
+  if (!target) return;
+
+  let engine = null,
+    walls = [],
+    bills = [];
+  let S = 0,
+    R = 0;
+  let won = false,
+    fails = 0,
+    t0 = 0,
+    tick = null,
+    hintTimer = null,
+    toastTimer = null,
+    drag = null;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const shuffle = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  const mostrarMejor = () => {
+    const m = leerProgreso().bubbleBest;
+    if (elBest)
+      elBest.textContent = typeof m === "number" ? m.toFixed(1) + "s" : "--";
+  };
+  const elBest = $("#g-best");
+  mostrarMejor();
+
+  // Tarjeta del objetivo
+  $("#g-timg").innerHTML = face(target, "a");
+  $("#g-tname").textContent = target.n;
+
+  function say(html) {
+    toast.innerHTML = html;
+    toast.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("on"), 3500);
+  }
+
+  /* ---------- Burbuja (pared circular hecha de segmentos) ---------- */
+  function buildWalls() {
+    if (walls.length) Composite.remove(engine.world, walls);
+    const N = 48,
+      th = 140,
+      rad = R + th / 2,
+      len = ((2 * Math.PI * rad) / N) * 1.3;
+    walls = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i * 2 * Math.PI) / N;
+      walls.push(
+        Bodies.rectangle(
+          R + Math.cos(a) * rad,
+          R + Math.sin(a) * rad,
+          th,
+          len,
+          {
+            isStatic: true,
+            angle: a,
+            restitution: 1,
+            friction: 0,
+            collisionFilter: { category: CAT_WALL, mask: CAT_NOTE },
+          },
+        ),
       );
     }
+    Composite.add(engine.world, walls);
   }
-});
 
-$("#soltar").onclick = () => {
-  for (let i = 0; i < 12; i++) setTimeout(() => soltarPieza(), i * 110);
-};
-$("#limpiar").onclick = () => {
-  piezas.forEach((p) => {
-    Composite.remove(engine.world, p.body);
-    p.el.remove();
+  /* ---------- Billetes ---------- */
+  function addBill(it, i, n) {
+    const isTarget = it.id === TARGET_ID;
+    const w = Math.max(54, Math.min(96, S * 0.24)),
+      h = w * 0.625;
+    // posición inicial en espiral para que no nazcan encimados
+    const ang = i * 2.399963,
+      rr = R * 0.72 * Math.sqrt((i + 0.5) / n);
+    const body = Bodies.rectangle(
+      R + Math.cos(ang) * rr,
+      R + Math.sin(ang) * rr,
+      w,
+      h,
+      {
+        restitution: 1,
+        friction: 0,
+        frictionStatic: 0,
+        frictionAir: 0,
+        density: 0.001,
+        chamfer: { radius: 3 },
+        collisionFilter: { category: CAT_NOTE, mask: MASK_NORMAL },
+      },
+    );
+    const v = rand(2, 4),
+      a = rand(0, Math.PI * 2);
+    Body.setVelocity(body, { x: Math.cos(a) * v, y: Math.sin(a) * v });
+    Body.setAngle(body, rand(-0.6, 0.6));
+    Body.setAngularVelocity(body, rand(-0.03, 0.03));
+
+    const el = document.createElement("div");
+    el.className = "gb" + (isTarget ? " is-target" : "");
+    el.style.width = w + "px";
+    el.innerHTML = face(it, isTarget ? "a" : Math.random() < 0.5 ? "a" : "r");
+    field.appendChild(el);
+    Composite.add(engine.world, body);
+
+    const b = { body, el, it, w, h, gone: false, isTarget };
+    el._b = b;
+    bills.push(b);
+  }
+
+  // Mantiene los billetes rebotando (sin perder ni ganar demasiada energía)
+  function keepMoving() {
+    for (const b of bills) {
+      if (b.gone || (drag && drag.bill === b)) continue;
+      const p = b.body.position,
+        v = b.body.velocity;
+      const sp = Math.hypot(v.x, v.y);
+      if (sp < 1.8) {
+        const k = sp > 0.01 ? 1.8 / sp : 0;
+        Body.setVelocity(
+          b.body,
+          k ? { x: v.x * k, y: v.y * k } : { x: 1.8, y: 0 },
+        );
+      } else if (sp > 6) {
+        Body.setVelocity(b.body, { x: (v.x * 6) / sp, y: (v.y * 6) / sp });
+      }
+      Body.setAngularVelocity(b.body, b.body.angularVelocity * 0.98);
+      // seguro anti-escape
+      const dx = p.x - R,
+        dy = p.y - R,
+        d = Math.hypot(dx, dy);
+      if (d > R - 4) {
+        const k = (R - b.w / 2) / d;
+        Body.setPosition(b.body, { x: R + dx * k, y: R + dy * k });
+        Body.setVelocity(b.body, { x: (-dx / d) * 2.5, y: (-dy / d) * 2.5 });
+      }
+    }
+  }
+
+  function relocate(b) {
+    const a = rand(0, Math.PI * 2),
+      rr = rand(0, R * 0.35);
+    Body.setPosition(b.body, {
+      x: R + Math.cos(a) * rr,
+      y: R + Math.sin(a) * rr,
+    });
+    const v = rand(2, 3.5),
+      a2 = rand(0, Math.PI * 2);
+    Body.setVelocity(b.body, { x: Math.cos(a2) * v, y: Math.sin(a2) * v });
+  }
+
+  /* ---------- Inicio / reinicio ---------- */
+  function init() {
+    clearInterval(tick);
+    clearTimeout(hintTimer);
+    if (engine) {
+      Events.off(engine);
+      Composite.clear(engine.world, false);
+      Engine.clear(engine);
+    }
+    field.querySelectorAll(".gb").forEach((e) => e.remove());
+    bills = [];
+    drag = null;
+    won = false;
+    fails = 0;
+
+    S = field.clientWidth;
+    R = S / 2;
+    engine = Engine.create();
+    engine.gravity.x = 0;
+    engine.gravity.y = 0;
+    buildWalls();
+
+    const pool = shuffle(
+      ITEMS.filter((i) => i.t === "note" && i.id !== TARGET_ID),
+    );
+    const decoys = pool.slice(0, S < 300 ? 7 : S < 420 ? 11 : 15);
+    const all = shuffle([target, ...decoys]); // el de $10.000 SIEMPRE está
+    all.forEach((it, i) => addBill(it, i, all.length));
+    Events.on(engine, "beforeUpdate", keepMoving);
+
+    elFails.textContent = "0";
+    elTime.textContent = "0.0";
+    slot.classList.remove("hot", "swallow", "shake");
+    toast.classList.remove("on");
+    t0 = performance.now();
+    tick = setInterval(() => {
+      elTime.textContent = ((performance.now() - t0) / 1000).toFixed(1);
+    }, 100);
+    hintTimer = setTimeout(showHint, 25000); // pista automática a los 25 s
+  }
+
+  function showHint() {
+    const b = bills.find((x) => x.isTarget && !x.gone);
+    if (!b || won) return;
+    b.el.classList.add("glow");
+    say(
+      "💡 <b>Pista:</b> el de $10.000 es de tonos rojos y muestra a una antropóloga junto a una rana y una Victoria regia.",
+    );
+  }
+
+  /* ---------- Arrastrar ---------- */
+  function overSlot(x, y) {
+    const r = slot.getBoundingClientRect(),
+      m = 22;
+    return (
+      x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m
+    );
+  }
+
+  field.addEventListener("pointerdown", (e) => {
+    if (won || drag) return;
+    const el = e.target.closest(".gb");
+    if (!el || !el._b) return;
+    e.preventDefault();
+    const b = el._b,
+      r = field.getBoundingClientRect();
+    const px = e.clientX - r.left,
+      py = e.clientY - r.top;
+    drag = {
+      bill: b,
+      id: e.pointerId,
+      ox: px - b.body.position.x,
+      oy: py - b.body.position.y,
+      px,
+      py,
+      cx: e.clientX,
+      cy: e.clientY,
+      sx: e.clientX,
+      sy: e.clientY,
+      vx: 0,
+      vy: 0,
+      t: performance.now(),
+    };
+    b.body.collisionFilter.mask = 0; // mientras lo agarras atraviesa la pared de la burbuja
+    el.classList.add("drag");
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (_) {}
   });
-  piezas.length = 0;
-};
 
-// Agarrar y lanzar con mouse o dedo
-const mouse = Mouse.create(arena);
-["wheel", "mousewheel", "DOMMouseScroll"].forEach((ev) =>
-  arena.removeEventListener(ev, mouse.mousewheel),
-);
-const mc = MouseConstraint.create(engine, {
-  mouse,
-  constraint: { stiffness: 0.22, damping: 0.12, render: { visible: false } },
-});
-Composite.add(engine.world, mc);
+  addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const r = field.getBoundingClientRect();
+    drag.px = e.clientX - r.left;
+    drag.py = e.clientY - r.top;
+    drag.cx = e.clientX;
+    drag.cy = e.clientY;
+    slot.classList.toggle("hot", overSlot(e.clientX, e.clientY));
+  });
+  addEventListener("pointerup", endDrag);
+  addEventListener("pointercancel", endDrag);
 
-// Bucle: avanza la física y mueve los elementos del DOM
-let ultimo = performance.now();
-(function bucle(t) {
-  const dt = Math.min(t - ultimo, 32);
-  ultimo = t;
-  Engine.update(engine, dt);
-  for (let i = 0; i < piezas.length; i++) {
-    const { body, el, w, h } = piezas[i];
-    el.style.transform = `translate3d(${body.position.x - w / 2}px, ${body.position.y - h / 2}px, 0) rotate(${body.angle}rad)`;
+  function updateDrag() {
+    const b = drag.bill,
+      p = b.body.position;
+    const tx = drag.px - drag.ox,
+      ty = drag.py - drag.oy;
+    const nx = p.x + (tx - p.x) * 0.5,
+      ny = p.y + (ty - p.y) * 0.5;
+    drag.vx = drag.vx * 0.5 + (nx - p.x) * 0.5;
+    drag.vy = drag.vy * 0.5 + (ny - p.y) * 0.5;
+    Body.setPosition(b.body, { x: nx, y: ny });
+    Body.setVelocity(b.body, { x: 0, y: 0 });
+    Body.setAngle(b.body, b.body.angle * 0.85);
+    Body.setAngularVelocity(b.body, 0);
   }
-  requestAnimationFrame(bucle);
-})(performance.now());
 
-// Lluvia inicial al cargar
-setTimeout(() => {
-  for (let i = 0; i < 8; i++) setTimeout(() => soltarPieza(), i * 130);
-}, 600);
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag;
+    drag = null;
+    const b = d.bill;
+    b.el.classList.remove("drag");
+    slot.classList.remove("hot");
+
+    const tap =
+      Math.hypot(d.cx - d.sx, d.cy - d.sy) < 6 && performance.now() - d.t < 400;
+    const r = field.getBoundingClientRect(),
+      p = b.body.position;
+    const inSlot =
+      !tap && (overSlot(d.cx, d.cy) || overSlot(r.left + p.x, r.top + p.y));
+
+    if (inSlot) return b.isTarget ? win(b) : reject(b);
+
+    b.body.collisionFilter.mask = MASK_NORMAL;
+    if (tap) say(`👆 Ese es: <b>${b.it.n}</b>`);
+
+    const dx = p.x - R,
+      dy = p.y - R,
+      dist = Math.hypot(dx, dy);
+    if (dist > R) {
+      // lo soltaste fuera de la burbuja y no en la ranura: vuelve adentro
+      relocate(b);
+      if (!tap) say("Suéltalo justo sobre la ranura de la derecha 👉");
+      return;
+    }
+    const lim = R - b.w / 2 - 2;
+    if (dist > lim) {
+      const k = lim / dist;
+      Body.setPosition(b.body, { x: R + dx * k, y: R + dy * k });
+    }
+    const sp = Math.hypot(d.vx, d.vy),
+      k = sp > 6 ? 6 / sp : 1;
+    Body.setVelocity(b.body, { x: d.vx * k, y: d.vy * k });
+  }
+
+  /* ---------- Resultado ---------- */
+  function reject(b) {
+    fails++;
+    elFails.textContent = fails;
+    slot.classList.remove("shake");
+    void slot.offsetWidth;
+    slot.classList.add("shake");
+    b.body.collisionFilter.mask = MASK_NORMAL;
+    relocate(b);
+    say(
+      `❌ Ese es <b>${b.it.n}</b>. Busca el billete de <b>Virginia Gutiérrez de Pineda</b> ($10.000).`,
+    );
+  }
+
+  function win(b) {
+    won = true;
+    clearInterval(tick);
+    clearTimeout(hintTimer);
+    b.gone = true;
+    Composite.remove(engine.world, b.body);
+    b.el.classList.remove("glow");
+
+    const fr = field.getBoundingClientRect(),
+      sr = slit.getBoundingClientRect();
+    const tx = sr.left + sr.width / 2 - fr.left - b.w / 2,
+      ty = sr.top + sr.height / 2 - fr.top - b.h / 2;
+    b.el.style.transition =
+      "transform .55s cubic-bezier(.5,0,.8,.4), opacity .55s";
+    b.el.style.transform = `translate3d(${tx}px,${ty}px,0) rotate(0rad) scale(.2,.9)`;
+    b.el.style.opacity = "0";
+    slot.classList.add("swallow");
+
+    const secs = (performance.now() - t0) / 1000;
+    elTime.textContent = secs.toFixed(1);
+    const prev = leerProgreso().bubbleBest;
+    const record = typeof prev !== "number" || secs < prev;
+    const wins = (leerProgreso().bubbleWins || 0) + 1;
+    guardarProgreso(
+      record ? { bubbleBest: secs, bubbleWins: wins } : { bubbleWins: wins },
+    );
+    mostrarMejor();
+    setTimeout(() => {
+      burst();
+      showNews(secs, record && typeof prev === "number");
+    }, 750);
+  }
+
+  function showNews(secs, nuevoRecord) {
+    $("#news-stats").textContent =
+      `⏱️ Lo lograste en ${secs.toFixed(1)} s · ❌ Intentos fallidos: ${fails}` +
+      (nuevoRecord ? " · 🏆 ¡Nuevo récord!" : "");
+    newsModal.classList.add("on");
+  }
+  function closeNews() {
+    newsModal.classList.remove("on");
+  }
+  $("#news-again").onclick = () => {
+    closeNews();
+    init();
+  };
+  $("#news-close").onclick = closeNews;
+  newsModal.addEventListener("click", (e) => {
+    if (e.target === newsModal) closeNews();
+  });
+
+  $("#g-reset").onclick = init;
+  $("#g-hint").onclick = showHint;
+
+  /* ---------- Bucle de física y dibujo ---------- */
+  let last = performance.now();
+  (function loop(t) {
+    const dt = Math.min(t - last, 32);
+    last = t;
+    if (engine) {
+      if (drag) updateDrag();
+      Engine.update(engine, dt);
+      for (const b of bills) {
+        if (b.gone) continue;
+        const { x, y } = b.body.position;
+        b.el.style.transform = `translate3d(${x - b.w / 2}px, ${y - b.h / 2}px, 0) rotate(${b.body.angle}rad)`;
+      }
+    }
+    requestAnimationFrame(loop);
+  })(last);
+
+  /* ---------- Responsive: si cambia el tamaño de la burbuja ---------- */
+  let rt = null;
+  new ResizeObserver(() => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const w = field.clientWidth;
+      if (!w) return;
+      if (!S || Math.abs(w - S) / S > 0.1) init();
+      else if (engine) {
+        S = w;
+        R = w / 2;
+        buildWalls();
+      }
+    }, 200);
+  }).observe(field);
+
+  if (field.clientWidth) init();
+})();
 
 /* ===== LABORATORIO DE AUTENTICIDAD ($50.000 ACTUALIZADO) ===== */
 (() => {
@@ -2403,6 +2763,10 @@ setTimeout(() => {
 
   // Inclinación 3D al mover el cursor/dedo
   inspector.addEventListener("pointermove", (e) => {
+    // En pantallas táctiles evitamos la inclinación 3D: puede provocar
+    // movimientos involuntarios mientras el usuario intenta tocar los pines.
+    if (e.pointerType === "touch") return;
+
     const r = card.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5;
     const ny = (e.clientY - r.top) / r.height - 0.5;
@@ -2422,4 +2786,99 @@ setTimeout(() => {
   });
 
   renderPins();
+})();
+
+/* ===== AVISO AL SALIR: invita a completar toda la colección ===== */
+(() => {
+  const HOME =
+    "https://sergioandresruizf-source.github.io/Museos_Bogota_Historia/";
+  const modal = $("#exit-modal"),
+    back = $("#back-btn");
+  if (!modal) return;
+
+  let permitir = false, // true cuando la persona confirma que quiere salir
+    trampa = false, // true cuando ya agregamos la entrada extra al historial
+    viaHistorial = false; // true si el aviso salió por el botón "atrás" del celular
+
+  const total = () => ITEMS.length;
+  const completo = () => done.size >= total();
+
+  function render() {
+    const n = done.size,
+      t = total(),
+      falta = t - n;
+    let txt;
+    if (n === 0)
+      txt = `Todavía no has descubierto ninguna de las ${t} piezas. ¡Elige una de la vitrina, supera el reto y conoce su historia!`;
+    else if (falta <= 10)
+      txt = `¡Estás a solo ${falta} piezas de completar la colección! Sería una pena parar justo ahora.`;
+    else if (n >= t / 2)
+      txt = `¡Ya pasaste la mitad! Te faltan ${falta} piezas para completar las ${t}. La colección completa te está esperando.`;
+    else
+      txt = `Llevas ${n} de ${t} piezas. Cada una guarda una historia distinta de la moneda colombiana y aún te faltan ${falta} por descubrir.`;
+    $("#exit-msg").textContent = txt;
+    $("#exit-count").textContent = `${n} / ${t} piezas descubiertas ⭐`;
+    $("#exit-bar").style.width = Math.round((n / t) * 100) + "%";
+  }
+  function abrir() {
+    render();
+    modal.classList.add("on");
+    const stay = $("#exit-stay");
+    if (stay) stay.focus();
+  }
+  function cerrar() {
+    modal.classList.remove("on");
+  }
+
+  // Botón fijo "Volver": si la colección no está completa, pregunta antes
+  if (back)
+    back.addEventListener("click", (e) => {
+      if (completo()) return; // colección completa: sale sin preguntar
+      e.preventDefault();
+      viaHistorial = false;
+      abrir();
+    });
+
+  $("#exit-stay").onclick = cerrar;
+  $("#exit-leave").onclick = () => {
+    permitir = true;
+    cerrar();
+    if (viaHistorial) {
+      history.go(-2); // deshace la entrada extra y vuelve a la página anterior
+      setTimeout(() => (location.href = HOME), 600); // por si no había historial
+    } else {
+      location.href = HOME;
+    }
+  };
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) cerrar();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("on")) cerrar();
+  });
+
+  // Cerrar pestaña, recargar o escribir otra dirección: aviso nativo del navegador
+  // (los navegadores no permiten personalizar su texto)
+  addEventListener("beforeunload", (e) => {
+    if (permitir || completo()) return;
+    e.preventDefault();
+    e.returnValue = "";
+    return "";
+  });
+
+  // Botón/gesto "atrás" del celular: muestra nuestro aviso en vez de salir directo
+  const armar = () => {
+    if (trampa) return;
+    trampa = true;
+    history.pushState({ museo: 1 }, "", location.href);
+  };
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) =>
+    addEventListener(ev, armar, { once: true, passive: true }),
+  );
+  addEventListener("popstate", () => {
+    if (!trampa || permitir || completo()) return;
+    history.pushState({ museo: 1 }, "", location.href);
+    viaHistorial = true;
+    abrir();
+  });
 })();
