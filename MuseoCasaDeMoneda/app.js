@@ -1963,7 +1963,7 @@ const VOLUMEN = 0.7; // de 0 a 1
 
 const audio = new Audio();
 audio.volume = VOLUMEN;
-audio.preload = "auto";
+audio.preload = "metadata"; // rendimiento: no descarga la canción entera al abrir (se carga mientras suena)
 let idx = MEZCLAR ? Math.floor(Math.random() * CANCIONES.length) : 0;
 let fallos = 0;
 
