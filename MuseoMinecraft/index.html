@@ -283,6 +283,34 @@
             box-shadow: none !important;
         }
 
+        /* Control de música de fondo */
+        #music-volume {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 72px;
+            height: 6px;
+            background: #3f3f46;
+            border: 2px solid #ffffff;
+            outline: none;
+            cursor: pointer;
+        }
+        #music-volume::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px;
+            height: 14px;
+            background: #f1254e;
+            border: 2px solid #ffffff;
+        }
+        #music-volume::-moz-range-thumb {
+            width: 8px;
+            height: 12px;
+            background: #f1254e;
+            border: 2px solid #ffffff;
+            border-radius: 0;
+        }
+        #music-volume:focus-visible { outline: 2px solid #f1254e; outline-offset: 2px; }
+
         /* Selector de idioma */
         .lang-btn { transition: background-color 0.15s ease, color 0.15s ease; }
     </style>
@@ -461,6 +489,10 @@
                     <button id="btn-open-catalog" type="button" class="mc-btn">📋 <span data-i18n="demo.catalogBtn">Índice (92)</span></button>
                     <button id="btn-toggle-minimap" type="button" class="mc-btn active" title="Mostrar/ocultar minimapa (Tecla M)" data-i18n-title="demo.mapTitle">🗺️ <span data-i18n="demo.mapBtn">Mapa</span></button>
                     <button id="btn-toggle-dpad" type="button" class="mc-btn active" title="Mostrar u ocultar las flechas táctiles" data-i18n-title="demo.dpadTitle" aria-pressed="true">🕹️ <span data-i18n="demo.dpadBtn">Flechas</span></button>
+                    <div id="music-controls" class="inline-flex items-center gap-1.5">
+                        <button id="btn-toggle-music" type="button" class="mc-btn" title="Música de fondo (P)" data-i18n-title="music.title" aria-pressed="false">🎵 <span data-i18n="music.btn">Música</span></button>
+                        <input id="music-volume" type="range" min="0" max="100" value="35" aria-label="Volumen de la música" data-i18n-aria="music.volume">
+                    </div>
                     <button id="btn-toggle-sound" type="button" class="mc-btn active" title="Sonido de pasos" data-i18n-title="demo.soundTitle">🔊</button>
                     <button id="btn-fullscreen" type="button" class="mc-btn" title="Pantalla completa" data-i18n-title="demo.fullscreenTitle">⛶</button>
                     <button id="btn-room-card" type="button" class="mc-btn" title="Leer la carta de la sala actual (C)" data-i18n-title="demo.roomCardTitle"><span data-i18n="demo.roomCardBtn">Carta (C)</span></button>
@@ -794,6 +826,7 @@
     <!-- Canvas y Cursor Procedural (Herramientas Navbar) -->
     <canvas id="mc-canvas"></canvas>
     <div id="mc-cursor"></div>
+    <audio id="bg-music" loop preload="none"></audio>
 
     <script>
     /* =========================================================================
@@ -866,6 +899,9 @@
             'demo.dpadBtn': 'Flechas',
             'demo.dpadTitle': 'Mostrar u ocultar las flechas táctiles',
             'demo.soundTitle': 'Sonido de pasos',
+            'music.btn': 'Música',
+            'music.title': 'Música de fondo (P)',
+            'music.volume': 'Volumen de la música',
             'demo.fullscreenTitle': 'Pantalla completa',
             'demo.roomCardBtn': 'Carta (C)',
             'demo.roomCardTitle': 'Leer la carta de la sala actual (C)',
@@ -901,7 +937,7 @@
             'catalog.goto': 'Ir ↗',
             'catalog.seen': '✓ Vista',
             'catalog.pending': '• Pendiente',
-            'legend.controlsHtml': '<strong>Controles:</strong> [WASD / Flechas] Caminar · [Shift] Correr · [E / Clic en cuadro] Inspeccionar · [F] Martillar el piso / pesar / esperar · [C] Carta de sala · [M] Minimapa · [Esc] Cerrar',
+            'legend.controlsHtml': '<strong>Controles:</strong> [WASD / Flechas] Caminar · [Shift] Correr · [E / Clic en cuadro] Inspeccionar · [F] Martillar el piso / pesar / esperar · [C] Carta de sala · [M] Minimapa · [P] Música · [Esc] Cerrar',
             'legend.layoutHtml': '<strong>Distribución:</strong> Planta basada en el modelo 3D de <em>Fragmentos</em>',
             'start.kicker': 'Fragmentos · Edición 2D Pixel Art',
             'start.title': 'Entrar al Museo Virtual',
@@ -1047,6 +1083,9 @@
             'demo.dpadBtn': 'Arrows',
             'demo.dpadTitle': 'Show or hide the touch arrows',
             'demo.soundTitle': 'Footstep sound',
+            'music.btn': 'Music',
+            'music.title': 'Background music (P)',
+            'music.volume': 'Music volume',
             'demo.fullscreenTitle': 'Fullscreen',
             'demo.roomCardBtn': 'Card (C)',
             'demo.roomCardTitle': 'Read the current room card (C)',
@@ -1082,7 +1121,7 @@
             'catalog.goto': 'Go ↗',
             'catalog.seen': '✓ Seen',
             'catalog.pending': '• Pending',
-            'legend.controlsHtml': '<strong>Controls:</strong> [WASD / Arrows] Walk · [Shift] Run · [E / Click artwork] Inspect · [F] Hammer / weigh / wait · [C] Room card · [M] Minimap · [Esc] Close',
+            'legend.controlsHtml': '<strong>Controls:</strong> [WASD / Arrows] Walk · [Shift] Run · [E / Click artwork] Inspect · [F] Hammer / weigh / wait · [C] Room card · [M] Minimap · [P] Music · [Esc] Close',
             'legend.layoutHtml': '<strong>Layout:</strong> Floor plan based on the 3D model of <em>Fragmentos</em>',
             'start.kicker': 'Fragmentos · 2D Pixel Art Edition',
             'start.title': 'Enter the Virtual Museum',
@@ -4773,6 +4812,95 @@
             requestAnimationFrame(loop);
         }
         requestAnimationFrame(loop);
+    })();
+    </script>
+
+    <script>
+    /* =========================================================================
+       MÚSICA DE FONDO (la misma canción para todos los visitantes)
+       - Guarda la canción junto a index.html con el nombre "musica.mp3"
+         (para usar otro nombre, cambia MUSIC_FILE).
+       - Empieza con el primer clic, toque o tecla en la página: los navegadores
+         no permiten reproducir audio sin una interacción del visitante.
+       - El visitante solo puede silenciarla/pausarla y ajustar el volumen.
+       ========================================================================= */
+    (function () {
+        const MUSIC_FILE = 'musica.mp3';
+        const DEFAULT_VOLUME = 0.35;
+        const KEY = 'fragmentos_musica_v1';
+
+        const audio = document.getElementById('bg-music');
+        const btn = document.getElementById('btn-toggle-music');
+        const slider = document.getElementById('music-volume');
+        const viewport = document.getElementById('museum-viewport');
+        if (!audio || !btn || !slider) return;
+
+        const pref = { on: true, vol: DEFAULT_VOLUME };
+        try {
+            const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (raw && typeof raw.on === 'boolean') pref.on = raw.on;
+            if (raw && typeof raw.vol === 'number') pref.vol = Math.min(1, Math.max(0, raw.vol));
+        } catch (e) {}
+        function savePref() { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} }
+
+        audio.src = encodeURI(MUSIC_FILE);
+        audio.volume = pref.vol;
+        slider.value = String(Math.round(pref.vol * 100));
+
+        function refreshUI() {
+            const playing = !audio.paused;
+            btn.classList.toggle('active', playing);
+            btn.setAttribute('aria-pressed', String(playing));
+        }
+        ['play', 'playing', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, refreshUI));
+
+        function play() {
+            const p = audio.play();
+            if (p && p.catch) p.catch(() => {});
+        }
+
+        btn.addEventListener('click', () => {
+            started = true;
+            if (!audio.paused) {
+                pref.on = false;
+                savePref();
+                audio.pause();
+            } else {
+                pref.on = true;
+                savePref();
+                play();
+            }
+            refreshUI();
+        });
+
+        slider.addEventListener('input', () => {
+            pref.vol = Math.min(1, Math.max(0, Number(slider.value) / 100));
+            audio.volume = pref.vol;
+            savePref();
+        });
+
+        // Primera interacción en cualquier parte de la página: arrancar la música
+        let started = false;
+        function firstGesture(e) {
+            if (started) return;
+            if (e.target && e.target.closest && e.target.closest('#music-controls')) return;
+            started = true;
+            ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.removeEventListener(ev, firstGesture, true));
+            if (pref.on) play();
+        }
+        ['pointerdown', 'keydown', 'touchend'].forEach(ev => document.addEventListener(ev, firstGesture, true));
+
+        // Tecla P: pausar / reanudar (con el museo enfocado o en pantalla completa)
+        window.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() !== 'p' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const ae = document.activeElement;
+            if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+            if (ae !== viewport && document.fullscreenElement !== viewport) return;
+            e.preventDefault();
+            btn.click();
+        });
+
+        refreshUI();
     })();
     </script>
 
