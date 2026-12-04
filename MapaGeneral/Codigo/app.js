@@ -285,9 +285,9 @@ function transicion(i,j,cargar,alTerminar){   // alTerminar (opcional): se llama
  else{if(EXT_VIDEO==='.mp4')trV.dataset.mp4='1';trV.src=base+EXT_VIDEO}
 }
 /* un museo puede traer su propio enlace "Volver al mapa" (mapa.html): lo conectamos con el visor, respetando las reglas del modo */
-/* Ctrl+Alt+F: da por terminado el museo abierto (para presentaciones). Se escucha también dentro del museo,
-   porque mientras se juega el teclado lo recibe la página del museo y no el mapa. */
-const atajoFin=e=>{if(!(e.ctrlKey&&e.altKey&&e.code==='KeyF')||act<0||cumplido||!salida.hidden)return;e.preventDefault();e.stopPropagation();cumplido=true;hecho()};
+/* Ctrl+Alt+F (o Ctrl+Shift+F en Linux, donde el escritorio puede quedarse con Ctrl+Alt): da por terminado el museo abierto
+   (para presentaciones). Se escucha también dentro del museo, porque mientras se juega el teclado lo recibe la página del museo. */
+const atajoFin=e=>{if(!(e.ctrlKey&&(e.altKey||e.shiftKey)&&e.code==='KeyF')||act<0||cumplido||!salida.hidden)return;e.preventDefault();e.stopPropagation();cumplido=true;hecho()};
 addEventListener('keydown',atajoFin,true);
 fr.onload=()=>{try{fr.contentWindow.addEventListener('keydown',atajoFin,true);fr.contentDocument.querySelectorAll('a[href$="mapa.html"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();pedirSalida()}))}catch(e){}};
 /* aviso de "museo terminado" enviado por el propio museo:  parent.postMessage({tipo:'museo-completo',museo:'<id>'},'*')
