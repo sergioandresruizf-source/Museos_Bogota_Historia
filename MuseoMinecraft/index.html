@@ -40,7 +40,7 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            background-image: url('image_background.jpg');
+            background-image: url('image_background.png');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
@@ -255,13 +255,16 @@
         .dpad-btn:active {
             background: #f1254e;
         }
-        #eagler-viewport:fullscreen {
-            max-width: none !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            aspect-ratio: auto !important;
-            border: 0 !important;
-            box-shadow: none !important;
+        /* D-Pad: solo en pantallas táctiles, oculto en computador */
+        #dpad-controls { display: none; }
+        #btn-toggle-dpad { display: none; }
+        #room-card { left: 0; }
+        @media (hover: none) and (pointer: coarse) {
+            #dpad-controls { display: flex; }
+            #btn-toggle-dpad { display: inline-flex; align-items: center; gap: 4px; }
+            #room-card { left: 9rem; }
+            body.dpad-off #dpad-controls { display: none; }
+            body.dpad-off #room-card { left: 0; }
         }
         #museum-viewport:fullscreen {
             max-width: none !important;
@@ -271,6 +274,17 @@
             border-width: 0 !important;
             box-shadow: none !important;
         }
+        #eagler-viewport:fullscreen {
+            max-width: none !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            aspect-ratio: auto !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
+        /* Selector de idioma */
+        .lang-btn { transition: background-color 0.15s ease, color 0.15s ease; }
     </style>
 </head>
 <body class="font-mono text-[#111] antialiased overflow-x-hidden selection:bg-[#f1254e] selection:text-white">
@@ -284,33 +298,38 @@
                 <span class="w-full h-[2px] bg-white group-hover:bg-[#f1254e] transition-colors"></span>
             </button>
             <span class="text-sm font-bold tracking-widest hidden xl:block">
-                <a href="#hero" class="hover:text-[#f1254e] transition-colors mr-6">01 INICIO</a>
-                <a href="#about" class="hover:text-[#f1254e] transition-colors mr-6">02 EL PROYECTO</a>
-                <a href="#demo" class="hover:text-[#f1254e] transition-colors mr-6">03 MUSEO 2D</a>
-                <a href="#eagler" class="hover:text-[#f1254e] transition-colors mr-6">04 JUGAR</a>
-                <a href="#connect" class="hover:text-[#f1254e] transition-colors">05 CONECTARSE</a>
+                <a href="#hero" class="hover:text-[#f1254e] transition-colors mr-6" data-i18n="nav.home">01 INICIO</a>
+                <a href="#about" class="hover:text-[#f1254e] transition-colors mr-6" data-i18n="nav.about">02 EL PROYECTO</a>
+                <a href="#demo" class="hover:text-[#f1254e] transition-colors mr-6" data-i18n="nav.demo">03 MUSEO 2D</a>
+                <a href="#eagler" class="hover:text-[#f1254e] transition-colors mr-6" data-i18n="nav.play">04 JUGAR</a>
+                <a href="#connect" class="hover:text-[#f1254e] transition-colors" data-i18n="nav.connect">05 CONECTARSE</a>
             </span>
         </div>
         
-        <div class="absolute left-1/2 transform -translate-x-1/2 font-teko text-2xl tracking-wide hidden md:block">
+        <div class="absolute left-1/2 transform -translate-x-1/2 font-teko text-2xl tracking-wide hidden md:block" data-i18n-html="nav.brandHtml">
             MUSEO SIN <span class="text-[#f1254e] line-through decoration-2">CENSURA</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
             <button id="tool-pickaxe" type="button" class="border-2 border-white px-2.5 py-1 text-xs font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-colors">
-                ⛏️ Pico
+                ⛏️ <span data-i18n="nav.pickaxe">Pico</span>
             </button>
             <button id="tool-spray" type="button" class="border-2 border-white px-2.5 py-1 text-xs font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-colors">
-                🎨 Grafitear
+                🎨 <span data-i18n="nav.spray">Grafitear</span>
             </button>
             <button id="tool-tnt" type="button" class="border-2 border-white px-2.5 py-1 text-xs font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-colors">
-                🧨 TNT
+                🧨 <span data-i18n="nav.tnt">TNT</span>
             </button>
             <button id="reset-world" type="button" class="hidden border-2 border-[#f1254e] bg-[#f1254e] text-white px-2.5 py-1 text-xs font-bold tracking-widest uppercase hover:bg-white hover:text-black transition-colors">
-                Reparar
+                <span data-i18n="nav.reset">Reparar</span>
             </button>
 
-            <button aria-label="Compartir">
+            <div class="flex items-center border-2 border-white text-[11px] font-bold tracking-widest" role="group" aria-label="Idioma / Language">
+                <button type="button" data-lang="es" class="lang-btn px-2 py-1 text-white" aria-pressed="true">ES</button>
+                <button type="button" data-lang="en" class="lang-btn px-2 py-1 text-white border-l-2 border-white" aria-pressed="false">EN</button>
+            </div>
+
+            <button aria-label="Compartir" data-i18n-aria="nav.share">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" class="hover:stroke-[#f1254e] transition-colors">
                     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                     <polyline points="16 6 12 2 8 6"></polyline>
@@ -331,7 +350,7 @@
         </div>
 
         <div class="z-10 text-center px-4 max-w-5xl w-full flex flex-col items-center mt-12 md:mt-0">
-            <h1 class="font-teko text-[5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] uppercase font-bold tracking-tight mb-8">
+            <h1 class="font-teko text-[5rem] sm:text-[8rem] md:text-[11rem] leading-[0.8] uppercase font-bold tracking-tight mb-8" data-i18n-html="hero.titleHtml">
                 <div class="transform hover:scale-105 transition-transform duration-500">Museo</div>
                 <div class="transform hover:scale-105 transition-transform duration-500">Sin</div>
                 <div class="relative inline-block mt-2 md:mt-4 transform hover:scale-105 transition-transform duration-500">
@@ -339,12 +358,12 @@
                 </div>
             </h1>
 
-            <p class="text-base md:text-xl lg:text-2xl font-mono mb-12 max-w-2xl mx-auto opacity-90">
+            <p class="text-base md:text-xl lg:text-2xl font-mono mb-12 max-w-2xl mx-auto opacity-90" data-i18n="hero.subtitle">
                 Recreando Fragmentos en Minecraft.
             </p>
 
             <a href="#demo" class="btn-brutalist inline-flex items-center gap-4 px-8 py-4 text-sm md:text-base font-bold z-10">
-                Recorrer Museo 2D
+                <span data-i18n="hero.cta">Recorrer Museo 2D</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
                     <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
@@ -361,19 +380,19 @@
     <!-- SECTION 2: ABOUT EL PROYECTO -->
     <section id="about" class="bg-dots-light min-h-screen py-24 px-6 md:px-16 flex flex-col justify-center relative border-t-8 border-black">
         <div class="w-full max-w-7xl mx-auto mb-16 md:mb-24 flex justify-between items-end border-b-4 border-black pb-4">
-            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none">02 El Proyecto</h2>
-            <span class="font-teko text-2xl md:text-4xl hidden sm:block">EL MUSEO EN MINECRAFT</span>
+            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none" data-i18n="about.title">02 El Proyecto</h2>
+            <span class="font-teko text-2xl md:text-4xl hidden sm:block" data-i18n="about.kicker">EL MUSEO EN MINECRAFT</span>
         </div>
 
         <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             <div class="text-xl md:text-2xl lg:text-3xl leading-[1.6] font-bold font-mono order-2 lg:order-1 flex flex-col gap-8">
-                <p>
+                <p data-i18n-html="about.p1Html">
                     El proyecto consiste en recrear el museo físico en un <span class="highlight-red">servidor interactivo de Minecraft</span> para que jóvenes de todo el mundo puedan acceder a él, eludiendo cualquier bloqueo o <span class="highlight-red">censura gubernamental</span>.
                 </p>
-                <p>
+                <p data-i18n-html="about.p2Html">
                     El espacio original, <em>Fragmentos, Espacio de Arte y Memoria</em>, es un contramonumento creado por Doris Salcedo y operado por el Museo Nacional de Colombia. Su suelo está construido con <span class="highlight-red">37 toneladas de armas fundidas</span>, las cuales fueron <span class="highlight-red">martilladas por mujeres víctimas de violencia sexual</span> durante el conflicto armado.
                 </p>
-                <p>
+                <p data-i18n-html="about.p3Html">
                     Este mundo virtual albergará la exposición que dialoga entre los crudos grabados de <span class="highlight-red">Los desastres de la guerra de Goya</span> y poesía contemporánea sobre el sufrimiento, permitiendo a los jugadores caminar sobre la <span class="highlight-red">memoria viva y resistir al olvido</span>.
                 </p>
             </div>
@@ -397,14 +416,14 @@
               </div>
 
               <div class="grid grid-cols-2 gap-8 px-2">
-                  <figure class="gallery-item col-span-2 aspect-video" style="background-image: url('image1.jpg');">
-                      <figcaption>Fragmentos</figcaption>
+                  <figure class="gallery-item col-span-2 aspect-video" style="background-image: url('image1.png');">
+                      <figcaption data-i18n="about.capFragmentos">Fragmentos</figcaption>
                   </figure>
                   <figure class="gallery-item aspect-square" style="background-image: url('image2.png');">
-                      <figcaption>Goya</figcaption>
+                      <figcaption data-i18n="about.capGoya">Goya</figcaption>
                   </figure>
-                  <figure class="gallery-item aspect-square" style="background-image: url('image3.jpg');">
-                      <figcaption>Memoria</figcaption>
+                  <figure class="gallery-item aspect-square" style="background-image: url('image3.png');">
+                      <figcaption data-i18n="about.capMemoria">Memoria</figcaption>
                   </figure>
               </div>
             </div>
@@ -415,34 +434,37 @@
     <section id="demo" class="bg-white min-h-screen py-20 px-4 sm:px-6 md:px-12 flex flex-col justify-center relative border-t-8 border-black">
         
         <div class="w-full max-w-7xl mx-auto mb-8 flex justify-between items-end border-b-4 border-black pb-4">
-            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none">03 Museo Interactivo 2D</h2>
-            <span class="font-teko text-2xl md:text-4xl hidden sm:block">RECORRIDO PIXEL ART · 92 OBRAS</span>
+            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none" data-i18n="demo.title">03 Museo Interactivo 2D</h2>
+            <span class="font-teko text-2xl md:text-4xl hidden sm:block" data-i18n="demo.kicker">RECORRIDO PIXEL ART · 92 OBRAS</span>
         </div>
 
         <div class="max-w-7xl mx-auto w-full flex flex-col gap-5 items-center">
-            <p class="font-mono text-base sm:text-lg md:text-xl text-center max-w-4xl font-bold">
+            <p class="font-mono text-base sm:text-lg md:text-xl text-center max-w-4xl font-bold" data-i18n-html="demo.introHtml">
                 Explora la recreación 2D estilo Minecraft de <span class="highlight-red">Fragmentos</span> directamente en tu navegador. Camina por las 4 salas, lee los poemas y examina los grabados de Goya.
             </p>
 
             <!-- Barra rápida de teletransporte por salas + carga de carpeta local -->
             <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 bg-[#111] border-4 border-black p-2.5 text-white">
                 <div class="flex flex-wrap items-center gap-1.5" id="museum-room-bar">
-                    <span class="text-[11px] text-[#f1254e] font-bold uppercase tracking-widest mr-1">Salas:</span>
-                    <button type="button" class="mc-btn active" data-tp="corredor">Entrada / Poesía</button>
-                    <button type="button" class="mc-btn" data-tp="sala1">Sala 1 · Guerra I</button>
-                    <button type="button" class="mc-btn" data-tp="sala2">Sala 2 · Guerra II</button>
-                    <button type="button" class="mc-btn" data-tp="sala3">Sala 3 · Hambruna</button>
-                    <button type="button" class="mc-btn" data-tp="sala4">Sala 4 · Caprichos</button>
+                    <span class="text-[11px] text-[#f1254e] font-bold uppercase tracking-widest mr-1" data-i18n="demo.roomsLabel">Salas:</span>
+                    <button type="button" class="mc-btn active" data-tp="corredor" data-i18n="demo.room0">Entrada / Poesía</button>
+                    <button type="button" class="mc-btn" data-tp="sala1" data-i18n="demo.room1">Sala 1 · Guerra I</button>
+                    <button type="button" class="mc-btn" data-tp="sala2" data-i18n="demo.room2">Sala 2 · Guerra II</button>
+                    <button type="button" class="mc-btn" data-tp="sala3" data-i18n="demo.room3">Sala 3 · Hambruna</button>
+                    <button type="button" class="mc-btn" data-tp="sala4" data-i18n="demo.room4">Sala 4 · Caprichos</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                     <label class="mc-btn cursor-pointer inline-flex items-center gap-1" title="Si abres el HTML en local y tus imágenes están en otra carpeta, selecciónala aquí">
-                        📁 Carpeta Imágenes
+                        📁 <span data-i18n="demo.folder">Carpeta Imágenes</span>
                         <input id="local-folder-input" type="file" webkitdirectory directory multiple accept="image/*" class="hidden">
                     </label>
-                    <button id="btn-open-catalog" type="button" class="mc-btn">📋 Índice (92)</button>
-                    <button id="btn-toggle-minimap" type="button" class="mc-btn active" title="Mostrar/ocultar minimapa (Tecla M)">🗺️ Mapa</button>
-                    <button id="btn-toggle-sound" type="button" class="mc-btn active" title="Sonido de pasos">🔊</button>
-                    <button id="btn-fullscreen" type="button" class="mc-btn" title="Pantalla completa">⛶</button>
+                    <button id="btn-open-catalog" type="button" class="mc-btn">📋 <span data-i18n="demo.catalogBtn">Índice (92)</span></button>
+                    <button id="btn-toggle-minimap" type="button" class="mc-btn active" title="Mostrar/ocultar minimapa (Tecla M)" data-i18n-title="demo.mapTitle">🗺️ <span data-i18n="demo.mapBtn">Mapa</span></button>
+                    <button id="btn-toggle-dpad" type="button" class="mc-btn active" title="Mostrar u ocultar las flechas táctiles" data-i18n-title="demo.dpadTitle" aria-pressed="true">🕹️ <span data-i18n="demo.dpadBtn">Flechas</span></button>
+                    <button id="btn-toggle-sound" type="button" class="mc-btn active" title="Sonido de pasos" data-i18n-title="demo.soundTitle">🔊</button>
+                    <button id="btn-fullscreen" type="button" class="mc-btn" title="Pantalla completa" data-i18n-title="demo.fullscreenTitle">⛶</button>
+                    <button id="btn-room-card" type="button" class="mc-btn" title="Leer la carta de la sala actual (C)" data-i18n-title="demo.roomCardTitle"><span data-i18n="demo.roomCardBtn">Carta (C)</span></button>
+                    <button id="btn-download-html" type="button" class="mc-btn" title="Descargar esta página como archivo HTML" data-i18n-title="demo.downloadTitle">⬇ <span data-i18n="demo.downloadBtn">HTML</span></button>
                 </div>
             </div>
             
@@ -453,14 +475,20 @@
                 <!-- HUD Superior Izquierdo: Sala actual y progreso -->
                 <div class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-1.5">
                     <div class="bg-[#111]/90 border-2 border-white px-3 py-1.5 text-white shadow-[4px_4px_0_#f1254e]">
-                        <div class="text-[10px] text-[#f1254e] uppercase tracking-widest font-bold">Ubicación actual</div>
+                        <div class="text-[10px] text-[#f1254e] uppercase tracking-widest font-bold" data-i18n="hud.location">Ubicación actual</div>
                         <div id="hud-room-name" class="font-teko text-2xl leading-none tracking-wide uppercase">Corredor Norte · Poesía e Intro</div>
                     </div>
                     <div class="bg-[#111]/90 border-2 border-white/80 px-3 py-1 text-white text-xs font-bold flex items-center gap-2">
-                        <span>Vistas: <strong id="hud-visited" class="text-[#4ee2d2]">0</strong> / 92</span>
+                        <span><span data-i18n="hud.views">Vistas:</span> <strong id="hud-visited" class="text-[#4ee2d2]">0</strong> / 92</span>
                         <div class="w-20 h-2 bg-zinc-800 border border-white/40 overflow-hidden">
                             <div id="hud-progress-bar" class="h-full bg-[#f1254e] transition-all duration-300" style="width: 0%;"></div>
                         </div>
+                    </div>
+                    <div class="bg-[#111]/90 border-2 border-white/80 px-3 py-1 text-white text-xs font-bold flex items-center gap-2">
+                        <span><span data-i18n="hud.fragments">Fragmentos:</span> <strong id="hud-fragments" class="text-[#fde047]">0</strong> / 20</span>
+                    </div>
+                    <div class="bg-[#111]/90 border-2 border-white/80 px-3 py-1 text-white text-xs font-bold flex items-center gap-2">
+                        <span><span data-i18n="hud.distance">Distancia:</span> <strong id="hud-distance" class="text-[#86efac]">0 m</strong></span>
                     </div>
                 </div>
 
@@ -471,9 +499,9 @@
                 <div id="minimap-wrap" class="absolute top-3 right-3 z-20 bg-[#111]/90 border-2 border-white p-1.5 shadow-[4px_4px_0_#111]">
                     <canvas id="minimap-canvas" width="168" height="68" class="block cursor-pointer" title="Haz clic en una zona para orientarte"></canvas>
                     <div class="flex justify-between items-center text-[9px] text-zinc-300 mt-1 px-0.5 uppercase">
-                        <span><span class="inline-block w-2 h-2 bg-[#f1254e] mr-1"></span>Obra</span>
-                        <span><span class="inline-block w-2 h-2 bg-[#4ee2d2] mr-1"></span>Vista</span>
-                        <span><span class="inline-block w-2 h-2 bg-[#fde047] mr-1"></span>Tú</span>
+                        <span><span class="inline-block w-2 h-2 bg-[#f1254e] mr-1"></span><span data-i18n="minimap.artwork">Obra</span></span>
+                        <span><span class="inline-block w-2 h-2 bg-[#4ee2d2] mr-1"></span><span data-i18n="minimap.seen">Vista</span></span>
+                        <span><span class="inline-block w-2 h-2 bg-[#fde047] mr-1"></span><span data-i18n="minimap.you">Tú</span></span>
                     </div>
                 </div>
 
@@ -485,8 +513,42 @@
                     </button>
                 </div>
 
+                <!-- Prompt para martillar el piso -->
+                <div id="floor-prompt" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-20">
+                    <button id="btn-strike-floor" type="button" class="bg-[#111]/95 hover:bg-[#f1254e] border-2 border-white text-white px-4 py-2 text-xs sm:text-sm font-bold shadow-[4px_4px_0_#f1254e] transition-colors flex items-center gap-2">
+                        <span class="bg-[#f1254e] border border-white px-1.5 py-0.5 text-[11px]">F</span>
+                        <span id="floor-prompt-label" data-i18n="floor.prompt">Martillar el piso</span>
+                    </button>
+                </div>
+
+                <!-- Sala del silencio: temporizador -->
+                <div id="silence-hud" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-20 bg-[#111]/90 border-2 border-[#f1254e] px-4 py-2 text-white text-center shadow-[4px_4px_0_#111]">
+                    <div class="text-[10px] uppercase tracking-widest text-[#f1254e] font-bold" data-i18n="silence.kicker">Sala del silencio</div>
+                    <div id="silence-label" class="text-xs font-bold mt-0.5">Mantente quieto · 0 / 30 s</div>
+                    <div class="w-40 h-1.5 bg-zinc-800 border border-white/40 mt-1 mx-auto overflow-hidden">
+                        <div id="silence-bar" class="h-full bg-[#f1254e] transition-all duration-200" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <!-- Carta de sala (entrada) -->
+                <div id="room-card" class="hidden absolute bottom-0 right-0 z-30 pointer-events-none">
+                    <div class="room-card-inner pointer-events-auto border-t-4 border-[#f1254e] bg-[#111]/95 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.55)] p-4 sm:p-5 max-h-[55%] overflow-y-auto">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div id="room-card-kicker" class="text-[10px] uppercase tracking-widest text-[#f1254e] font-bold"></div>
+                                    <h4 id="room-card-title" class="font-teko text-3xl sm:text-4xl uppercase leading-none mt-0.5"></h4>
+                                </div>
+                                <button id="room-card-close" type="button" class="mc-btn shrink-0" data-i18n="room.close">Cerrar</button>
+                            </div>
+                            <p id="room-card-text" class="text-xs sm:text-sm text-zinc-200 leading-relaxed mt-2"></p>
+                            <div id="room-card-hint" class="text-[10px] text-zinc-500 uppercase tracking-wider mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Controles táctiles D-Pad (móvil / tablet) -->
-                <div class="absolute bottom-3 left-3 z-20 flex flex-col items-center gap-1 md:hidden">
+                <div id="dpad-controls" class="absolute bottom-3 left-3 z-20 flex-col items-center gap-1">
                     <button type="button" class="dpad-btn" data-dir="up" aria-label="Arriba">▲</button>
                     <div class="flex gap-1">
                         <button type="button" class="dpad-btn" data-dir="left" aria-label="Izquierda">◀</button>
@@ -498,19 +560,19 @@
                 <!-- Pantalla de bienvenida / overlay de enfoque inicial -->
                 <div id="museum-start-overlay" class="absolute inset-0 z-30 bg-[#111]/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center text-white">
                     <div class="border-4 border-white bg-[#111] p-6 sm:p-8 max-w-lg shadow-[10px_10px_0_#f1254e]">
-                        <div class="text-xs text-[#f1254e] font-bold uppercase tracking-widest mb-1">Fragmentos · Edición 2D Pixel Art</div>
-                        <h3 class="font-teko text-4xl sm:text-5xl uppercase font-bold leading-none mb-3">Entrar al Museo Virtual</h3>
-                        <p class="text-xs sm:text-sm text-zinc-300 mb-5 leading-relaxed">
-                            Muévete con <strong>WASD / Flechas</strong> o haz <strong>clic en el suelo</strong> para caminar. Acércate a cualquier cuadro o poema y presiona <strong>E</strong> (o haz clic sobre él) para abrirlo en alta resolución.
+                        <div class="text-xs text-[#f1254e] font-bold uppercase tracking-widest mb-1" data-i18n="start.kicker">Fragmentos · Edición 2D Pixel Art</div>
+                        <h3 class="font-teko text-4xl sm:text-5xl uppercase font-bold leading-none mb-3" data-i18n="start.title">Entrar al Museo Virtual</h3>
+                        <p class="text-xs sm:text-sm text-zinc-300 mb-5 leading-relaxed" data-i18n-html="start.instructionsHtml">
+                            Muévete con <strong>WASD / Flechas</strong> o haz <strong>clic en el suelo</strong> para caminar. Acércate a cualquier cuadro o poema y presiona <strong>E</strong> (o haz clic sobre él) para abrirlo en alta resolución. Martilla el piso con <strong>F</strong> para encontrar fragmentos.
                         </p>
-                        <button id="btn-start-museum" type="button" class="border-4 border-white bg-[#f1254e] hover:bg-white hover:text-black text-white font-teko text-3xl uppercase font-bold px-8 py-2 transition-colors">
+                        <button id="btn-start-museum" type="button" class="border-4 border-white bg-[#f1254e] hover:bg-white hover:text-black text-white font-teko text-3xl uppercase font-bold px-8 py-2 transition-colors" data-i18n="start.button">
                             ▶ Iniciar Recorrido
                         </button>
                     </div>
                 </div>
 
                 <!-- MODAL VISOR DE OBRA EN ALTA RESOLUCIÓN -->
-                <div id="artwork-modal" class="hidden absolute inset-0 z-40 bg-black/92 flex flex-col p-3 sm:p-5 text-white">
+                <div id="artwork-modal" class="hidden absolute inset-0 z-40 bg-black/90 flex flex-col p-3 sm:p-5 text-white">
                     <!-- Barra superior del visor -->
                     <div class="flex items-start justify-between gap-3 border-b-2 border-zinc-700 pb-2.5 mb-3 shrink-0">
                         <div class="min-w-0">
@@ -522,7 +584,7 @@
                             <button id="modal-zoom-out" type="button" class="mc-btn" title="Alejar">−</button>
                             <button id="modal-zoom-reset" type="button" class="mc-btn" title="Restablecer zoom">100%</button>
                             <button id="modal-zoom-in" type="button" class="mc-btn" title="Acercar">+</button>
-                            <button id="modal-close" type="button" class="mc-btn !bg-[#f1254e]" title="Cerrar (Esc)">✕ Cerrar</button>
+                            <button id="modal-close" type="button" class="mc-btn !bg-[#f1254e]" title="Cerrar (Esc)" data-i18n="modal.close">✕ Cerrar</button>
                         </div>
                     </div>
 
@@ -530,21 +592,27 @@
                     <div id="modal-img-stage" class="flex-1 min-h-0 overflow-auto flex items-center justify-center bg-[#0a0a0c] border-2 border-zinc-800 relative p-2">
                         <img id="modal-img" alt="" class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center cursor-zoom-in shadow-2xl" />
                         <div id="modal-img-error" class="hidden max-w-md text-center p-6 border-2 border-dashed border-[#f1254e] bg-[#141418]">
-                            <div class="font-teko text-3xl text-[#f1254e] uppercase">Imagen no encontrada en ruta automática</div>
+                            <div class="font-teko text-3xl text-[#f1254e] uppercase" data-i18n="modal.errorTitle">Imagen no encontrada en ruta automática</div>
                             <p class="text-xs text-zinc-300 mt-2 mb-3">
-                                Archivo esperado: <code id="modal-missing-file" class="text-white bg-black px-1.5 py-0.5"></code>
+                                <span data-i18n="modal.errorFile">Archivo esperado:</span> <code id="modal-missing-file" class="text-white bg-black px-1.5 py-0.5"></code>
                             </p>
-                            <p class="text-[11px] text-zinc-400 leading-relaxed">
+                            <p class="text-[11px] text-zinc-400 leading-relaxed" data-i18n-html="modal.errorHelpHtml">
                                 Coloca las 92 imágenes en la carpeta <code class="text-white">imagenes/</code> (o junto a <code class="text-white">index.html</code>), o usa el botón superior <strong>📁 Carpeta Imágenes</strong> para cargarlas al instante desde tu PC.
                             </p>
                         </div>
                     </div>
 
+                    <!-- Reflexión breve de la obra -->
+                    <div class="flex items-start gap-2 sm:gap-3 pt-2 mt-1 shrink-0">
+                        <span class="text-[9px] uppercase tracking-widest text-[#f1254e] font-bold leading-4 shrink-0 pt-0.5" data-i18n="modal.reflectionKicker">Reflexión</span>
+                        <p id="modal-reflection" class="text-[11px] sm:text-sm text-zinc-200 italic leading-snug"></p>
+                    </div>
+
                     <!-- Barra inferior de navegación secuencial -->
                     <div class="flex items-center justify-between gap-2 pt-2.5 mt-2 border-t-2 border-zinc-700 shrink-0 text-xs">
-                        <button id="modal-prev" type="button" class="mc-btn">◀ Obra Anterior</button>
+                        <button id="modal-prev" type="button" class="mc-btn" data-i18n="modal.prev">◀ Obra Anterior</button>
                         <span id="modal-counter" class="text-zinc-400 font-bold"></span>
-                        <button id="modal-next" type="button" class="mc-btn">Siguiente Obra ▶</button>
+                        <button id="modal-next" type="button" class="mc-btn" data-i18n="modal.next">Siguiente Obra ▶</button>
                     </div>
                 </div>
 
@@ -552,30 +620,69 @@
                 <div id="catalog-modal" class="hidden absolute inset-0 z-40 bg-[#111]/95 flex flex-col p-4 text-white">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-zinc-700 pb-3 mb-3 shrink-0">
                         <div>
-                            <h4 class="font-teko text-3xl sm:text-4xl uppercase leading-none">Catálogo Completo · 92 Piezas</h4>
-                            <p class="text-[11px] text-zinc-400">Haz clic en cualquier obra para verla o teletransportarte frente a ella.</p>
+                            <h4 class="font-teko text-3xl sm:text-4xl uppercase leading-none" data-i18n="catalog.title">Catálogo Completo · 92 Piezas</h4>
+                            <p class="text-[11px] text-zinc-400" data-i18n="catalog.intro">Haz clic en cualquier obra para verla o teletransportarte frente a ella.</p>
                         </div>
-                        <button id="catalog-close" type="button" class="mc-btn !bg-[#f1254e]">✕ Cerrar</button>
+                        <button id="catalog-close" type="button" class="mc-btn !bg-[#f1254e]" data-i18n="catalog.close">✕ Cerrar</button>
                     </div>
                     <div class="flex flex-wrap gap-2 mb-3 shrink-0">
-                        <input id="catalog-search" type="text" placeholder="Buscar por título, número o poeta..." class="flex-1 min-w-[200px] bg-black border-2 border-zinc-600 focus:border-[#f1254e] outline-none px-3 py-1.5 text-xs text-white" />
+                        <input id="catalog-search" type="text" placeholder="Buscar por título, número o poeta..." data-i18n-placeholder="catalog.search" class="flex-1 min-w-[200px] bg-black border-2 border-zinc-600 focus:border-[#f1254e] outline-none px-3 py-1.5 text-xs text-white" />
                         <select id="catalog-filter" class="bg-black border-2 border-zinc-600 px-2.5 py-1.5 text-xs text-white outline-none">
-                            <option value="all">Todas las salas (92)</option>
-                            <option value="corredor">Corredor Norte · Poesía e Intro (11)</option>
-                            <option value="sala1">Sala 1 · La Guerra I (24)</option>
-                            <option value="sala2">Sala 2 · La Guerra II (22)</option>
-                            <option value="sala3">Sala 3 · La Hambruna (18)</option>
-                            <option value="sala4">Sala 4 · Caprichos Enfáticos (17)</option>
+                            <option value="all" data-i18n="catalog.filterAll">Todas las salas (92)</option>
+                            <option value="corredor" data-i18n="catalog.filterCorredor">Corredor Norte · Poesía e Intro (11)</option>
+                            <option value="sala1" data-i18n="catalog.filterSala1">Sala 1 · La Guerra I (24)</option>
+                            <option value="sala2" data-i18n="catalog.filterSala2">Sala 2 · La Guerra II (22)</option>
+                            <option value="sala3" data-i18n="catalog.filterSala3">Sala 3 · La Hambruna (18)</option>
+                            <option value="sala4" data-i18n="catalog.filterSala4">Sala 4 · Caprichos Enfáticos (17)</option>
                         </select>
                     </div>
                     <div id="catalog-list" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pr-1"></div>
+                </div>
+
+                <!-- MODAL FRAGMENTO DEL PISO -->
+                <div id="fragment-modal" class="hidden absolute inset-0 z-40 bg-black/90 flex items-center justify-center p-4 text-white">
+                    <div class="border-4 border-white bg-[#111] w-full max-w-lg shadow-[10px_10px_0_#f1254e]">
+                        <div class="flex items-start justify-between gap-3 border-b-2 border-zinc-700 p-3 sm:p-4">
+                            <div class="min-w-0">
+                                <div id="fragment-kicker" class="text-[10px] uppercase tracking-widest text-[#f1254e] font-bold"></div>
+                                <h4 id="fragment-count" class="font-teko text-3xl uppercase leading-none mt-0.5"></h4>
+                            </div>
+                            <button id="fragment-close" type="button" class="mc-btn shrink-0" data-i18n="fragment.close">Cerrar</button>
+                        </div>
+                        <div class="p-5 sm:p-6">
+                            <p id="fragment-text" class="text-base sm:text-lg font-bold leading-relaxed whitespace-pre-line"></p>
+                            <p id="fragment-hint" class="text-[11px] text-zinc-400 leading-relaxed mt-4"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MODAL MURO DE LA MEMORIA -->
+                <div id="memory-modal" class="hidden absolute inset-0 z-40 bg-black/90 flex items-center justify-center p-3 sm:p-4 text-white">
+                    <div class="border-4 border-white bg-[#111] w-full max-w-2xl shadow-[10px_10px_0_#f1254e] max-h-[92%] flex flex-col">
+                        <div class="flex items-start justify-between gap-3 border-b-2 border-zinc-700 p-3 sm:p-4">
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-widest text-[#f1254e] font-bold" data-i18n="memory.kicker">Muro de la memoria</div>
+                                <h4 class="font-teko text-3xl uppercase leading-none mt-0.5" data-i18n="memory.title">Deja tu palabra</h4>
+                            </div>
+                            <button id="memory-close" type="button" class="mc-btn shrink-0" data-i18n="memory.close">Cerrar</button>
+                        </div>
+                        <div class="p-3 sm:p-4 overflow-y-auto">
+                            <div id="memory-list" class="grid sm:grid-cols-2 gap-2"></div>
+                            <p id="memory-empty" class="hidden text-xs text-zinc-400 italic py-3 text-center" data-i18n="memory.empty">El muro está vacío. Sé el primero.</p>
+                            <form id="memory-form" class="mt-4 flex gap-2">
+                                <input id="memory-input" type="text" maxlength="140" autocomplete="off" class="flex-1 min-w-0 bg-black border-2 border-zinc-600 focus:border-[#f1254e] outline-none px-3 py-1.5 text-xs text-white" data-i18n-placeholder="memory.placeholder">
+                                <button type="submit" class="mc-btn shrink-0" data-i18n="memory.add">Clavar nota</button>
+                            </form>
+                            <p class="text-[10px] text-zinc-500 mt-2" data-i18n="memory.hint">Las notas se guardan en este navegador.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Leyenda de controles -->
             <div class="w-full max-w-6xl flex flex-wrap justify-between items-center gap-3 text-xs text-zinc-600 font-mono px-1">
-                <div><strong>Controles:</strong> [WASD / Flechas] Caminar · [Shift] Correr · [E / Clic en cuadro] Inspeccionar · [M] Minimapa · [Esc] Cerrar</div>
-                <div><strong>Distribución:</strong> Planta basada en el modelo 3D de <em>Fragmentos</em></div>
+                <div data-i18n-html="legend.controlsHtml"><strong>Controles:</strong> [WASD / Flechas] Caminar · [Shift] Correr · [E / Clic en cuadro] Inspeccionar · [F] Martillar el piso · [C] Carta de sala · [M] Minimapa · [Esc] Cerrar</div>
+                <div data-i18n-html="legend.layoutHtml"><strong>Distribución:</strong> Planta basada en el modelo 3D de <em>Fragmentos</em></div>
             </div>
         </div>
     </section>
@@ -584,31 +691,31 @@
     <section id="eagler" class="bg-white min-h-screen py-20 px-4 sm:px-6 md:px-12 flex flex-col justify-center relative border-t-8 border-black">
 
         <div class="w-full max-w-7xl mx-auto mb-8 flex justify-between items-end border-b-4 border-black pb-4">
-            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none">04 Jugar en el Navegador</h2>
-            <span class="font-teko text-2xl md:text-4xl hidden sm:block">EAGLERCRAFT · MINECRAFT SIN INSTALAR</span>
+            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase leading-none" data-i18n="eagler.title">04 Jugar en el Navegador</h2>
+            <span class="font-teko text-2xl md:text-4xl hidden sm:block" data-i18n="eagler.kicker">EAGLERCRAFT · MINECRAFT SIN INSTALAR</span>
         </div>
 
         <div class="max-w-7xl mx-auto w-full flex flex-col gap-5 items-center">
-            <p class="font-mono text-base sm:text-lg md:text-xl text-center max-w-4xl font-bold">
+            <p class="font-mono text-base sm:text-lg md:text-xl text-center max-w-4xl font-bold" data-i18n-html="eagler.introHtml">
                 ¿No tienes Minecraft? Juega <span class="highlight-red">Eaglercraft</span> directamente desde aquí: una versión de Minecraft que corre en tu navegador, sin descargas ni instalaciones.
             </p>
 
             <!-- Barra de herramientas -->
             <div class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-2 bg-[#111] border-4 border-black p-2.5 text-white">
                 <div class="flex flex-1 min-w-[260px] items-center gap-1.5">
-                    <span class="text-[11px] text-[#f1254e] font-bold uppercase tracking-widest mr-1">Cliente:</span>
-                    <input id="eagler-url" type="text" spellcheck="false" aria-label="Dirección del cliente Eaglercraft"
+                    <span class="text-[11px] text-[#f1254e] font-bold uppercase tracking-widest mr-1" data-i18n="eagler.client">Cliente:</span>
+                    <input id="eagler-url" type="text" spellcheck="false" data-i18n-aria="eagler.urlAria" aria-label="Dirección del cliente Eaglercraft"
                            class="flex-1 min-w-0 bg-black border-2 border-zinc-600 focus:border-[#f1254e] outline-none px-2.5 py-1 text-xs text-white" />
-                    <button id="eagler-load" type="button" class="mc-btn" title="Cargar esta dirección">Cargar</button>
+                    <button id="eagler-load" type="button" class="mc-btn" data-i18n="eagler.load" data-i18n-title="eagler.loadTitle" title="Cargar esta dirección">Cargar</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <label class="mc-btn cursor-pointer inline-flex items-center gap-1" title="Selecciona el archivo HTML offline de Eaglercraft que descargaste">
-                        📁 Cargar archivo
+                    <label class="mc-btn cursor-pointer inline-flex items-center gap-1" data-i18n-title="eagler.fileTitle" title="Selecciona el archivo HTML offline de Eaglercraft que descargaste">
+                        <span data-i18n="eagler.file">📁 Cargar archivo</span>
                         <input id="eagler-file" type="file" accept=".html,.htm,text/html" class="hidden">
                     </label>
-                    <button id="eagler-reload" type="button" class="mc-btn" title="Recargar el juego">↻ Recargar</button>
-                    <a id="eagler-newtab" href="#" target="_blank" rel="noopener noreferrer" class="mc-btn inline-block" title="Abrir en una pestaña nueva">↗ Pestaña nueva</a>
-                    <button id="eagler-fullscreen" type="button" class="mc-btn" title="Pantalla completa">⛶</button>
+                    <button id="eagler-reload" type="button" class="mc-btn" data-i18n="eagler.reload" data-i18n-title="eagler.reloadTitle" title="Recargar el juego">↻ Recargar</button>
+                    <a id="eagler-newtab" href="#" target="_blank" rel="noopener noreferrer" class="mc-btn inline-block" data-i18n="eagler.newtab" data-i18n-title="eagler.newtabTitle" title="Abrir en una pestaña nueva">↗ Pestaña nueva</a>
+                    <button id="eagler-fullscreen" type="button" class="mc-btn" data-i18n-title="eagler.fullscreenTitle" title="Pantalla completa">⛶</button>
                 </div>
             </div>
 
@@ -623,12 +730,12 @@
                 <div id="eagler-start-overlay" class="absolute inset-0 z-30 bg-[#111]/90 flex flex-col items-center justify-center p-6 text-center text-white"
                      style="background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:30px 30px;">
                     <div class="border-4 border-white bg-[#111] p-6 sm:p-8 max-w-lg shadow-[10px_10px_0_#f1254e]">
-                        <div class="text-xs text-[#f1254e] font-bold uppercase tracking-widest mb-1">Eaglercraft · Minecraft en tu navegador</div>
-                        <h3 class="font-teko text-4xl sm:text-5xl uppercase font-bold leading-none mb-3">Entrar a Minecraft</h3>
-                        <p class="text-xs sm:text-sm text-zinc-300 mb-5 leading-relaxed">
+                        <div class="text-xs text-[#f1254e] font-bold uppercase tracking-widest mb-1" data-i18n="eagler.startKicker">Eaglercraft · Minecraft en tu navegador</div>
+                        <h3 class="font-teko text-4xl sm:text-5xl uppercase font-bold leading-none mb-3" data-i18n="eagler.startTitle">Entrar a Minecraft</h3>
+                        <p class="text-xs sm:text-sm text-zinc-300 mb-5 leading-relaxed" data-i18n-html="eagler.startTextHtml">
                             Pulsa el botón para cargar el juego (usa el archivo <code class="text-white">eaglercraft.html</code> junto a este <code class="text-white">index.html</code>, o elige uno con <strong>📁 Cargar archivo</strong>). Muévete con <strong>WASD</strong>, mira con el <strong>ratón</strong> y usa <strong>Esc</strong> para liberar el cursor. Tus mundos se guardan en este navegador.
                         </p>
-                        <button id="eagler-start" type="button" class="border-4 border-white bg-[#f1254e] hover:bg-white hover:text-black text-white font-teko text-3xl uppercase font-bold px-8 py-2 transition-colors">
+                        <button id="eagler-start" type="button" class="border-4 border-white bg-[#f1254e] hover:bg-white hover:text-black text-white font-teko text-3xl uppercase font-bold px-8 py-2 transition-colors" data-i18n="eagler.startBtn">
                             ▶ Jugar Ahora
                         </button>
                     </div>
@@ -637,2682 +744,5 @@
 
             <!-- Leyenda -->
             <div class="w-full max-w-6xl flex flex-wrap justify-between items-center gap-3 text-xs text-zinc-600 font-mono px-1">
-                <div><strong>Controles:</strong> [WASD] Caminar · [Espacio] Saltar · [Ratón] Mirar · [E] Inventario · [Esc] Soltar cursor</div>
-                <div><strong>¿Error "rechazó la conexión"?</strong> Esa web no permite iframes: descarga la versión offline y guárdala como <code>eaglercraft.html</code> junto a este archivo.</div>
-                <div><strong>Para jugar, ingresa tu nombre de usuario, entra a multijugador, y agrega un servidor con la dirección IP de abajo :D</strong></div>
-                <div><strong>¿Problemas de FPS?</strong> Usa Navegadores como Microsoft Edge, Chrome, Brave. Opera GX tiene problemas al usar pocos recursos.</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- SECTION 5: CONECTARSE AL SERVIDOR -->
-    <section id="connect" class="bg-grid-pattern py-32 px-6 md:px-16 flex flex-col items-center justify-center relative border-t-8 border-black overflow-hidden">
-        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
-            <h2 class="font-teko text-[15rem] leading-none uppercase font-bold text-white whitespace-nowrap">
-                Servidor Servidor
-            </h2>
-        </div>
-
-        <div class="z-10 w-full max-w-5xl flex flex-col items-center text-center gap-8">
-            <h2 class="font-teko text-5xl md:text-7xl font-bold uppercase text-white leading-none">05 Conectar al Servidor</h2>
-            
-            <p class="font-mono text-lg md:text-xl text-white mb-4 max-w-2xl">
-                Ingresa directamente desde tu cliente de Minecraft (Java Edition 1.21.1) utilizando la dirección IP del servidor: 
-            </p>
-            
-            <div class="w-full max-w-3xl border-8 border-white bg-[#111111] p-6 md:p-10 shadow-[16px_16px_0px_0px_#f1254e] flex flex-col sm:flex-row items-center justify-between gap-6">
-                <div class="text-left w-full overflow-x-auto">
-                    <span class="block text-xs uppercase tracking-widest text-[#f1254e] font-bold mb-2">IP DEL SERVIDOR</span>
-                    <code id="server-ip" class="font-mono text-2xl sm:text-3xl md:text-4xl font-bold text-white select-all">
-                        museosincensura.gravel-server.com
-                    </code>
-                </div>
-
-                <button id="copy-ip-btn" type="button" class="shrink-0 border-4 border-white bg-[#f1254e] text-white hover:bg-white hover:text-black font-teko text-3xl uppercase font-bold px-8 py-3 transition-colors duration-200">
-                    Copiar IP
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-[#111] text-white py-12 px-6 border-t-8 border-[#f1254e]">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-            <h3 class="font-teko text-3xl font-bold">MUSEO SIN <span class="line-through decoration-[#f1254e] decoration-4">CENSURA</span></h3>
-            <p class="font-mono text-sm opacity-70">Proyecto Fragmentos: Minecraft Edition</p>
-            <button id="ruta-fin" type="button" class="btn-brutalist px-8 py-4 font-mono font-bold" style="display:none">Finalizar la ruta ✓</button>
-        </div>
-    </footer>
-
-    <!-- Canvas y Cursor Procedural (Herramientas Navbar) -->
-    <canvas id="mc-canvas"></canvas>
-    <div id="mc-cursor"></div>
-
-    <script>
-    /* =========================================================================
-       1. CONEXIÓN CON LA RUTA Y COPIAR IP
-       ========================================================================= */
-    if (window.parent !== window) {
-        const b = document.getElementById('ruta-fin'); b.style.display = 'inline-block';
-        b.onclick = () => { try { window.parent.postMessage({ tipo: 'museo-completo', museo: 'minecraft' }, '*'); } catch (e) {} };
-    }
-
-    (() => {
-        const copyBtn = document.getElementById('copy-ip-btn');
-        const ipEl = document.getElementById('server-ip');
-        if (!copyBtn || !ipEl) return;
-
-        copyBtn.addEventListener('click', async () => {
-            const ip = ipEl.textContent.trim();
-            try {
-                await navigator.clipboard.writeText(ip);
-            } catch (e) {
-                const range = document.createRange();
-                range.selectNodeContents(ipEl);
-                const sel = window.getSelection();
-                sel.removeAllRanges();
-                sel.addRange(range);
-                document.execCommand('copy');
-                sel.removeAllRanges();
-            }
-            const original = copyBtn.textContent;
-            copyBtn.textContent = '¡Copiada!';
-            copyBtn.classList.add('bg-white', 'text-black');
-            copyBtn.classList.remove('bg-[#f1254e]', 'text-white');
-            setTimeout(() => {
-                copyBtn.textContent = original;
-                copyBtn.classList.remove('bg-white', 'text-black');
-                copyBtn.classList.add('bg-[#f1254e]', 'text-white');
-            }, 1600);
-        });
-    })();
-
-    /* =========================================================================
-       2. MOTOR PROCEDURAL: PICO MINECRAFT + GRAFITI + TNT (BARRA SUPERIOR)
-       ========================================================================= */
-    (() => {
-        const btnPickaxe = document.getElementById('tool-pickaxe');
-        const btnSpray = document.getElementById('tool-spray');
-        const btnTnt = document.getElementById('tool-tnt');
-        const btnReset = document.getElementById('reset-world');
-        const cursor = document.getElementById('mc-cursor');
-        const canvas = document.getElementById('mc-canvas');
-        const ctx = canvas.getContext('2d');
-
-        const CURSORS = {
-            pickaxe: `<svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges">
-                <rect x="3" y="1" width="6" height="1" fill="#184e4a"/><rect x="2" y="2" width="1" height="1" fill="#184e4a"/>
-                <rect x="3" y="2" width="6" height="1" fill="#4ee2d2"/><rect x="9" y="2" width="2" height="1" fill="#184e4a"/>
-                <rect x="1" y="3" width="1" height="2" fill="#184e4a"/><rect x="2" y="3" width="2" height="1" fill="#8df9ed"/>
-                <rect x="4" y="3" width="5" height="1" fill="#2bc4b3"/><rect x="9" y="3" width="2" height="1" fill="#4ee2d2"/>
-                <rect x="11" y="3" width="1" height="1" fill="#184e4a"/><rect x="2" y="4" width="1" height="1" fill="#4ee2d2"/>
-                <rect x="3" y="4" width="2" height="1" fill="#184e4a"/><rect x="8" y="4" width="2" height="1" fill="#2bc4b3"/>
-                <rect x="10" y="4" width="2" height="1" fill="#4ee2d2"/><rect x="12" y="4" width="1" height="2" fill="#184e4a"/>
-                <rect x="1" y="5" width="2" height="1" fill="#184e4a"/><rect x="10" y="5" width="2" height="2" fill="#2bc4b3"/>
-                <rect x="13" y="6" width="1" height="6" fill="#184e4a"/><rect x="11" y="7" width="2" height="4" fill="#4ee2d2"/>
-                <rect x="10" y="7" width="1" height="4" fill="#184e4a"/><rect x="11" y="11" width="2" height="2" fill="#2bc4b3"/>
-                <rect x="10" y="12" width="1" height="2" fill="#184e4a"/><rect x="11" y="13" width="2" height="1" fill="#184e4a"/>
-                <rect x="8" y="5" width="2" height="2" fill="#6b4423"/><rect x="7" y="6" width="1" height="1" fill="#492d16"/>
-                <rect x="7" y="7" width="2" height="2" fill="#8f5d32"/><rect x="6" y="8" width="1" height="1" fill="#492d16"/>
-                <rect x="6" y="9" width="2" height="2" fill="#6b4423"/><rect x="5" y="10" width="1" height="1" fill="#492d16"/>
-                <rect x="5" y="11" width="2" height="2" fill="#8f5d32"/><rect x="4" y="12" width="1" height="1" fill="#492d16"/>
-                <rect x="3" y="13" width="2" height="2" fill="#6b4423"/><rect x="2" y="14" width="1" height="2" fill="#492d16"/>
-                <rect x="3" y="15" width="2" height="1" fill="#492d16"/>
-            </svg>`,
-            spray: `<svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges">
-                <rect x="2" y="3" width="1" height="1" fill="#f1254e"/><rect x="1" y="2" width="1" height="1" fill="#f1254e"/>
-                <rect x="1" y="4" width="1" height="1" fill="#f1254e"/><rect x="3" y="2" width="1" height="1" fill="#f1254e"/>
-                <rect x="6" y="1" width="4" height="2" fill="#e5e7eb"/><rect x="7" y="3" width="2" height="2" fill="#9ca3af"/>
-                <rect x="5" y="5" width="6" height="10" fill="#f1254e"/><rect x="5" y="8" width="6" height="4" fill="#111111"/>
-                <rect x="6" y="9" width="4" height="2" fill="#ffffff"/>
-            </svg>`,
-            tnt: `<svg viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges">
-                <rect x="1" y="1" width="14" height="14" fill="#991b1b"/>
-                <rect x="1" y="5" width="14" height="6" fill="#f3f4f6"/>
-                <rect x="3" y="6" width="2" height="4" fill="#111111"/><rect x="2" y="6" width="4" height="1" fill="#111111"/>
-                <rect x="7" y="6" width="1" height="4" fill="#111111"/><rect x="9" y="6" width="1" height="4" fill="#111111"/>
-                <rect x="8" y="7" width="1" height="2" fill="#111111"/><rect x="11" y="6" width="3" height="1" fill="#111111"/>
-                <rect x="12" y="7" width="1" height="3" fill="#111111"/>
-            </svg>`
-        };
-
-        const BLOCK_SIZE = 48;
-        const SPRAY_PALETTE = ['#f1254e', '#00f5d4', '#fee440', '#ffffff', '#111111'];
-        let currentTool = null;
-        let isPointerDown = false;
-        let mouseX = 0, mouseY = 0;
-        let lastSprayPos = null;
-        let actionTimer = null;
-        let audioCtx = null;
-
-        const blocks = new Map();
-        const graffiti = [];
-        const tntList = [];
-        const particles = [];
-        let flashAlpha = 0;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function showReset() { btnReset.classList.remove('hidden'); }
-
-        function playSound(type) {
-            try {
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const now = audioCtx.currentTime;
-                if (type === 'hit') {
-                    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-                    osc.type = 'square';
-                    osc.frequency.setValueAtTime(220 + Math.random() * 80, now);
-                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.06);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-                    osc.connect(gain).connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.08);
-                } else if (type === 'break') {
-                    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(160, now);
-                    osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                    osc.connect(gain).connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.16);
-                } else if (type === 'spray') {
-                    const bufferSize = audioCtx.sampleRate * 0.05;
-                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                    const noise = audioCtx.createBufferSource(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
-                    noise.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = 3200;
-                    gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                    noise.connect(filter).connect(gain).connect(audioCtx.destination); noise.start(now);
-                } else if (type === 'fuse') {
-                    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-                    osc.type = 'sine'; osc.frequency.setValueAtTime(880, now);
-                    gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                    osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.05);
-                } else if (type === 'explode') {
-                    const bufferSize = audioCtx.sampleRate * 0.55;
-                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
-                    const noise = audioCtx.createBufferSource(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
-                    noise.buffer = buffer; filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(650, now); filter.frequency.exponentialRampToValueAtTime(65, now + 0.5);
-                    gain.gain.setValueAtTime(0.35, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-                    noise.connect(filter).connect(gain).connect(audioCtx.destination); noise.start(now);
-                }
-            } catch (e) {}
-        }
-
-        function samplePageColor(clientX, clientY) {
-            const el = document.elementFromPoint(clientX, clientY);
-            if (!el) return '#4b5563';
-            const section = el.closest('header, section, footer');
-            if (section) {
-                if (section.id === 'hero' || section.id === 'connect' || section.tagName === 'FOOTER') return Math.random() > 0.25 ? '#1c1c1c' : '#f1254e';
-                if (section.id === 'about') return Math.random() > 0.2 ? '#e5e7eb' : '#f1254e';
-            }
-            return Math.random() > 0.2 ? '#ffffff' : '#f1254e';
-        }
-
-        function spawnParticles(worldX, worldY, color, count, speed = 7, gravity = 0.45) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: worldX, y: worldY,
-                    vx: (Math.random() - 0.5) * speed * 2,
-                    vy: -Math.random() * speed - 1.5,
-                    size: 4 + Math.floor(Math.random() * 7),
-                    color: Math.random() > 0.25 ? color : '#f1254e',
-                    life: 1.0, gravity
-                });
-            }
-        }
-
-        function drawCrackStage(x, y, size, stage, seed) {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(0, 0, 0, 0.78)';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            let s = seed;
-            const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-            const cx = x + size / 2, cy = y + size / 2, branches = 3 + stage * 2;
-            for (let i = 0; i < branches; i++) {
-                let px = cx + (rand() - 0.5) * 8, py = cy + (rand() - 0.5) * 8;
-                ctx.moveTo(px, py);
-                const steps = 1 + Math.floor(stage * 1.4);
-                const angle = (i / branches) * Math.PI * 2 + rand() * 0.8;
-                for (let j = 0; j < steps; j++) {
-                    const stepLen = (size / 6) * (0.6 + rand() * 0.6);
-                    px += Math.cos(angle + (rand() - 0.5) * 1.1) * stepLen;
-                    py += Math.sin(angle + (rand() - 0.5) * 1.1) * stepLen;
-                    px = Math.max(x + 2, Math.min(x + size - 2, px));
-                    py = Math.max(y + 2, Math.min(y + size - 2, py));
-                    ctx.lineTo(px, py);
-                }
-            }
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        function swingCursor() {
-            cursor.style.transform = 'translate(-12px, -12px) rotate(-45deg) scale(1.12)';
-            setTimeout(() => {
-                if (currentTool) cursor.style.transform = 'translate(-12px, -12px) rotate(0deg) scale(1)';
-            }, 90);
-        }
-
-        function breakOrDamageBlock(col, row, instantBreak = false, clientX = null, clientY = null) {
-            const key = `${col},${row}`;
-            let block = blocks.get(key);
-            if (block && block.broken) return;
-            if (!block) {
-                const sx = clientX !== null ? clientX : (col * BLOCK_SIZE - window.scrollX + BLOCK_SIZE / 2);
-                const sy = clientY !== null ? clientY : (row * BLOCK_SIZE - window.scrollY + BLOCK_SIZE / 2);
-                block = { damage: 0, broken: false, color: samplePageColor(sx, sy), seed: Math.abs(col * 73856093 ^ row * 19349663) || 12345 };
-                blocks.set(key, block);
-            }
-            block.damage = instantBreak ? 4 : block.damage + 1;
-            const bx = col * BLOCK_SIZE, by = row * BLOCK_SIZE;
-            if (block.damage >= 4) {
-                block.broken = true;
-                spawnParticles(bx + BLOCK_SIZE / 2, by + BLOCK_SIZE / 2, block.color, instantBreak ? 10 : 18);
-                showReset();
-                return true;
-            } else {
-                spawnParticles(bx + BLOCK_SIZE / 2, by + BLOCK_SIZE / 2, block.color, 5);
-                return false;
-            }
-        }
-
-        function handlePickaxe(clientX, clientY) {
-            swingCursor();
-            const worldX = clientX + window.scrollX, worldY = clientY + window.scrollY;
-            const col = Math.floor(worldX / BLOCK_SIZE), row = Math.floor(worldY / BLOCK_SIZE);
-            if (blocks.get(`${col},${row}`)?.broken) return;
-            const broke = breakOrDamageBlock(col, row, false, clientX, clientY);
-            playSound(broke ? 'break' : 'hit');
-        }
-
-        function handleSpray(clientX, clientY) {
-            const worldX = clientX + window.scrollX, worldY = clientY + window.scrollY;
-            const color = SPRAY_PALETTE[Math.floor(Math.random() * SPRAY_PALETTE.length)];
-            for (let i = 0; i < 9; i++) {
-                const angle = Math.random() * Math.PI * 2, dist = Math.random() * 20;
-                particles.push({ x: worldX + Math.cos(angle) * dist, y: worldY + Math.sin(angle) * dist, vx: Math.cos(angle) * 1.4, vy: Math.sin(angle) * 1.4, size: 2 + Math.random() * 3.5, color, life: 0.75, gravity: 0.02 });
-            }
-            const drips = [];
-            if (Math.random() > 0.82) drips.push({ x: worldX + (Math.random() - 0.5) * 12, y: worldY, len: 6 + Math.random() * 22, color });
-            graffiti.push(lastSprayPos ? { x1: lastSprayPos.x, y1: lastSprayPos.y, x2: worldX, y2: worldY, color, width: 12 + Math.random() * 6, drips } : { x1: worldX, y1: worldY, x2: worldX + 0.5, y2: worldY + 0.5, color, width: 14, drips });
-            lastSprayPos = { x: worldX, y: worldY };
-            playSound('spray');
-            showReset();
-        }
-
-        function placeTnt(clientX, clientY) {
-            swingCursor();
-            const worldX = clientX + window.scrollX, worldY = clientY + window.scrollY;
-            const col = Math.floor(worldX / BLOCK_SIZE), row = Math.floor(worldY / BLOCK_SIZE);
-            tntList.push({ x: col * BLOCK_SIZE, y: row * BLOCK_SIZE, col, row, timer: 90, maxTimer: 90 });
-            playSound('fuse');
-            showReset();
-        }
-
-        function detonateTnt(tnt) {
-            const cx = tnt.x + BLOCK_SIZE / 2, cy = tnt.y + BLOCK_SIZE / 2, radius = 3.2;
-            playSound('explode');
-            flashAlpha = 0.65;
-            for (let dc = -4; dc <= 4; dc++) {
-                for (let dr = -4; dr <= 4; dr++) {
-                    if (Math.hypot(dc, dr) <= radius) breakOrDamageBlock(tnt.col + dc, tnt.row + dr, true);
-                }
-            }
-            const blastPx = radius * BLOCK_SIZE;
-            for (let i = graffiti.length - 1; i >= 0; i--) {
-                if (Math.hypot(graffiti[i].x2 - cx, graffiti[i].y2 - cy) < blastPx) graffiti.splice(i, 1);
-            }
-            spawnParticles(cx, cy, '#f97316', 36, 12, 0.35);
-            spawnParticles(cx, cy, '#111111', 24, 10, 0.45);
-            showReset();
-        }
-
-        function render() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const scrollX = window.scrollX, scrollY = window.scrollY;
-            for (let i = 0; i < graffiti.length; i++) {
-                const g = graffiti[i];
-                ctx.save(); ctx.strokeStyle = g.color; ctx.lineWidth = g.width; ctx.lineCap = 'round'; ctx.globalAlpha = 0.82;
-                ctx.beginPath(); ctx.moveTo(g.x1 - scrollX, g.y1 - scrollY); ctx.lineTo(g.x2 - scrollX, g.y2 - scrollY); ctx.stroke();
-                for (const d of g.drips) { ctx.fillStyle = d.color; ctx.fillRect(d.x - scrollX - 1.5, d.y - scrollY, 3, d.len); }
-                ctx.restore();
-            }
-            blocks.forEach((block, key) => {
-                const [col, row] = key.split(',').map(Number);
-                const screenX = col * BLOCK_SIZE - scrollX, screenY = row * BLOCK_SIZE - scrollY;
-                if (screenX + BLOCK_SIZE < 0 || screenX > canvas.width || screenY + BLOCK_SIZE < 0 || screenY > canvas.height) return;
-                if (block.broken) {
-                    ctx.fillStyle = '#09090b'; ctx.fillRect(screenX, screenY, BLOCK_SIZE, BLOCK_SIZE);
-                    ctx.strokeStyle = '#18181b'; ctx.lineWidth = 2; ctx.strokeRect(screenX + 1, screenY + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
-                } else if (block.damage > 0) {
-                    drawCrackStage(screenX, screenY, BLOCK_SIZE, block.damage, block.seed);
-                }
-            });
-            for (let i = tntList.length - 1; i >= 0; i--) {
-                const t = tntList[i]; t.timer -= 1;
-                const sx = t.x - scrollX, sy = t.y - scrollY, blinkWhite = Math.floor(t.timer / 6) % 2 === 0;
-                ctx.save();
-                ctx.fillStyle = blinkWhite ? '#ffffff' : '#dc2626'; ctx.fillRect(sx, sy, BLOCK_SIZE, BLOCK_SIZE);
-                ctx.fillStyle = blinkWhite ? '#dc2626' : '#f3f4f6'; ctx.fillRect(sx, sy + BLOCK_SIZE * 0.32, BLOCK_SIZE, BLOCK_SIZE * 0.36);
-                ctx.fillStyle = '#111111'; ctx.font = 'bold 13px "Space Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('TNT', sx + BLOCK_SIZE / 2, sy + BLOCK_SIZE / 2 + 1);
-                ctx.strokeStyle = '#111111'; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, BLOCK_SIZE, BLOCK_SIZE);
-                ctx.restore();
-                if (t.timer <= 0) { tntList.splice(i, 1); detonateTnt(t); }
-            }
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.life -= 0.025;
-                if (p.life <= 0) { particles.splice(i, 1); continue; }
-                ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - scrollX, p.y - scrollY, p.size, p.size); ctx.globalAlpha = 1;
-            }
-            if (flashAlpha > 0) {
-                ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                flashAlpha = Math.max(0, flashAlpha - 0.06);
-            }
-            requestAnimationFrame(render);
-        }
-        requestAnimationFrame(render);
-
-        function setTool(tool) {
-            currentTool = currentTool === tool ? null : tool;
-            document.body.classList.toggle('tool-active', Boolean(currentTool));
-            [[btnPickaxe, 'pickaxe'], [btnSpray, 'spray'], [btnTnt, 'tnt']].forEach(([btn, name]) => {
-                const active = currentTool === name;
-                btn.classList.toggle('bg-[#f1254e]', active);
-                btn.classList.toggle('border-[#f1254e]', active);
-            });
-            if (currentTool) cursor.innerHTML = CURSORS[currentTool];
-            else { isPointerDown = false; lastSprayPos = null; clearInterval(actionTimer); }
-        }
-        window.__disablePageTools = () => { if (currentTool) setTool(null); };
-
-        btnPickaxe.addEventListener('click', () => setTool('pickaxe'));
-        btnSpray.addEventListener('click', () => setTool('spray'));
-        btnTnt.addEventListener('click', () => setTool('tnt'));
-        btnReset.addEventListener('click', () => {
-            blocks.clear(); graffiti.length = 0; tntList.length = 0; particles.length = 0;
-            btnReset.classList.add('hidden'); playSound('hit');
-        });
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX; mouseY = e.clientY;
-            cursor.style.left = `${mouseX}px`; cursor.style.top = `${mouseY}px`;
-            if (currentTool === 'spray' && isPointerDown) handleSpray(mouseX, mouseY);
-        });
-        window.addEventListener('mousedown', (e) => {
-            if (!currentTool || e.button !== 0) return;
-            const target = document.elementFromPoint(e.clientX, e.clientY);
-            if (target && (target.closest('nav') || target.closest('#museum-viewport'))) return;
-            isPointerDown = true; lastSprayPos = null;
-            if (currentTool === 'pickaxe') {
-                handlePickaxe(e.clientX, e.clientY);
-                clearInterval(actionTimer);
-                actionTimer = setInterval(() => { if (isPointerDown && currentTool === 'pickaxe') handlePickaxe(mouseX, mouseY); }, 170);
-            } else if (currentTool === 'spray') handleSpray(e.clientX, e.clientY);
-            else if (currentTool === 'tnt') placeTnt(e.clientX, e.clientY);
-        });
-        window.addEventListener('mouseup', () => { isPointerDown = false; lastSprayPos = null; clearInterval(actionTimer); });
-    })();
-
-    /* =========================================================================
-       3. JUEGO 2D PIXEL ART: MUSEO FRAGMENTOS (ESTILO MINECRAFT)
-       ========================================================================= */
-    (() => {
-        // Rutas donde buscar automáticamente las 92 imágenes (en orden de prioridad)
-        const IMAGE_SEARCH_PATHS = ['./imagenes/', './img/', './'];
-
-        // Mapa de archivos cargados manualmente mediante el botón "📁 Carpeta Imágenes"
-        const localBlobMap = new Map();
-
-        const ARTWORKS = [
-  {
-    "id": 0,
-    "file": "Obra Los desastres de la guerra Francisco de Goya.jpeg",
-    "title": "Los desastres de la guerra — Introducción",
-    "subtitle": "Texto curatorial · Fragmentos, Espacio de Arte y Memoria",
-    "category": "intro",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 7,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 1,
-    "file": "Sala 2.jpeg",
-    "title": "Fragmentos — Sala de Exposición",
-    "subtitle": "Fotografía documental del espacio físico",
-    "category": "intro",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 10,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 2,
-    "file": "Poema La guerra.jpg",
-    "title": "La Guerra",
-    "subtitle": "Miguel Hernández · España",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 15,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 3,
-    "file": "Poema Casa 1.jpeg",
-    "title": "Casa (Parte I)",
-    "subtitle": "Warsan Shire · Somalia",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 21,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 4,
-    "file": "Poema Casa 2.jpeg",
-    "title": "Casa (Parte II)",
-    "subtitle": "Warsan Shire · Somalia",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 24,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 5,
-    "file": "Poema Casa 3.jpeg",
-    "title": "Casa (Parte III)",
-    "subtitle": "Warsan Shire · Somalia",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 27,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 6,
-    "file": "Poema El siglo.jpeg",
-    "title": "El siglo",
-    "subtitle": "Osip Mandelshtam · Rusia",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 34,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 7,
-    "file": "Poema La tierra se estrecha para nosotros.jpeg",
-    "title": "La tierra se estrecha para nosotros",
-    "subtitle": "Mahmud Darwish · Palestina",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 40,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 8,
-    "file": "Poema Pido al dolor que persevere.jpeg",
-    "title": "Pido al dolor que persevere",
-    "subtitle": "Piedad Bonnett · Colombia",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 46,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 9,
-    "file": "Canción a una dama en la sombra.jpeg",
-    "title": "Canción a una dama en la sombra",
-    "subtitle": "Paul Celan · Rumania",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 52,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 10,
-    "file": "Exhausto en la cruz.jpeg",
-    "title": "Exhausto en la cruz",
-    "subtitle": "Najwan Darwish · Palestina",
-    "category": "poema",
-    "roomId": "corredor",
-    "room": "Corredor Norte · Poesía e Intro",
-    "x": 58,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 11,
-    "file": "La guerra.jpeg",
-    "title": "Sección I: La guerra",
-    "subtitle": "Título de sala · Los desastres de la guerra (1810–1820)",
-    "category": "titulo",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 7,
-    "y": 10,
-    "face": "S"
-  },
-  {
-    "id": 12,
-    "file": "Tristes presentimientos de lo que ha de acontecer.jpeg",
-    "title": "N.º 1 · Tristes presentimientos de lo que ha de acontecer",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 11,
-    "face": "E"
-  },
-  {
-    "id": 13,
-    "file": "Con razón ó sin ella.jpeg",
-    "title": "N.º 2 · Con razón ó sin ella",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 13,
-    "face": "E"
-  },
-  {
-    "id": 14,
-    "file": "Lo mismo.jpeg",
-    "title": "N.º 3 · Lo mismo",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 15,
-    "face": "E"
-  },
-  {
-    "id": 15,
-    "file": "Las mugeres dan valor.jpeg",
-    "title": "N.º 4 · Las mugeres dan valor",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 17,
-    "face": "E"
-  },
-  {
-    "id": 16,
-    "file": "Y son fieras.jpeg",
-    "title": "N.º 5 · Y son fieras",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 19,
-    "face": "E"
-  },
-  {
-    "id": 17,
-    "file": "Bien le se estás.jpeg",
-    "title": "N.º 6 · Bien te se está",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 21,
-    "face": "E"
-  },
-  {
-    "id": 18,
-    "file": "Que valor!.jpeg",
-    "title": "N.º 7 · ¡Qué valor!",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 23,
-    "face": "E"
-  },
-  {
-    "id": 19,
-    "file": "Siempre sucede.jpeg",
-    "title": "N.º 8 · Siempre sucede",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 5,
-    "y": 25,
-    "face": "E"
-  },
-  {
-    "id": 20,
-    "file": "No quieren.jpeg",
-    "title": "N.º 9 · No quieren",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 7,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 21,
-    "file": "Ni por esas.jpeg",
-    "title": "N.º 11 · Ni por esas",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 9,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 22,
-    "file": "Para eso habria nacido.jpeg",
-    "title": "N.º 12 · Para eso habéis nacido",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 11,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 23,
-    "file": "Amarga presencia.jpeg",
-    "title": "N.º 13 · Amarga presencia",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 13,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 24,
-    "file": "Duro es el paso!.jpeg",
-    "title": "N.º 14 · ¡Duro es el paso!",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 15,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 25,
-    "file": "Y no hai remedio.jpeg",
-    "title": "N.º 15 · Y no hai remedio",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 17,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 26,
-    "file": "Se aprovechan.jpeg",
-    "title": "N.º 16 · Se aprovechan",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 25,
-    "face": "W"
-  },
-  {
-    "id": 27,
-    "file": "No se convienen.jpeg",
-    "title": "N.º 17 · No se convienen",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 23,
-    "face": "W"
-  },
-  {
-    "id": 28,
-    "file": "Enterrar y callar.jpeg",
-    "title": "N.º 18 · Enterrar y callar",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 21,
-    "face": "W"
-  },
-  {
-    "id": 29,
-    "file": "Ya no hay tiempo.jpeg",
-    "title": "N.º 19 · Ya no hay tiempo",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 19,
-    "face": "W"
-  },
-  {
-    "id": 30,
-    "file": "Curarlos, y a otra.jpeg",
-    "title": "N.º 20 · Curarlos, y á otra",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 17,
-    "face": "W"
-  },
-  {
-    "id": 31,
-    "file": "Será lo mismo.jpeg",
-    "title": "N.º 21 · Será lo mismo",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 15,
-    "face": "W"
-  },
-  {
-    "id": 32,
-    "file": "Tanto y mas.jpeg",
-    "title": "N.º 22 · Tanto y más",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 13,
-    "face": "W"
-  },
-  {
-    "id": 33,
-    "file": "Lo mismo en otras partes.jpeg",
-    "title": "N.º 23 · Lo mismo en otras partes",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 19,
-    "y": 11,
-    "face": "W"
-  },
-  {
-    "id": 34,
-    "file": "Aun podrán servir.jpeg",
-    "title": "N.º 24 · Aún podrán servir",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala1",
-    "room": "Sala 1 · La Guerra (I)",
-    "x": 17,
-    "y": 10,
-    "face": "S"
-  },
-  {
-    "id": 35,
-    "file": "Tambien estos.jpeg",
-    "title": "N.º 25 · También estos",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 11,
-    "face": "E"
-  },
-  {
-    "id": 36,
-    "file": "No se puede mirar.jpeg",
-    "title": "N.º 26 · No se puede mirar",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 13,
-    "face": "E"
-  },
-  {
-    "id": 37,
-    "file": "Caridad.jpeg",
-    "title": "N.º 27 · Caridad",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 15,
-    "face": "E"
-  },
-  {
-    "id": 38,
-    "file": "Populacho.jpeg",
-    "title": "N.º 28 · Populacho",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 17,
-    "face": "E"
-  },
-  {
-    "id": 39,
-    "file": "Lo merecia.jpeg",
-    "title": "N.º 29 · Lo merecía",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 19,
-    "face": "E"
-  },
-  {
-    "id": 40,
-    "file": "Estragos de la guerra.jpeg",
-    "title": "N.º 30 · Estragos de la guerra",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 21,
-    "face": "E"
-  },
-  {
-    "id": 41,
-    "file": "Fuerte cosa es!.jpeg",
-    "title": "N.º 31 · ¡Fuerte cosa es!",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 23,
-    "face": "E"
-  },
-  {
-    "id": 42,
-    "file": "Por qué.jpeg",
-    "title": "N.º 32 · ¿Por qué?",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 29,
-    "y": 25,
-    "face": "E"
-  },
-  {
-    "id": 43,
-    "file": "Que hai que hacer mas.jpeg",
-    "title": "N.º 33 · ¿Qué hai que hacer más?",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 31,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 44,
-    "file": "Por una navaja.jpeg",
-    "title": "N.º 34 · Por una navaja",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 33,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 45,
-    "file": "No se puede saber por qué.jpeg",
-    "title": "N.º 35 · No se puede saber por qué",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 35,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 46,
-    "file": "Tampoco.jpeg",
-    "title": "N.º 36 · Tampoco",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 37,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 47,
-    "file": "Esto es peor.jpeg",
-    "title": "N.º 37 · Esto es peor",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 39,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 48,
-    "file": "Bárbaros!.jpeg",
-    "title": "N.º 38 · ¡Bárbaros!",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 41,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 49,
-    "file": "Grande hazaña! con muertos!.jpeg",
-    "title": "N.º 39 · ¡Grande hazaña! ¡Con muertos!",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 25,
-    "face": "W"
-  },
-  {
-    "id": 50,
-    "file": "Algun partido saca.jpeg",
-    "title": "N.º 40 · Algún partido saca",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 23,
-    "face": "W"
-  },
-  {
-    "id": 51,
-    "file": "Escapan entre las llamas.jpeg",
-    "title": "N.º 41 · Escapan entre las llamas",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 21,
-    "face": "W"
-  },
-  {
-    "id": 52,
-    "file": "Tambien esto.jpeg",
-    "title": "N.º 43 · También esto",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 19,
-    "face": "W"
-  },
-  {
-    "id": 53,
-    "file": "Yo lo ví.jpeg",
-    "title": "N.º 44 · Yo lo ví",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 17,
-    "face": "W"
-  },
-  {
-    "id": 54,
-    "file": "Y esto tambien.jpeg",
-    "title": "N.º 45 · Y esto también",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 15,
-    "face": "W"
-  },
-  {
-    "id": 55,
-    "file": "Esto es malo.jpeg",
-    "title": "N.º 46 · Esto es malo",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 13,
-    "face": "W"
-  },
-  {
-    "id": 56,
-    "file": "Así sucedió.jpeg",
-    "title": "N.º 47 · Así sucedió",
-    "subtitle": "Francisco de Goya · La guerra",
-    "category": "guerra",
-    "roomId": "sala2",
-    "room": "Sala 2 · La Guerra (II)",
-    "x": 43,
-    "y": 11,
-    "face": "W"
-  },
-  {
-    "id": 57,
-    "file": "Obra La hambruna.jpeg",
-    "title": "Sección II: La hambruna",
-    "subtitle": "Título de sala · Los desastres de la guerra",
-    "category": "titulo",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 54,
-    "y": 10,
-    "face": "S"
-  },
-  {
-    "id": 58,
-    "file": "Cruel lástima!.jpeg",
-    "title": "N.º 48 · ¡Cruel lástima!",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 11,
-    "face": "E"
-  },
-  {
-    "id": 59,
-    "file": "Caridad de una muger.jpeg",
-    "title": "N.º 49 · Caridad de una muger",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 13,
-    "face": "E"
-  },
-  {
-    "id": 60,
-    "file": "Madre infeliz!.jpeg",
-    "title": "N.º 50 · ¡Madre infeliz!",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 15,
-    "face": "E"
-  },
-  {
-    "id": 61,
-    "file": "Gracias a la almorta.jpeg",
-    "title": "N.º 51 · Gracias á la almorta",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 17,
-    "face": "E"
-  },
-  {
-    "id": 62,
-    "file": "No llegan a tiempo.jpeg",
-    "title": "N.º 52 · No llegan á tiempo",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 19,
-    "face": "E"
-  },
-  {
-    "id": 63,
-    "file": "Esperó sin remedio.jpeg",
-    "title": "N.º 53 · Espiró sin remedio",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 21,
-    "face": "E"
-  },
-  {
-    "id": 64,
-    "file": "Clamores en vano.jpeg",
-    "title": "N.º 54 · Clamores en vano",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 23,
-    "face": "E"
-  },
-  {
-    "id": 65,
-    "file": "Lo peor es pedir.jpeg",
-    "title": "N.º 55 · Lo peor es pedir",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 52,
-    "y": 25,
-    "face": "E"
-  },
-  {
-    "id": 66,
-    "file": "Al cementerio.jpeg",
-    "title": "N.º 56 · Al cementerio",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 54,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 67,
-    "file": "Sanos y enfermos.jpeg",
-    "title": "N.º 57 · Sanos y enfermos",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 56,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 68,
-    "file": "No hay que dar voces.jpeg",
-    "title": "N.º 58 · No hay que dar voces",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 58,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 69,
-    "file": "De qué sirve una taza.jpeg",
-    "title": "N.º 59 · ¿De qué sirve una taza?",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 60,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 70,
-    "file": "No hay quien los socorra.jpeg",
-    "title": "N.º 60 · No hay quien los socorra",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 62,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 71,
-    "file": "Si son de otro linage.jpeg",
-    "title": "N.º 61 · Si son de otro linage",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 63,
-    "y": 26,
-    "face": "W"
-  },
-  {
-    "id": 72,
-    "file": "Las camas de la muerte.jpeg",
-    "title": "N.º 62 · Las camas de la muerte",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 63,
-    "y": 24,
-    "face": "W"
-  },
-  {
-    "id": 73,
-    "file": "Muertos recogidos.jpeg",
-    "title": "N.º 63 · Muertos recogidos",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 63,
-    "y": 13,
-    "face": "W"
-  },
-  {
-    "id": 74,
-    "file": "Carreladas al cementerio.jpeg",
-    "title": "N.º 64 · Carretadas al cementerio",
-    "subtitle": "Francisco de Goya · La hambruna",
-    "category": "hambruna",
-    "roomId": "sala3",
-    "room": "Sala 3 · La Hambruna",
-    "x": 63,
-    "y": 11,
-    "face": "W"
-  },
-  {
-    "id": 75,
-    "file": "Titulo Caprichos enfáticos.jpeg",
-    "title": "Sección III: Caprichos enfáticos",
-    "subtitle": "Título de sala · Los desastres de la guerra",
-    "category": "titulo",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 65,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 76,
-    "file": "Que alboroto es este.jpeg",
-    "title": "N.º 65 · ¿Qué alboroto es este?",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 68,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 77,
-    "file": "Extraña devocion!.jpeg",
-    "title": "N.º 66 · ¡Extraña devoción!",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 71,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 78,
-    "file": "Esta no lo es menos.jpeg",
-    "title": "N.º 67 · Esta no lo es menos",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 74,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 79,
-    "file": "Que locura!.jpeg",
-    "title": "N.º 68 · ¡Qué locura!",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 77,
-    "y": 5,
-    "face": "S"
-  },
-  {
-    "id": 80,
-    "file": "Nada ello dirá.jpeg",
-    "title": "N.º 69 · Nada. Ello dirá",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 7,
-    "face": "W"
-  },
-  {
-    "id": 81,
-    "file": "No saben el camino.jpeg",
-    "title": "N.º 70 · No saben el camino",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 10,
-    "face": "W"
-  },
-  {
-    "id": 82,
-    "file": "Contra el bien general.jpeg",
-    "title": "N.º 71 · Contra el bien general",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 13,
-    "face": "W"
-  },
-  {
-    "id": 83,
-    "file": "Las resultas.jpeg",
-    "title": "N.º 72 · Las resultas",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 16,
-    "face": "W"
-  },
-  {
-    "id": 84,
-    "file": "gatuna pantomima.jpeg",
-    "title": "N.º 73 · Gatuna pantomima",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 19,
-    "face": "W"
-  },
-  {
-    "id": 85,
-    "file": "Esto es lo peor!.jpeg",
-    "title": "N.º 74 · ¡Esto es lo peor!",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 22,
-    "face": "W"
-  },
-  {
-    "id": 86,
-    "file": "Farandula de charlatanes.jpeg",
-    "title": "N.º 75 · Farándula de charlatanes",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 79,
-    "y": 25,
-    "face": "W"
-  },
-  {
-    "id": 87,
-    "file": "El buitre carnivoro.jpeg",
-    "title": "N.º 76 · El buitre carnívoro",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 77,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 88,
-    "file": "Que se rompa la cuerda.jpeg",
-    "title": "N.º 77 · Que se rompe la cuerda",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 74,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 89,
-    "file": "Se defiende bien.jpeg",
-    "title": "N.º 78 · Se defiende bien",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 71,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 90,
-    "file": "Murio la verdad.jpg",
-    "title": "N.º 79 · Murió la verdad",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 68,
-    "y": 28,
-    "face": "N"
-  },
-  {
-    "id": 91,
-    "file": "Si resucitará!.jpeg",
-    "title": "N.º 80 · ¿Si resucitará?",
-    "subtitle": "Francisco de Goya · Caprichos enfáticos",
-    "category": "caprichos",
-    "roomId": "sala4",
-    "room": "Sala 4 · Caprichos Enfáticos",
-    "x": 65,
-    "y": 28,
-    "face": "N"
-  }
-];
-
-        // --- CONSTRUCCIÓN DEL MAPA (84x34) BASADO EN tinker.obj ---
-        const MAP_W = 84;
-        const MAP_H = 34;
-        const TILE = 32;
-
-        // Códigos de bloque
-        const T_GRASS = 0;
-        const T_STONE = 1;
-        const T_WALL  = 2;
-        const T_FLOOR = 3;
-        const T_PATH  = 4;
-        const T_BENCH = 5;
-        const T_GLASS = 6;
-        const T_TREE  = 7;
-
-        const map = Array.from({ length: MAP_H }, () => new Uint8Array(MAP_W));
-
-        function fillRect(x1, y1, x2, y2, val) {
-            for (let y = y1; y <= y2; y++) {
-                for (let x = x1; x <= x2; x++) map[y][x] = val;
-            }
-        }
-
-        // Muro perimetral de piedra (obj_0..obj_4 en tinker.obj)
-        fillRect(2, 2, MAP_W - 3, 2, T_STONE);
-        fillRect(2, MAP_H - 3, MAP_W - 3, MAP_H - 3, T_STONE);
-        fillRect(2, 2, 2, MAP_H - 3, T_STONE);
-        fillRect(MAP_W - 3, 2, MAP_W - 3, MAP_H - 3, T_STONE);
-        for (let y = 6; y <= 9; y++) map[y][2] = T_PATH;
-
-        // Camino de adoquín hacia la entrada oeste
-        fillRect(0, 6, 5, 9, T_PATH);
-
-        // Suelo interior de Fragmentos (planchas de armas fundidas y martilladas)
-        fillRect(6, 6, 62, 9, T_FLOOR);   // Corredor Norte
-        fillRect(6, 10, 18, 27, T_FLOOR); // Sala 1 (Oeste)
-        fillRect(30, 10, 42, 27, T_FLOOR);// Sala 2 (Central)
-        fillRect(53, 10, 62, 27, T_FLOOR);// Sala 3 (Este)
-        fillRect(63, 6, 78, 27, T_FLOOR); // Sala 4 (Gran Sala Principal)
-
-        // Muros blancos de hormigón (museo)
-        fillRect(5, 5, 79, 5, T_WALL);    // Muro Norte
-        fillRect(79, 5, 79, 28, T_WALL);  // Muro Este Sala 4
-        fillRect(5, 10, 5, 28, T_WALL);   // Muro Oeste Sala 1 (y=6..9 abierto como entrada)
-        fillRect(5, 28, 19, 28, T_WALL);  // Muro Sur Sala 1
-        fillRect(19, 10, 19, 28, T_WALL); // Muro Este Sala 1
-
-        // Muro sur del corredor sobre Patio 1 + ventanas de cristal
-        fillRect(19, 10, 29, 10, T_WALL);
-        [22, 23, 25, 26].forEach(x => map[10][x] = T_GLASS);
-
-        // Muros Sala 2
-        fillRect(29, 10, 29, 28, T_WALL);
-        fillRect(29, 28, 43, 28, T_WALL);
-        fillRect(43, 10, 43, 28, T_WALL);
-
-        // Muro sur del corredor sobre Patio 2 + ventanas
-        fillRect(43, 10, 52, 10, T_WALL);
-        [46, 47, 49].forEach(x => map[10][x] = T_GLASS);
-
-        // Muros Sala 3 y gran arco abierto hacia Sala 4 (obj_15)
-        fillRect(52, 10, 52, 28, T_WALL);
-        fillRect(52, 28, 63, 28, T_WALL);
-        fillRect(63, 10, 63, 13, T_WALL);
-        fillRect(63, 24, 63, 28, T_WALL);
-        fillRect(63, 28, 79, 28, T_WALL);
-
-        // Jambas de entrada de Salas 1, 2 y 3
-        map[10][6] = T_WALL; map[10][7] = T_WALL; map[10][17] = T_WALL; map[10][18] = T_WALL;
-        map[10][30] = T_WALL; map[10][31] = T_WALL; map[10][41] = T_WALL; map[10][42] = T_WALL;
-        map[10][53] = T_WALL; map[10][54] = T_WALL; map[10][61] = T_WALL; map[10][62] = T_WALL;
-
-        // Bancas de madera de roble (como en Sala 2.jpeg)
-        fillRect(11, 19, 13, 19, T_BENCH);
-        fillRect(35, 19, 37, 19, T_BENCH);
-        fillRect(56, 19, 58, 19, T_BENCH);
-        fillRect(69, 13, 72, 13, T_BENCH);
-        fillRect(69, 21, 72, 21, T_BENCH);
-
-        // Árboles pixel art estilo Minecraft en patios y exterior
-        const TREES = [
-            [22,14],[26,17],[23,22],[26,25],
-            [46,15],[49,20],[46,25],
-            [4,3],[25,3],[50,3],[75,3],
-            [12,30],[36,30],[60,30],[76,30]
-        ];
-        TREES.forEach(([x, y]) => { if (map[y][x] === T_GRASS) map[y][x] = T_TREE; });
-
-        // Índice rápido de obras por coordenada "x,y"
-        const artworkByTile = new Map();
-        ARTWORKS.forEach(a => artworkByTile.set(`${a.x},${a.y}`, a));
-
-        // Puntos de teletransporte por sala
-        const ROOM_SPAWNS = {
-            corredor: { x: 7.5, y: 7.5, dir: 'up', label: 'Corredor Norte · Poesía e Intro' },
-            sala1:    { x: 12.5, y: 12.5, dir: 'down', label: 'Sala 1 · La Guerra (I)' },
-            sala2:    { x: 36.5, y: 12.5, dir: 'down', label: 'Sala 2 · La Guerra (II)' },
-            sala3:    { x: 57.5, y: 12.5, dir: 'down', label: 'Sala 3 · La Hambruna' },
-            sala4:    { x: 70.5, y: 17.5, dir: 'right', label: 'Sala 4 · Caprichos Enfáticos' }
-        };
-
-        function getCurrentRoom(tx, ty) {
-            if (tx >= 63 && tx <= 78 && ty >= 6 && ty <= 27) return ROOM_SPAWNS.sala4;
-            if (tx >= 53 && tx <= 62 && ty >= 10 && ty <= 27) return ROOM_SPAWNS.sala3;
-            if (tx >= 30 && tx <= 42 && ty >= 10 && ty <= 27) return ROOM_SPAWNS.sala2;
-            if (tx >= 6 && tx <= 18 && ty >= 10 && ty <= 27) return ROOM_SPAWNS.sala1;
-            if (tx >= 6 && tx <= 62 && ty >= 6 && ty <= 9) return ROOM_SPAWNS.corredor;
-            return { label: 'Explanada Exterior · Fragmentos' };
-        }
-
-        function isSolid(tx, ty) {
-            if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
-            const t = map[ty][tx];
-            return t === T_STONE || t === T_WALL || t === T_BENCH || t === T_GLASS || t === T_TREE;
-        }
-
-        // --- GENERADOR PROCEDURAL DE TEXTURAS PIXEL ART (16x16 ESCALADO A 32x32) ---
-        function makeTile(drawFn) {
-            const c = document.createElement('canvas');
-            c.width = 16; c.height = 16;
-            const g = c.getContext('2d');
-            g.imageSmoothingEnabled = false;
-            drawFn(g);
-            return c;
-        }
-
-        function seededRand(seed) {
-            let s = seed >>> 0;
-            return () => {
-                s = (s * 1664525 + 1013904223) >>> 0;
-                return s / 4294967296;
-            };
-        }
-
-        // 4 variantes de piso de hierro martillado (Fragmentos)
-        const floorTiles = [0, 1, 2, 3].map(v => makeTile(g => {
-            const r = seededRand(9001 + v * 77);
-            g.fillStyle = '#2d3033';
-            g.fillRect(0, 0, 16, 16);
-            for (let y = 0; y < 16; y++) {
-                for (let x = 0; x < 16; x++) {
-                    const n = r();
-                    if (n < 0.18) { g.fillStyle = '#24272a'; g.fillRect(x, y, 1, 1); }
-                    else if (n > 0.84) { g.fillStyle = '#3b3f44'; g.fillRect(x, y, 1, 1); }
-                    else if (n > 0.96) { g.fillStyle = '#4a4f55'; g.fillRect(x, y, 1, 1); }
-                }
-            }
-            // Bordes de lámina metálica martillada
-            g.fillStyle = 'rgba(0,0,0,0.32)';
-            g.fillRect(0, 15, 16, 1);
-            g.fillRect(15, 0, 1, 16);
-            g.fillStyle = 'rgba(255,255,255,0.06)';
-            g.fillRect(0, 0, 16, 1);
-            g.fillRect(0, 0, 1, 16);
-            // Marcas de martillado sutiles
-            g.fillStyle = '#202225';
-            g.fillRect(3 + (v % 3) * 3, 4 + (v % 2) * 5, 2, 1);
-            g.fillRect(9 - (v % 2) * 2, 10 - (v % 3) * 2, 2, 1);
-        }));
-
-        // 3 variantes de hierba Minecraft
-        const grassTiles = [0, 1, 2].map(v => makeTile(g => {
-            const r = seededRand(400 + v * 31);
-            g.fillStyle = '#5a8f3b';
-            g.fillRect(0, 0, 16, 16);
-            for (let y = 0; y < 16; y++) {
-                for (let x = 0; x < 16; x++) {
-                    const n = r();
-                    if (n < 0.22) { g.fillStyle = '#4b7a30'; g.fillRect(x, y, 1, 1); }
-                    else if (n > 0.8) { g.fillStyle = '#6da847'; g.fillRect(x, y, 1, 1); }
-                }
-            }
-            if (v === 2) {
-                // Flor roja pixel art (amapola Minecraft)
-                g.fillStyle = '#2e5c1e'; g.fillRect(7, 9, 1, 3);
-                g.fillStyle = '#f1254e'; g.fillRect(6, 7, 3, 2);
-                g.fillStyle = '#fca5a5'; g.fillRect(7, 7, 1, 1);
-            }
-        }));
-
-        // Camino de adoquín (Cobblestone Minecraft)
-        const pathTile = makeTile(g => {
-            const r = seededRand(1234);
-            g.fillStyle = '#7f7f7f'; g.fillRect(0, 0, 16, 16);
-            for (let y = 0; y < 16; y++) {
-                for (let x = 0; x < 16; x++) {
-                    const n = r();
-                    if (n < 0.25) { g.fillStyle = '#636363'; g.fillRect(x, y, 1, 1); }
-                    else if (n > 0.78) { g.fillStyle = '#9a9a9a'; g.fillRect(x, y, 1, 1); }
-                }
-            }
-            g.fillStyle = '#4a4a4a';
-            g.fillRect(0, 7, 16, 1); g.fillRect(0, 15, 16, 1);
-            g.fillRect(7, 0, 1, 8); g.fillRect(3, 8, 1, 8); g.fillRect(12, 8, 1, 8);
-        });
-
-        // Muro perimetral de ladrillo de piedra (Stone Bricks)
-        const stoneTile = makeTile(g => {
-            g.fillStyle = '#73777c'; g.fillRect(0, 0, 16, 16);
-            g.fillStyle = '#8b9096'; g.fillRect(1, 1, 6, 5); g.fillRect(9, 1, 6, 5); g.fillRect(1, 9, 10, 5); g.fillRect(13, 9, 2, 5);
-            g.fillStyle = '#4a4d52';
-            g.fillRect(0, 7, 16, 1); g.fillRect(0, 15, 16, 1);
-            g.fillRect(7, 0, 1, 7); g.fillRect(11, 8, 1, 7);
-        });
-
-        // Muro blanco de museo (White Concrete top + frente con profundidad 2.5D)
-        const wallTopTile = makeTile(g => {
-            g.fillStyle = '#d4d6da'; g.fillRect(0, 0, 16, 16);
-            g.fillStyle = '#e5e7eb'; g.fillRect(1, 1, 14, 14);
-            g.fillStyle = '#c5c8ce'; g.fillRect(0, 15, 16, 1); g.fillRect(15, 0, 1, 16);
-        });
-        const wallFrontTile = makeTile(g => {
-            // Parte superior (techo del muro)
-            g.fillStyle = '#cfd3d8'; g.fillRect(0, 0, 16, 5);
-            g.fillStyle = '#b4b8bf'; g.fillRect(0, 5, 16, 1);
-            // Cara frontal blanca limpia de galería
-            g.fillStyle = '#f4f4f1'; g.fillRect(0, 6, 16, 9);
-            // Zócalo oscuro en la base
-            g.fillStyle = '#9ca3af'; g.fillRect(0, 14, 16, 1);
-            g.fillStyle = '#52525b'; g.fillRect(0, 15, 16, 1);
-        });
-
-        // Ventana de cristal (Glass Pane)
-        const glassTile = makeTile(g => {
-            g.fillStyle = '#cfd3d8'; g.fillRect(0, 0, 16, 4);
-            g.fillStyle = '#a8d5e5'; g.fillRect(0, 4, 16, 11);
-            g.fillStyle = '#ffffff'; g.fillRect(2, 6, 3, 1); g.fillRect(2, 7, 1, 2); g.fillRect(11, 10, 2, 1);
-            g.fillStyle = '#64748b'; g.fillRect(0, 4, 16, 1); g.fillRect(0, 14, 16, 2); g.fillRect(0, 4, 1, 11); g.fillRect(15, 4, 1, 11);
-        });
-
-        // Banca de madera de roble (Oak Planks sobre suelo de hierro)
-        const benchTile = makeTile(g => {
-            g.drawImage(floorTiles[0], 0, 0);
-            // Sombra proyectada
-            g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, 12, 16, 3);
-            // Asiento de madera de roble Minecraft
-            g.fillStyle = '#593a1e'; g.fillRect(0, 3, 16, 10);
-            g.fillStyle = '#9c6f3e'; g.fillRect(0, 4, 16, 7);
-            g.fillStyle = '#b6864f'; g.fillRect(0, 4, 16, 2);
-            g.fillStyle = '#7c552c'; g.fillRect(0, 7, 16, 1); g.fillRect(0, 10, 16, 1);
-            g.fillStyle = '#4a2f17'; g.fillRect(2, 11, 2, 3); g.fillRect(12, 11, 2, 3);
-        });
-
-        // Árbol de roble Minecraft (vista top-down)
-        const treeTile = makeTile(g => {
-            g.drawImage(grassTiles[0], 0, 0);
-            g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(3, 12, 11, 3);
-            g.fillStyle = '#2d5a1e'; g.fillRect(2, 2, 12, 11);
-            g.fillStyle = '#3b7326'; g.fillRect(3, 1, 10, 10);
-            g.fillStyle = '#4f9134'; g.fillRect(4, 2, 7, 6);
-            g.fillStyle = '#65ab45'; g.fillRect(5, 3, 3, 3);
-            g.fillStyle = '#5c3c20'; g.fillRect(7, 12, 2, 3);
-        });
-
-        // --- ELEMENTOS DEL DOM ---
-        const viewport = document.getElementById('museum-viewport');
-        const canvas = document.getElementById('museum-canvas');
-        const ctx = canvas.getContext('2d');
-        const miniCanvas = document.getElementById('minimap-canvas');
-        const miniCtx = miniCanvas.getContext('2d');
-        const startOverlay = document.getElementById('museum-start-overlay');
-        const hudRoomName = document.getElementById('hud-room-name');
-        const hudVisited = document.getElementById('hud-visited');
-        const hudProgressBar = document.getElementById('hud-progress-bar');
-        const hudPrompt = document.getElementById('hud-interact-prompt');
-        const hudPromptTitle = document.getElementById('hud-interact-title');
-        const btnInteractNow = document.getElementById('btn-interact-now');
-        const hudToast = document.getElementById('hud-toast');
-
-        const modal = document.getElementById('artwork-modal');
-        const modalRoomBadge = document.getElementById('modal-room-badge');
-        const modalTitle = document.getElementById('modal-title');
-        const modalSubtitle = document.getElementById('modal-subtitle');
-        const modalImg = document.getElementById('modal-img');
-        const modalImgError = document.getElementById('modal-img-error');
-        const modalMissingFile = document.getElementById('modal-missing-file');
-        const modalCounter = document.getElementById('modal-counter');
-
-        const catalogModal = document.getElementById('catalog-modal');
-        const catalogSearch = document.getElementById('catalog-search');
-        const catalogFilter = document.getElementById('catalog-filter');
-        const catalogList = document.getElementById('catalog-list');
-
-        // --- ESTADO DEL JUGADOR Y JUEGO ---
-        const player = {
-            x: 7.5 * TILE,
-            y: 7.5 * TILE,
-            dir: 'up',
-            moving: false,
-            animTime: 0,
-            stepTimer: 0,
-            target: null
-        };
-
-        const camera = { x: 0, y: 0 };
-        const keys = {};
-        const touchDir = { up: false, down: false, left: false, right: false };
-        const visitedSet = new Set();
-        const dustParticles = [];
-
-        let gameActive = false;
-        let soundEnabled = true;
-        let minimapVisible = true;
-        let nearbyArtwork = null;
-        let currentModalIndex = -1;
-        let modalZoom = 1;
-        let gameAudio = null;
-
-        function showToast(msg) {
-            hudToast.textContent = msg;
-            hudToast.classList.remove('hidden');
-            clearTimeout(hudToast._t);
-            hudToast._t = setTimeout(() => hudToast.classList.add('hidden'), 3200);
-        }
-
-        function playStepSound(isMetal) {
-            if (!soundEnabled) return;
-            try {
-                if (!gameAudio) gameAudio = new (window.AudioContext || window.webkitAudioContext)();
-                if (gameAudio.state === 'suspended') gameAudio.resume();
-                const now = gameAudio.currentTime;
-                const osc = gameAudio.createOscillator();
-                const gain = gameAudio.createGain();
-                osc.type = isMetal ? 'triangle' : 'sine';
-                osc.frequency.setValueAtTime(isMetal ? (135 + Math.random() * 35) : (95 + Math.random() * 25), now);
-                osc.frequency.exponentialRampToValueAtTime(48, now + 0.045);
-                gain.gain.setValueAtTime(0.045, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                osc.connect(gain).connect(gameAudio.destination);
-                osc.start(now); osc.stop(now + 0.055);
-            } catch (e) {}
-        }
-
-        function playOpenSound() {
-            if (!soundEnabled) return;
-            try {
-                if (!gameAudio) gameAudio = new (window.AudioContext || window.webkitAudioContext)();
-                if (gameAudio.state === 'suspended') gameAudio.resume();
-                const now = gameAudio.currentTime;
-                const osc = gameAudio.createOscillator(), gain = gameAudio.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(360, now);
-                osc.frequency.setValueAtTime(540, now + 0.05);
-                gain.gain.setValueAtTime(0.04, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-                osc.connect(gain).connect(gameAudio.destination);
-                osc.start(now); osc.stop(now + 0.12);
-            } catch (e) {}
-        }
-
-        // --- RESOLUCIÓN INTELIGENTE DE IMÁGENES ---
-        function loadArtworkImage(artwork) {
-            modalImgError.classList.add('hidden');
-            modalImg.classList.remove('hidden');
-            modalImg.style.transform = 'scale(1)';
-            modalZoom = 1;
-            document.getElementById('modal-zoom-reset').textContent = '100%';
-
-            // 1. Si el usuario cargó su carpeta local, buscar coincidencia exacta o normalizada
-            const lowerName = artwork.file.toLowerCase();
-            if (localBlobMap.has(lowerName)) {
-                modalImg.onerror = null;
-                modalImg.src = localBlobMap.get(lowerName);
-                return;
-            }
-
-            // 2. Intentar automáticamente ./imagenes/, ./img/, ./
-            let pathIdx = 0;
-            const tryNext = () => {
-                if (pathIdx >= IMAGE_SEARCH_PATHS.length) {
-                    modalImg.classList.add('hidden');
-                    modalImgError.classList.remove('hidden');
-                    modalMissingFile.textContent = artwork.file;
-                    return;
-                }
-                const base = IMAGE_SEARCH_PATHS[pathIdx++];
-                modalImg.src = base + encodeURI(artwork.file);
-            };
-            modalImg.onerror = tryNext;
-            tryNext();
-        }
-
-        document.getElementById('local-folder-input').addEventListener('change', (e) => {
-            const files = Array.from(e.target.files || []);
-            let count = 0;
-            files.forEach(f => {
-                const key = f.name.toLowerCase();
-                if (localBlobMap.has(key)) URL.revokeObjectURL(localBlobMap.get(key));
-                localBlobMap.set(key, URL.createObjectURL(f));
-                count++;
-            });
-            showToast(`✓ ${count} archivos vinculados desde tu carpeta local`);
-            if (currentModalIndex >= 0) loadArtworkImage(ARTWORKS[currentModalIndex]);
-        });
-
-        // --- VISOR MODAL DE OBRA ---
-        function openArtwork(index) {
-            if (index < 0 || index >= ARTWORKS.length) return;
-            currentModalIndex = index;
-            const art = ARTWORKS[index];
-            visitedSet.add(art.id);
-            updateProgressHUD();
-            playOpenSound();
-
-            modalRoomBadge.textContent = art.room;
-            modalTitle.textContent = art.title;
-            modalSubtitle.textContent = art.subtitle;
-            modalCounter.textContent = `Obra ${index + 1} de ${ARTWORKS.length}`;
-            modal.classList.remove('hidden');
-            loadArtworkImage(art);
-        }
-
-        function closeArtwork() {
-            modal.classList.add('hidden');
-            currentModalIndex = -1;
-            viewport.focus();
-        }
-
-        function updateProgressHUD() {
-            hudVisited.textContent = visitedSet.size;
-            hudProgressBar.style.width = `${(visitedSet.size / ARTWORKS.length) * 100}%`;
-        }
-
-        function applyZoom(newZoom) {
-            modalZoom = Math.max(0.75, Math.min(3.5, newZoom));
-            modalImg.style.transform = `scale(${modalZoom})`;
-            modalImg.style.cursor = modalZoom > 1 ? 'zoom-out' : 'zoom-in';
-            document.getElementById('modal-zoom-reset').textContent = `${Math.round(modalZoom * 100)}%`;
-        }
-
-        document.getElementById('modal-close').addEventListener('click', closeArtwork);
-        document.getElementById('modal-prev').addEventListener('click', () => openArtwork((currentModalIndex - 1 + ARTWORKS.length) % ARTWORKS.length));
-        document.getElementById('modal-next').addEventListener('click', () => openArtwork((currentModalIndex + 1) % ARTWORKS.length));
-        document.getElementById('modal-zoom-in').addEventListener('click', () => applyZoom(modalZoom + 0.35));
-        document.getElementById('modal-zoom-out').addEventListener('click', () => applyZoom(modalZoom - 0.35));
-        document.getElementById('modal-zoom-reset').addEventListener('click', () => applyZoom(1));
-        modalImg.addEventListener('click', () => applyZoom(modalZoom > 1.2 ? 1 : 2.1));
-
-        // --- CATÁLOGO DE LAS 92 OBRAS ---
-        function renderCatalog() {
-            const q = catalogSearch.value.trim().toLowerCase();
-            const roomFilter = catalogFilter.value;
-            catalogList.innerHTML = '';
-
-            const filtered = ARTWORKS.filter(a => {
-                if (roomFilter !== 'all' && a.roomId !== roomFilter) return false;
-                if (!q) return true;
-                return a.title.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q) || a.file.toLowerCase().includes(q);
-            });
-
-            filtered.forEach(a => {
-                const isSeen = visitedSet.has(a.id);
-                const card = document.createElement('div');
-                card.className = 'border-2 border-zinc-700 hover:border-[#f1254e] bg-zinc-950 p-2.5 flex flex-col justify-between gap-2 transition-colors';
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between gap-1 text-[10px] uppercase tracking-wider">
-                            <span class="text-[#f1254e] font-bold truncate">${a.room}</span>
-                            <span class="${isSeen ? 'text-[#4ee2d2]' : 'text-zinc-500'}">${isSeen ? '✓ Vista' : '• Pendiente'}</span>
-                        </div>
-                        <div class="font-bold text-xs text-white mt-0.5 leading-snug">${a.title}</div>
-                        <div class="text-[10px] text-zinc-400 truncate">${a.subtitle}</div>
-                    </div>
-                    <div class="flex gap-1.5 pt-1">
-                        <button type="button" class="mc-btn flex-1 !py-1" data-view="${a.id}">Ver obra</button>
-                        <button type="button" class="mc-btn !py-1" data-goto="${a.id}" title="Ir frente a este cuadro">Ir ↗</button>
-                    </div>
-                `;
-                catalogList.appendChild(card);
-            });
-        }
-
-        catalogList.addEventListener('click', (e) => {
-            const viewBtn = e.target.closest('[data-view]');
-            if (viewBtn) {
-                catalogModal.classList.add('hidden');
-                openArtwork(Number(viewBtn.dataset.view));
-                return;
-            }
-            const gotoBtn = e.target.closest('[data-goto]');
-            if (gotoBtn) {
-                const a = ARTWORKS[Number(gotoBtn.dataset.goto)];
-                const offset = { S:[0,1], N:[0,-1], E:[1,0], W:[-1,0] }[a.face];
-                player.x = (a.x + offset[0] + 0.5) * TILE;
-                player.y = (a.y + offset[1] + 0.5) * TILE;
-                player.dir = { S:'up', N:'down', E:'left', W:'right' }[a.face];
-                player.target = null;
-                catalogModal.classList.add('hidden');
-                startOverlay.classList.add('hidden');
-                gameActive = true;
-                viewport.focus();
-                showToast(`Teletransportado a: ${a.title}`);
-            }
-        });
-
-        document.getElementById('btn-open-catalog').addEventListener('click', () => {
-            renderCatalog();
-            catalogModal.classList.remove('hidden');
-        });
-        document.getElementById('catalog-close').addEventListener('click', () => {
-            catalogModal.classList.add('hidden');
-            viewport.focus();
-        });
-        catalogSearch.addEventListener('input', renderCatalog);
-        catalogFilter.addEventListener('change', renderCatalog);
-
-        // --- TELETRANSPORTE POR SALAS Y CONTROLES DE BARRA ---
-        document.querySelectorAll('[data-tp]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const sp = ROOM_SPAWNS[btn.dataset.tp];
-                if (!sp) return;
-                player.x = sp.x * TILE;
-                player.y = sp.y * TILE;
-                player.dir = sp.dir;
-                player.target = null;
-                startOverlay.classList.add('hidden');
-                gameActive = true;
-                if (window.__disablePageTools) window.__disablePageTools();
-                viewport.focus();
-                showToast(`Sala: ${sp.label}`);
-            });
-        });
-
-        document.getElementById('btn-toggle-minimap').addEventListener('click', (e) => {
-            minimapVisible = !minimapVisible;
-            document.getElementById('minimap-wrap').classList.toggle('hidden', !minimapVisible);
-            e.currentTarget.classList.toggle('active', minimapVisible);
-        });
-
-        document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
-            soundEnabled = !soundEnabled;
-            e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
-            e.currentTarget.classList.toggle('active', soundEnabled);
-        });
-
-        document.getElementById('btn-fullscreen').addEventListener('click', () => {
-            if (!document.fullscreenElement) viewport.requestFullscreen?.();
-            else document.exitFullscreen?.();
-        });
-
-        document.getElementById('btn-start-museum').addEventListener('click', () => {
-            startOverlay.classList.add('hidden');
-            gameActive = true;
-            if (window.__disablePageTools) window.__disablePageTools();
-            viewport.focus();
-        });
-
-        btnInteractNow.addEventListener('click', () => {
-            if (nearbyArtwork) openArtwork(nearbyArtwork.id);
-        });
-
-        // Controles táctiles D-Pad
-        document.querySelectorAll('.dpad-btn').forEach(btn => {
-            const dir = btn.dataset.dir;
-            const onStart = (ev) => { ev.preventDefault(); touchDir[dir] = true; player.target = null; gameActive = true; startOverlay.classList.add('hidden'); };
-            const onEnd = (ev) => { ev.preventDefault(); touchDir[dir] = false; };
-            btn.addEventListener('touchstart', onStart, { passive: false });
-            btn.addEventListener('touchend', onEnd, { passive: false });
-            btn.addEventListener('touchcancel', onEnd, { passive: false });
-            btn.addEventListener('mousedown', onStart);
-            btn.addEventListener('mouseup', onEnd);
-            btn.addEventListener('mouseleave', onEnd);
-        });
-
-        // Teclado (capturado solo cuando el museo está activo/enfocado)
-        window.addEventListener('keydown', (e) => {
-            if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
-
-            if (!modal.classList.contains('hidden')) {
-                if (e.key === 'Escape') { e.preventDefault(); closeArtwork(); }
-                else if (e.key === 'ArrowRight') { e.preventDefault(); openArtwork((currentModalIndex + 1) % ARTWORKS.length); }
-                else if (e.key === 'ArrowLeft') { e.preventDefault(); openArtwork((currentModalIndex - 1 + ARTWORKS.length) % ARTWORKS.length); }
-                else if (e.key === '+' || e.key === '=') { e.preventDefault(); applyZoom(modalZoom + 0.35); }
-                else if (e.key === '-') { e.preventDefault(); applyZoom(modalZoom - 0.35); }
-                return;
-            }
-            if (!catalogModal.classList.contains('hidden')) {
-                if (e.key === 'Escape') { e.preventDefault(); catalogModal.classList.add('hidden'); viewport.focus(); }
-                return;
-            }
-
-            const isFocused = document.activeElement === viewport || document.fullscreenElement === viewport;
-            if (!gameActive || !isFocused) return;
-
-            const k = e.key.toLowerCase();
-            if (['arrowup','arrowdown','arrowleft','arrowright',' ','w','a','s','d'].includes(k)) {
-                e.preventDefault();
-                player.target = null;
-            }
-            keys[k] = true;
-
-            if (k === 'e' || k === ' ' || k === 'enter') {
-                if (nearbyArtwork) { e.preventDefault(); openArtwork(nearbyArtwork.id); }
-            } else if (k === 'm') {
-                document.getElementById('btn-toggle-minimap').click();
-            }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            keys[e.key.toLowerCase()] = false;
-        });
-
-        // Clic en el canvas: abrir obra directamente o caminar hacia ese punto
-        canvas.addEventListener('mousedown', (e) => {
-            if (!modal.classList.contains('hidden') || !catalogModal.classList.contains('hidden')) return;
-            if (!startOverlay.classList.contains('hidden')) return;
-            if (window.__disablePageTools) window.__disablePageTools();
-            gameActive = true;
-            viewport.focus();
-
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const worldX = (e.clientX - rect.left) * scaleX + camera.x;
-            const worldY = (e.clientY - rect.top) * scaleY + camera.y;
-            const tx = Math.floor(worldX / TILE);
-            const ty = Math.floor(worldY / TILE);
-
-            // ¿Hizo clic en una obra?
-            const clickedArt = artworkByTile.get(`${tx},${ty}`);
-            if (clickedArt) {
-                const dist = Math.hypot((clickedArt.x + 0.5) * TILE - player.x, (clickedArt.y + 0.5) * TILE - player.y);
-                if (dist < TILE * 3.8) {
-                    openArtwork(clickedArt.id);
-                } else {
-                    // Caminar hasta frente a la obra
-                    const off = { S:[0,1], N:[0,-1], E:[1,0], W:[-1,0] }[clickedArt.face];
-                    player.target = { x: (clickedArt.x + off[0] + 0.5) * TILE, y: (clickedArt.y + off[1] + 0.5) * TILE, openId: clickedArt.id };
-                }
-                return;
-            }
-
-            if (!isSolid(tx, ty)) {
-                player.target = { x: worldX, y: worldY, openId: null };
-            }
-        });
-
-        // --- REDIMENSIONADO DEL CANVAS DEL MUSEO ---
-        function resizeMuseumCanvas() {
-            const rect = viewport.getBoundingClientRect();
-            // Resolución lógica nítida estilo pixel art (máx ~768px ancho interno escalado)
-            const targetW = Math.min(768, Math.max(480, Math.floor(rect.width * 0.85)));
-            const aspect = rect.height / Math.max(1, rect.width);
-            canvas.width = targetW;
-            canvas.height = Math.max(270, Math.floor(targetW * aspect));
-            ctx.imageSmoothingEnabled = false;
-        }
-        window.addEventListener('resize', resizeMuseumCanvas);
-        document.addEventListener('fullscreenchange', () => setTimeout(resizeMuseumCanvas, 60));
-        resizeMuseumCanvas();
-
-        // --- FÍSICA Y COLISIONES DEL JUGADOR ---
-        function canOccupy(px, py) {
-            const r = 9; // radio hitbox del jugador
-            return !isSolid(Math.floor((px - r) / TILE), Math.floor((py - r) / TILE)) &&
-                   !isSolid(Math.floor((px + r) / TILE), Math.floor((py - r) / TILE)) &&
-                   !isSolid(Math.floor((px - r) / TILE), Math.floor((py + r) / TILE)) &&
-                   !isSolid(Math.floor((px + r) / TILE), Math.floor((py + r) / TILE));
-        }
-
-        function update(dt) {
-            if (!modal.classList.contains('hidden') || !catalogModal.classList.contains('hidden')) return;
-
-            let dx = 0, dy = 0;
-            if (keys['w'] || keys['arrowup'] || touchDir.up) dy -= 1;
-            if (keys['s'] || keys['arrowdown'] || touchDir.down) dy += 1;
-            if (keys['a'] || keys['arrowleft'] || touchDir.left) dx -= 1;
-            if (keys['d'] || keys['arrowright'] || touchDir.right) dx += 1;
-
-            if (dx === 0 && dy === 0 && player.target) {
-                const vx = player.target.x - player.x;
-                const vy = player.target.y - player.y;
-                const dist = Math.hypot(vx, vy);
-                if (dist < 6) {
-                    const openId = player.target.openId;
-                    player.target = null;
-                    if (openId !== null && openId !== undefined) openArtwork(openId);
-                } else {
-                    dx = vx / dist;
-                    dy = vy / dist;
-                }
-            }
-
-            const len = Math.hypot(dx, dy);
-            if (len > 0.01) {
-                dx /= len; dy /= len;
-                const speed = (keys['shift'] ? 215 : 140) * dt;
-                const nx = player.x + dx * speed;
-                const ny = player.y + dy * speed;
-
-                let moved = false;
-                if (canOccupy(nx, player.y)) { player.x = nx; moved = true; }
-                if (canOccupy(player.x, ny)) { player.y = ny; moved = true; }
-
-                if (!moved && player.target) player.target = null;
-
-                if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? 'right' : 'left';
-                else player.dir = dy > 0 ? 'down' : 'up';
-
-                player.moving = moved;
-                player.animTime += dt * (keys['shift'] ? 12 : 8);
-                player.stepTimer += dt;
-                if (moved && player.stepTimer > (keys['shift'] ? 0.22 : 0.34)) {
-                    player.stepTimer = 0;
-                    const tileUnder = map[Math.floor(player.y / TILE)]?.[Math.floor(player.x / TILE)];
-                    playStepSound(tileUnder === T_FLOOR);
-                    dustParticles.push({
-                        x: player.x + (Math.random() - 0.5) * 6,
-                        y: player.y + 8,
-                        vx: (Math.random() - 0.5) * 12,
-                        vy: -8 - Math.random() * 10,
-                        life: 0.45,
-                        color: tileUnder === T_FLOOR ? '#71717a' : '#86efac'
-                    });
-                }
-            } else {
-                player.moving = false;
-            }
-
-            // Actualizar partículas de pasos
-            for (let i = dustParticles.length - 1; i >= 0; i--) {
-                const p = dustParticles[i];
-                p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-                if (p.life <= 0) dustParticles.splice(i, 1);
-            }
-
-            // Cámara suave centrada en el jugador
-            const targetCamX = Math.max(0, Math.min(MAP_W * TILE - canvas.width, player.x - canvas.width / 2));
-            const targetCamY = Math.max(0, Math.min(MAP_H * TILE - canvas.height, player.y - canvas.height / 2));
-            camera.x += (targetCamX - camera.x) * Math.min(1, dt * 10);
-            camera.y += (targetCamY - camera.y) * Math.min(1, dt * 10);
-
-            // Actualizar sala actual en HUD
-            const ptx = Math.floor(player.x / TILE);
-            const pty = Math.floor(player.y / TILE);
-            const roomInfo = getCurrentRoom(ptx, pty);
-            if (hudRoomName.textContent !== roomInfo.label) {
-                hudRoomName.textContent = roomInfo.label;
-                document.querySelectorAll('[data-tp]').forEach(b => {
-                    b.classList.toggle('active', ROOM_SPAWNS[b.dataset.tp]?.label === roomInfo.label);
-                });
-            }
-
-            // Detectar obra más cercana dentro del rango de interacción
-            let bestArt = null;
-            let bestDist = TILE * 1.95;
-            for (const a of ARTWORKS) {
-                const ax = (a.x + 0.5) * TILE;
-                const ay = (a.y + 0.5) * TILE;
-                const d = Math.hypot(ax - player.x, ay - player.y);
-                if (d < bestDist) {
-                    bestDist = d;
-                    bestArt = a;
-                }
-            }
-            nearbyArtwork = bestArt;
-            if (nearbyArtwork) {
-                hudPrompt.classList.remove('hidden');
-                hudPromptTitle.textContent = nearbyArtwork.title;
-            } else {
-                hudPrompt.classList.add('hidden');
-            }
-        }
-
-        // --- DIBUJO DE CUADRO / POEMA PIXEL ART SOBRE MURO ---
-        function drawArtworkOnWall(a, sx, sy, isHighlighted) {
-            const isSeen = visitedSet.has(a.id);
-            const isPoem = a.category === 'poema';
-            const isTitle = a.category === 'titulo' || a.category === 'intro';
-
-            // Foco de luz cálida en el suelo frente a la obra
-            ctx.save();
-            const off = { S:[0,1], N:[0,-1], E:[1,0], W:[-1,0] }[a.face];
-            const fx = sx + off[0] * TILE + TILE / 2;
-            const fy = sy + off[1] * TILE + TILE / 2;
-            const grad = ctx.createRadialGradient(fx, fy, 2, fx, fy, TILE * 0.85);
-            grad.addColorStop(0, isHighlighted ? 'rgba(241, 37, 78, 0.32)' : 'rgba(255, 244, 214, 0.16)');
-            grad.addColorStop(1, 'rgba(255, 244, 214, 0)');
-            ctx.fillStyle = grad;
-            ctx.fillRect(fx - TILE, fy - TILE, TILE * 2, TILE * 2);
-            ctx.restore();
-
-            // Resaltado interactivo
-            if (isHighlighted) {
-                ctx.fillStyle = 'rgba(241, 37, 78, 0.35)';
-                ctx.fillRect(sx - 2, sy - 2, TILE + 4, TILE + 4);
-            }
-
-            // Geometría del marco según orientación del muro
-            if (a.face === 'S' || a.face === 'N') {
-                const frameY = a.face === 'S' ? sy + 12 : sy + 4;
-                const frameH = 16;
-                // Marco exterior (madera de roble o rojo carmesí para poemas/títulos)
-                ctx.fillStyle = isHighlighted ? '#f1254e' : (isPoem ? '#7f1d1d' : (isTitle ? '#18181b' : '#5c3a21'));
-                ctx.fillRect(sx + 4, frameY, 24, frameH);
-                // Paspartú / papel
-                ctx.fillStyle = isPoem ? '#f5efe6' : (isTitle ? '#e4e4e7' : '#d6cfc2');
-                ctx.fillRect(sx + 6, frameY + 2, 20, frameH - 4);
-                // Miniatura simbólica pixel art del grabado o líneas de poema
-                if (isPoem) {
-                    ctx.fillStyle = '#3f3f46';
-                    ctx.fillRect(sx + 8, frameY + 4, 14, 1);
-                    ctx.fillRect(sx + 8, frameY + 7, 16, 1);
-                    ctx.fillRect(sx + 8, frameY + 10, 11, 1);
-                } else if (isTitle) {
-                    ctx.fillStyle = '#f1254e';
-                    ctx.fillRect(sx + 8, frameY + 5, 16, 2);
-                    ctx.fillStyle = '#18181b';
-                    ctx.fillRect(sx + 10, frameY + 9, 12, 2);
-                } else {
-                    // Grabado de Goya en tonos sepia/carbón
-                    ctx.fillStyle = '#292524';
-                    ctx.fillRect(sx + 8, frameY + 4, 16, 8);
-                    ctx.fillStyle = '#a8a29e';
-                    const seed = (a.id * 17) % 5;
-                    ctx.fillRect(sx + 9 + seed, frameY + 5, 5, 3);
-                    ctx.fillRect(sx + 14, frameY + 7, 6, 4);
-                }
-            } else {
-                // Muros Este/Oeste: perfil del cuadro sobresaliendo del muro
-                const barX = a.face === 'E' ? sx + TILE - 7 : sx + 1;
-                ctx.fillStyle = isHighlighted ? '#f1254e' : (isPoem ? '#7f1d1d' : '#5c3a21');
-                ctx.fillRect(barX, sy + 5, 6, 22);
-                ctx.fillStyle = isPoem ? '#f5efe6' : '#d6cfc2';
-                ctx.fillRect(barX + 1, sy + 7, 4, 18);
-                ctx.fillStyle = '#292524';
-                ctx.fillRect(barX + 2, sy + 9, 2, 14);
-            }
-
-            // Indicador de estado (punto esmeralda si ya fue vista)
-            if (isSeen) {
-                ctx.fillStyle = '#10b981';
-                ctx.fillRect(sx + TILE - 6, sy + 2, 4, 4);
-            }
-        }
-
-        // --- DIBUJO DEL PERSONAJE PIXEL ART (ESTILO MINECRAFT 2D) ---
-        function drawPlayer(sx, sy) {
-            const px = Math.round(sx);
-            const py = Math.round(sy);
-            const swing = player.moving ? Math.sin(player.animTime) * 3 : 0;
-            const bob = player.moving ? Math.abs(Math.cos(player.animTime)) * 1.5 : 0;
-
-            // Sombra en el suelo
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.fillRect(px - 9, py + 7, 18, 5);
-
-            // Piernas (pantalón azul Minecraft)
-            ctx.fillStyle = '#1d4ed8';
-            ctx.fillRect(px - 6, py + 1 + swing * 0.6, 5, 8);
-            ctx.fillStyle = '#1e3a8a';
-            ctx.fillRect(px + 1, py + 1 - swing * 0.6, 5, 8);
-
-            // Torso (camiseta cian estilo Steve con acento carmesí Fragmentos)
-            ctx.fillStyle = '#0ea5e9';
-            ctx.fillRect(px - 7, py - 9 - bob, 14, 11);
-            ctx.fillStyle = '#f1254e';
-            ctx.fillRect(px - 7, py - 2 - bob, 14, 2);
-
-            // Brazos
-            ctx.fillStyle = '#e2a878';
-            ctx.fillRect(px - 10, py - 8 - bob - swing * 0.5, 3, 9);
-            ctx.fillRect(px + 7, py - 8 - bob + swing * 0.5, 3, 9);
-
-            // Cabeza cuadrada pixel art
-            ctx.fillStyle = '#e2a878';
-            ctx.fillRect(px - 6, py - 20 - bob, 12, 11);
-
-            // Cabello marrón Minecraft
-            ctx.fillStyle = '#3f230f';
-            ctx.fillRect(px - 6, py - 21 - bob, 12, 4);
-            if (player.dir === 'up') {
-                ctx.fillRect(px - 6, py - 18 - bob, 12, 8);
-            } else if (player.dir === 'left') {
-                ctx.fillRect(px - 1, py - 18 - bob, 7, 6);
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 5, py - 15 - bob, 2, 2);
-                ctx.fillStyle = '#1e3a8a'; ctx.fillRect(px - 5, py - 15 - bob, 1, 2);
-            } else if (player.dir === 'right') {
-                ctx.fillRect(px - 6, py - 18 - bob, 7, 6);
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(px + 3, py - 15 - bob, 2, 2);
-                ctx.fillStyle = '#1e3a8a'; ctx.fillRect(px + 4, py - 15 - bob, 1, 2);
-            } else {
-                // Mirando hacia abajo (frente)
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(px - 4, py - 15 - bob, 2, 2);
-                ctx.fillRect(px + 2, py - 15 - bob, 2, 2);
-                ctx.fillStyle = '#1e3a8a';
-                ctx.fillRect(px - 3, py - 15 - bob, 1, 2);
-                ctx.fillRect(px + 2, py - 15 - bob, 1, 2);
-                ctx.fillStyle = '#9a6343';
-                ctx.fillRect(px - 2, py - 12 - bob, 4, 1);
-            }
-        }
-
-        // --- RENDER PRINCIPAL DEL JUEGO ---
-        function drawWorld() {
-            ctx.imageSmoothingEnabled = false;
-            ctx.fillStyle = '#111111';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            const startCol = Math.max(0, Math.floor(camera.x / TILE) - 1);
-            const endCol = Math.min(MAP_W - 1, Math.ceil((camera.x + canvas.width) / TILE) + 1);
-            const startRow = Math.max(0, Math.floor(camera.y / TILE) - 1);
-            const endRow = Math.min(MAP_H - 1, Math.ceil((camera.y + canvas.height) / TILE) + 1);
-
-            const camX = Math.floor(camera.x);
-            const camY = Math.floor(camera.y);
-
-            // 1. Dibujar mapa de bloques
-            for (let y = startRow; y <= endRow; y++) {
-                for (let x = startCol; x <= endCol; x++) {
-                    const t = map[y][x];
-                    const sx = x * TILE - camX;
-                    const sy = y * TILE - camY;
-                    const hash = (x * 73 + y * 37) & 3;
-
-                    if (t === T_FLOOR) {
-                        ctx.drawImage(floorTiles[hash], sx, sy, TILE, TILE);
-                    } else if (t === T_GRASS) {
-                        ctx.drawImage(grassTiles[hash % 3], sx, sy, TILE, TILE);
-                    } else if (t === T_PATH) {
-                        ctx.drawImage(pathTile, sx, sy, TILE, TILE);
-                    } else if (t === T_STONE) {
-                        ctx.drawImage(stoneTile, sx, sy, TILE, TILE);
-                    } else if (t === T_WALL) {
-                        const southIsFloor = y + 1 < MAP_H && (map[y + 1][x] === T_FLOOR || map[y + 1][x] === T_GRASS || map[y + 1][x] === T_PATH);
-                        ctx.drawImage(southIsFloor ? wallFrontTile : wallTopTile, sx, sy, TILE, TILE);
-                    } else if (t === T_GLASS) {
-                        ctx.drawImage(glassTile, sx, sy, TILE, TILE);
-                    } else if (t === T_BENCH) {
-                        ctx.drawImage(benchTile, sx, sy, TILE, TILE);
-                    } else if (t === T_TREE) {
-                        ctx.drawImage(treeTile, sx, sy, TILE, TILE);
-                    }
-                }
-            }
-
-            // 2. Etiquetas discretas grabadas en el piso de cada sala
-            ctx.save();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-            ctx.font = 'bold 14px "Teko", sans-serif';
-            ctx.textAlign = 'center';
-            const floorLabels = [
-                [12.5, 15.5, 'SALA 1 · LA GUERRA I'],
-                [36.5, 15.5, 'SALA 2 · LA GUERRA II'],
-                [57.5, 15.5, 'SALA 3 · LA HAMBRUNA'],
-                [71.0, 17.5, 'SALA 4 · CAPRICHOS ENFÁTICOS'],
-                [24.0, 8.2,  'GALERÍA DE POESÍA'],
-            ];
-            floorLabels.forEach(([lx, ly, txt]) => {
-                ctx.fillText(txt, lx * TILE - camX, ly * TILE - camY);
-            });
-            ctx.restore();
-
-            // 3. Dibujar las obras visibles sobre los muros
-            for (const a of ARTWORKS) {
-                if (a.x < startCol || a.x > endCol || a.y < startRow || a.y > endRow) continue;
-                drawArtworkOnWall(a, a.x * TILE - camX, a.y * TILE - camY, nearbyArtwork && nearbyArtwork.id === a.id);
-            }
-
-            // 4. Indicador de destino si camina con clic
-            if (player.target) {
-                const tx = player.target.x - camX;
-                const ty = player.target.y - camY;
-                ctx.strokeStyle = '#f1254e';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(tx - 5, ty - 5, 10, 10);
-            }
-
-            // 5. Partículas de polvo de pasos
-            for (const p of dustParticles) {
-                ctx.globalAlpha = Math.max(0, p.life * 2);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(p.x - camX, p.y - camY, 3, 3);
-                ctx.globalAlpha = 1;
-            }
-
-            // 6. Personaje
-            drawPlayer(player.x - camX, player.y - camY);
-
-            // 7. Tooltip flotante Minecraft sobre la obra cercana
-            if (nearbyArtwork) {
-                const ax = (nearbyArtwork.x + 0.5) * TILE - camX;
-                const ay = nearbyArtwork.y * TILE - camY - 10;
-                const label = nearbyArtwork.title.length > 34 ? nearbyArtwork.title.slice(0, 33) + '…' : nearbyArtwork.title;
-                ctx.save();
-                ctx.font = 'bold 10px "Space Mono", monospace';
-                const tw = ctx.measureText(label).width + 14;
-                const bx = Math.max(6, Math.min(canvas.width - tw - 6, ax - tw / 2));
-                const by = Math.max(6, ay - 16);
-                ctx.fillStyle = 'rgba(17, 17, 17, 0.92)';
-                ctx.fillRect(bx, by, tw, 18);
-                ctx.strokeStyle = '#f1254e';
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(bx, by, tw, 18);
-                ctx.fillStyle = '#ffffff';
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(label, bx + 7, by + 9);
-                ctx.restore();
-            }
-        }
-
-        // --- MINIMAPA ---
-        function drawMinimap() {
-            if (!minimapVisible) return;
-            const s = 2; // 84*2 = 168px, 34*2 = 68px
-            miniCtx.fillStyle = '#18181b';
-            miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
-
-            for (let y = 0; y < MAP_H; y++) {
-                for (let x = 0; x < MAP_W; x++) {
-                    const t = map[y][x];
-                    if (t === T_GRASS || t === T_TREE) miniCtx.fillStyle = '#2d4a22';
-                    else if (t === T_FLOOR) miniCtx.fillStyle = '#3f3f46';
-                    else if (t === T_WALL) miniCtx.fillStyle = '#e5e7eb';
-                    else if (t === T_STONE) miniCtx.fillStyle = '#71717a';
-                    else if (t === T_PATH) miniCtx.fillStyle = '#a1a1aa';
-                    else if (t === T_BENCH) miniCtx.fillStyle = '#92400e';
-                    else if (t === T_GLASS) miniCtx.fillStyle = '#38bdf8';
-                    miniCtx.fillRect(x * s, y * s, s, s);
-                }
-            }
-
-            // Obras en el minimapa
-            for (const a of ARTWORKS) {
-                miniCtx.fillStyle = visitedSet.has(a.id) ? '#4ee2d2' : '#f1254e';
-                miniCtx.fillRect(a.x * s, a.y * s, s, s);
-            }
-
-            // Jugador
-            const px = Math.floor((player.x / TILE) * s);
-            const py = Math.floor((player.y / TILE) * s);
-            miniCtx.fillStyle = '#fde047';
-            miniCtx.fillRect(px - 2, py - 2, 4, 4);
-        }
-
-        // Clic en minimapa para teletransportar a cualquier tile caminable
-        miniCanvas.addEventListener('click', (e) => {
-            const rect = miniCanvas.getBoundingClientRect();
-            const tx = Math.floor(((e.clientX - rect.left) / rect.width) * MAP_W);
-            const ty = Math.floor(((e.clientY - rect.top) / rect.height) * MAP_H);
-            if (!isSolid(tx, ty)) {
-                player.x = (tx + 0.5) * TILE;
-                player.y = (ty + 0.5) * TILE;
-                player.target = null;
-                startOverlay.classList.add('hidden');
-                gameActive = true;
-                viewport.focus();
-            }
-        });
-
-        // --- BUCLE PRINCIPAL ---
-        let lastTime = performance.now();
-        function loop(now) {
-            const dt = Math.min(0.05, (now - lastTime) / 1000);
-            lastTime = now;
-            update(dt);
-            drawWorld();
-            drawMinimap();
-            requestAnimationFrame(loop);
-        }
-        requestAnimationFrame(loop);
-    })();
-    </script>
-
-    <script>
-    /* ===== Eaglercraft embebido (sección 04) ===== */
-    (function () {
-        // Cambia esta dirección si quieres usar otro cliente/espejo de Eaglercraft
-        const DEFAULT_EAGLER_URL = 'eaglercraft.html';
-        const KEY = 'eagler-url-v2';
-
-        const frame = document.getElementById('eagler-frame');
-        const input = document.getElementById('eagler-url');
-        const overlay = document.getElementById('eagler-start-overlay');
-        const viewport = document.getElementById('eagler-viewport');
-        const newTab = document.getElementById('eagler-newtab');
-
-        let blobUrl = null;
-        let url = DEFAULT_EAGLER_URL;
-        try { url = localStorage.getItem(KEY) || DEFAULT_EAGLER_URL; } catch (e) {}
-        input.value = url;
-        newTab.href = url;
-
-        function normalize(v) {
-            v = (v || '').trim();
-            if (!v) return DEFAULT_EAGLER_URL;
-            if (!/^(https?:)?\/\//i.test(v) && !/^(\.{0,2}\/)?[\w\-. ]+(\/[\w\-. ]+)*\.html?$/i.test(v)) v = 'https://' + v;
-            return v;
-        }
-
-        function load() {
-            if (input.value.startsWith('Archivo local') && blobUrl) { overlay.classList.add('hidden'); frame.src = blobUrl; return; }
-            url = normalize(input.value);
-            input.value = url;
-            newTab.href = url;
-            try { localStorage.setItem(KEY, url); } catch (e) {}
-            overlay.classList.add('hidden');
-            frame.src = url;
-            setTimeout(() => frame.focus(), 300);
-        }
-
-        document.getElementById('eagler-file').addEventListener('change', (e) => {
-            const f = e.target.files && e.target.files[0];
-            if (!f) return;
-            if (blobUrl) URL.revokeObjectURL(blobUrl);
-            blobUrl = URL.createObjectURL(f);
-            overlay.classList.add('hidden');
-            frame.src = blobUrl;
-            input.value = 'Archivo local: ' + f.name;
-            newTab.href = blobUrl;
-            setTimeout(() => frame.focus(), 300);
-        });
-        document.getElementById('eagler-start').addEventListener('click', load);
-        document.getElementById('eagler-load').addEventListener('click', load);
-        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
-        document.getElementById('eagler-reload').addEventListener('click', () => {
-            if (frame.getAttribute('src')) frame.src = frame.src; else load();
-        });
-        newTab.addEventListener('click', () => { if (!input.value.startsWith('Archivo local')) newTab.href = normalize(input.value); });
-        document.getElementById('eagler-fullscreen').addEventListener('click', () => {
-            if (!document.fullscreenElement) viewport.requestFullscreen?.();
-            else document.exitFullscreen?.();
-        });
-    })();
-    </script>
-
-</body>
-</html>
+                <div data-i18n-html="eagler.controlsHtml"><strong>Controles:</strong> [WASD] Caminar · [Espacio] Saltar · [Ratón] Mirar · [E] Inventario · [Esc] Soltar cursor</div>
+                <div data-i18n-html="eagler.iframeErrorHtml"><strong>¿Error "rechazó la conexión"?</strong> Esa web no permite ... (Restantes: 201 KB)
