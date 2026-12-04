@@ -1938,16 +1938,25 @@ $("#modal").addEventListener("click", (e) => {
   if (e.target.id === "modal") close();
 });
 (() => {
+  /* en teléfono el collage de fondo era demasiado grande para la pantalla: billetes de 240 px borrosos tapaban el título.
+     Ahora: menos piezas, más pequeñas y más tenues, sin el filtro ondulado (#wob, que además es muy pesado de dibujar)
+     y ninguna detrás del título. */
+  const movil = innerWidth < 600;
   const bg = $("#bg"),
-    n = innerWidth < 600 ? 16 : 30,
+    n = movil ? 10 : 30,
     ps = [];
   for (let i = 0; i < n; i++) {
     const it = ITEMS[i % ITEMS.length],
       z = Math.random(),
-      w = it.t === "coin" ? 50 + z * 90 : 90 + z * 150;
+      w = movil
+        ? it.t === "coin" ? 34 + z * 40 : 70 + z * 60
+        : it.t === "coin" ? 50 + z * 90 : 90 + z * 150;
     const p = document.createElement("div");
     p.className = "p";
-    p.style.cssText = `width:${w}px;left:${Math.random() * 100 - 5}%;top:${Math.random() * 100 - 5}%;opacity:${0.25 + z * 0.4};z-index:${Math.round(z * 10)};filter:${z < 0.4 ? "url(#wob) blur(2.5px)" : z < 0.7 ? "blur(1px)" : "none"};transform:rotateX(${Math.random() * 24 - 12}deg) rotateY(${Math.random() * 24 - 12}deg) rotateZ(${Math.random() * 20 - 10}deg) skewX(${Math.random() * 6 - 3}deg)`;
+    const top = movil ? 34 + Math.random() * 66 : Math.random() * 100 - 5,
+      op = movil ? 0.16 + z * 0.24 : 0.25 + z * 0.4,
+      fl = movil ? (z < 0.5 ? "blur(1.5px)" : "none") : z < 0.4 ? "url(#wob) blur(2.5px)" : z < 0.7 ? "blur(1px)" : "none";
+    p.style.cssText = `width:${w}px;left:${Math.random() * 100 - 5}%;top:${top}%;opacity:${op};z-index:${Math.round(z * 10)};filter:${fl};transform:rotateX(${Math.random() * 24 - 12}deg) rotateY(${Math.random() * 24 - 12}deg) rotateZ(${Math.random() * 20 - 10}deg) skewX(${Math.random() * 6 - 3}deg)`;
     p.innerHTML = face(it, Math.random() < 0.5 ? "a" : "r");
     p.firstChild.style.animation = `drift ${5 + Math.random() * 6}s ease-in-out ${-Math.random() * 8}s infinite`;
     bg.appendChild(p);

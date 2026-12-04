@@ -90,6 +90,9 @@ const logros=new Set();try{JSON.parse(localStorage.getItem('museos.logros')||'[]
 const guardarLogros=()=>{try{localStorage.setItem('museos.logros',JSON.stringify([...logros]))}catch(e){}};
 const guardarModo=()=>{try{localStorage.setItem('museos.modo',modo)}catch(e){}};
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* fecha de la versión publicada (la da el servidor: en GitHub Pages es la hora en que se publicó). Sirve para saber si un
+   navegador está mostrando una copia vieja: si la fecha no coincide con la del último cambio, hay que recargar sin caché. */
+try{const d=new Date(document.lastModified),v=document.getElementById('ver');if(v&&!isNaN(d))v.textContent='Versión del '+d.toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){}
 /* teléfonos y equipos modestos: el ambiente de selva queda quieto (las frondas que se mecen y el desenfoque del primer plano
    obligaban a repintar toda la pantalla en cada cuadro). Se ve igual, solo sin ese balanceo. */
 const LITE=matchMedia('(pointer:coarse)').matches||innerWidth<760||(navigator.hardwareConcurrency||8)<=4;

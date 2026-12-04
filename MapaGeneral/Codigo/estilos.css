@@ -403,3 +403,7 @@ body.fin #rayos{background:conic-gradient(from 150deg at 50% -12%,#0000 0 2%,#ff
  .bc{break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){.ojo{opacity:.7}.niebla{animation:none}}
+
+/* fecha de la versión (esquina inferior izquierda, discreta) */
+#ver{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:5;font:11px "Alegreya Sans",system-ui,sans-serif;color:#f3e3b5;opacity:.5;pointer-events:none}
+body.museo-abierto #ver{display:none}
