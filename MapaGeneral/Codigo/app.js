@@ -226,7 +226,10 @@ addEventListener('beforeunload',e=>{if(act>=0){acumular();e.preventDefault();e.r
    · TRANSICION.activa=false la desactiva (se vuelve al paso directo de antes). En el recorrido libre nunca se usa. */
 const TRANSICION={activa:true,dir:VIDEOS+'Transiciones/',ms:3400,maxMs:16000};   // los videos traen la voz del narrador (duran 8–10 s)
 const tr=document.createElement('div');tr.id='mtr';
-tr.innerHTML='<video playsinline preload="auto"></video>'
+/* el video va dentro de un televisor: en pantalla horizontal el televisor no se nota (el video llena la pantalla);
+   en un teléfono vertical se ve el televisor completo en un cuarto oscuro, así el video 16:9 no queda recortado */
+tr.innerHTML='<div class="tr-tv" aria-hidden="true"><i class="tr-ant"></i><div class="tr-caja"><div class="tr-pant"><video playsinline preload="auto"></video><i class="tr-lineas"></i><i class="tr-brillo"></i></div>'
+ +'<div class="tr-panel"><i class="tr-rejilla"></i><i class="tr-led"></i><i class="tr-perilla"></i><i class="tr-perilla"></i></div></div><i class="tr-patas"></i></div>'
  +'<svg viewBox="0 0 600 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="tr-r0"/><path class="tr-r"/>'
  +'<circle class="tr-a" r="16"/><circle class="tr-b" r="16"/><text class="tr-na" text-anchor="middle"></text><text class="tr-nb" text-anchor="middle"></text>'
  +'<g class="tr-barco"><path d="M-16 4H16L10 14H-10Z" fill="#5a3418"/><path d="M0 4V-22" stroke="#2a190c" stroke-width="2.5"/><path d="M1-20 15-2H1Z" fill="#fff6d6"/><path d="M-1-16-12-2H-1Z" fill="#f2e8c8"/></g></svg>'

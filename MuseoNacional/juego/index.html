@@ -1019,8 +1019,12 @@ const sk = { ctx: null, items: [], sel: 0, cd: 0 };
 function sackItems() {
   const out = [];
   for (let i = 0; i < N_ISL; i++) islandWorks(i).forEach((o, j) => { if (o.removida) { const key = i + ':' + j; out.push({ i, j, o, key, placed: !!(save.restored[i] || save.placed[key]) }); } });
-  return out;
+  /* las obras van revueltas en el saco (si salieran en el orden de las islas, el jugador no tendría que pensar a cuál
+     pertenece cada una). El orden se sortea una vez por partida y no cambia mientras se juega, para que no salten. */
+  return out.sort((a, b) => sackRank(a.key) - sackRank(b.key));
 }
+const SACK_ORD = {};
+const sackRank = (k) => (k in SACK_ORD ? SACK_ORD[k] : (SACK_ORD[k] = Math.random()));
 const sackPending = () => sackItems().filter((it) => !it.placed);
 const islandDone = (i) => islandWorks(i).every((o, j) => !o.removida || save.placed[i + ':' + j] || save.restored[i]);
 const allDelivered = () => { for (let i = 0; i < N_ISL; i++) if (!save.restored[i] && islandWorks(i).some((o) => o.removida)) return false; return true; };
@@ -1527,7 +1531,7 @@ const RETOS = {
     ok: '¡Todas las obras están a salvo en el saco!', make: gameDurante
   },
   salida: {
-    n: 3, titulo: 'El Chamán del Cofre', lugar: 'El cofre de la Isla Calavera', vidas: '5 corazones',
+    n: 3, titulo: 'El Chamán del Cofre', lugar: 'El cofre de la Isla Calavera', vidas: '1 corazón',
     historia: 'Al tocar el cofre despierta el chamán custodio de la memoria. Cree que el pirata es un colono español. Sobrevive a sus cinco fases (desde la tercera se fatiga) y golpéalo una sola vez cuando quede agotado.',
     ctrl: 'MOVER: flechas / WASD.  ATACAR: A / Espacio / E.  ESQUIVAR: B / Esc. Sobrevive a sus 5 fases (desde la 3.ª se fatiga): cuando su escudo cae y brilla, solo podrás golpearlo UNA vez.',
     ok: 'El chamán baja su bastón y deja que el saco con las obras zarpe contigo.', make: gameSalida
@@ -1973,7 +1977,8 @@ const SPELL = { anillo: 'ANILLO DE ESPÍRITUS', apunta: 'DARDOS DE FUEGO', espir
 const SPELLC = { anillo: '179,107,255', apunta: '255,154,74', espiral: '122,255,216', rayos: '255,240,150' };
 const ORBK = { '#b36bff': 'esp', '#ff9a4a': 'fue', '#7affd8': 'alm' }, ORBC = { esp: '179,107,255', fue: '255,140,60', alm: '122,255,216' };
 function gameSalida() {
-  const G = { name: 'salida', hp: 5, max: 5, result: null, time: 0, inv: 0, flash: 0, atk: 0, atkCd: 0, dash: 0, dashCd: 0, dashV: [0, -1], hit: null, bl: [], strikes: [], end: 0, pt: [], ghosts: [], scorch: [], banner: null, phaseB: null, shRip: 0, P: { x: 200, y: 240, dir: 'u', fr: 0, t: 0 },
+  const G = { name: 'salida', hp: 1, max: 1,   // un solo corazón: un golpe del chamán y se repite el reto
+    result: null, time: 0, inv: 0, flash: 0, atk: 0, atkCd: 0, dash: 0, dashCd: 0, dashV: [0, -1], hit: null, bl: [], strikes: [], end: 0, pt: [], ghosts: [], scorch: [], banner: null, phaseB: null, shRip: 0, P: { x: 200, y: 240, dir: 'u', fr: 0, t: 0 },
     S: { x: 200, y: 110, hp: 1, max: 1, casts: 0, st: 'tele', ts: 0.6, shield: true, vis: 1, hurt: 0, pat: [], pt: 0, dur: 0, fired: {}, acc: 0, moved: false, hitDone: false } };
   const BX0 = 28, BX1 = 372, BY0 = 64, BY1 = 272, S = G.S, P = G.P;
   const phase = () => Math.min(5, S.casts + 1);   // 5 fases, cada hechizo más fuerte; desde la 3.ª se fatiga; tras la 5.ª baja el escudo
