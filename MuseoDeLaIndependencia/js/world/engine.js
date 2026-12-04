@@ -61,7 +61,9 @@ export function createEngine({ canvas, rooms, salas, progress, getState, input, 
 
   // ---------- tamaño ----------
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    /* rendimiento: el lienzo ocupa toda la pantalla y se redibuja 60 veces por segundo. Con la densidad completa de un
+       teléfono (×2,6–×3) eran 2,4 millones de píxeles por cuadro; con ×1,5 son 3 veces menos y se ve casi igual. */
+    dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
     vw = window.innerWidth; vh = window.innerHeight;
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);

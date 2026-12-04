@@ -1023,8 +1023,8 @@
       const keys = {},
         rr = () => 22 + v * 4.5,
         cv = $("#cv"),
-        c = cv.getContext("2d"),
         mm = $("#mm").getContext("2d");
+      let c = cv.getContext("2d");   // "let": el piso en bloques (pisoBloque) dibuja un momento en otro lienzo
       ST.splice(0, ST.length, ...ST.filter((q) => !["rit","res","tri","mem","bai","inf"].includes(q[0])), ["sig","Sigilo","#2b2b3a"], ["mon","Domador","#a8324f"], ["gat","Gatero","#e07a05"], ["rel","Relámpago","#7a5bb0"]);
       $("#sl").innerHTML = ST.map(
         ([k, n, col]) =>
@@ -1644,6 +1644,47 @@
           c.arc(px + T / 2, py + 26, 5, 0, 7);
           c.fill();
         }
+      }
+      /* ---------- rendimiento: el piso por bloques ----------
+         Antes, cada cuadro dibujaba una por una las baldosas visibles (en un teléfono vertical, con el zoom mínimo, son
+         más de mil, y cada adoquín son 9 figuras): miles de órdenes de dibujo 60 veces por segundo. El piso no cambia, así
+         que ahora se dibuja UNA vez por bloques de 16×16 baldosas en lienzos guardados y cada cuadro solo pega esos bloques.
+         Los bloques se solapan unos píxeles (PPAD) para que no se vean costuras al inclinarlos en la vista isométrica. */
+      const PISO = new Map(), PCS = 16, PPAD = 3, COARSE = matchMedia("(pointer: coarse)").matches;   // COARSE: pantalla táctil (teléfono/tableta)
+      function pisoBaldosa(i, j) {
+        const t = M[j][i], x = i * T, y = j * T;
+        if (t === "#") {
+          if (near8(i, j)) return;   // ahí va una pared (se dibuja aparte, como antes)
+          c.fillStyle = (i + j) & 1 ? "#4fa866" : "#59b672";
+          c.fillRect(x, y, T, T);
+          return;
+        }
+        c.fillStyle = PAL[t === "n" ? "r" : t === "w" ? "c" : t][(i + j) & 1];
+        c.fillRect(x, y, T, T);
+        suelo(t, i, j, x, y);
+        if (t === "n") {
+          c.fillStyle = "#eab04a";
+          c.fillRect(x, y, 6, T);
+          c.fillRect(x + T - 6, y, 6, T);
+        }
+      }
+      function pisoBloque(bi, bj, sc) {
+        const key = bi + "," + bj + "," + sc;
+        let oc = PISO.get(key);
+        if (oc) { PISO.delete(key); PISO.set(key, oc); return oc; }   // el más usado queda al final (los viejos se botan primero)
+        const S = PCS * T + 2 * PPAD;
+        oc = document.createElement("canvas");
+        oc.width = oc.height = Math.ceil(S * sc);
+        const g = oc.getContext("2d"), c0 = c;
+        g.setTransform(sc, 0, 0, sc, (PPAD - bi * PCS * T) * sc, (PPAD - bj * PCS * T) * sc);
+        c = g;
+        try {
+          for (let j = Math.max(0, bj * PCS - 1); j <= Math.min(NR - 1, (bj + 1) * PCS); j++)
+            for (let i = Math.max(0, bi * PCS - 1); i <= Math.min(NC - 1, (bi + 1) * PCS); i++) pisoBaldosa(i, j);
+        } finally { c = c0; }
+        PISO.set(key, oc);
+        if (PISO.size > 30) PISO.delete(PISO.keys().next().value);
+        return oc;
       }
       function suelo(t, i, j, px, py) {
         const h = hs(i, j);
@@ -2896,7 +2937,8 @@
           c.fillRect(p.x - 22, p.y, 44, 6);
         });
       function draw(dt) {
-        const dpr = devicePixelRatio || 1,
+        /* rendimiento: en pantallas muy densas (teléfonos ×2,6–×3) se dibuja a ×1,25 (táctil) o ×1,5 como máximo; se ve casi igual y son 3–4 veces menos píxeles */
+        const dpr = Math.min(devicePixelRatio || 1, COARSE ? 1.25 : 1.5),
           VW = innerWidth,
           VH = innerHeight;
         if (cv.width !== VW * dpr) {
@@ -2976,6 +3018,11 @@
           pd = X + Y,
           es = [];
         c.setTransform(0.5 * k, 0.25 * k, -0.5 * k, 0.25 * k, e, f);
+        /* piso: bloques ya dibujados (ver pisoBloque) en vez de miles de baldosas por cuadro */
+        const psc = k > 1.1 ? 1 : k > 0.7 ? 0.75 : 0.5;
+        for (let bj = (j0 / PCS) | 0; bj <= ((j1 / PCS) | 0); bj++)
+          for (let bi = (i0 / PCS) | 0; bi <= ((i1 / PCS) | 0); bi++)
+            c.drawImage(pisoBloque(bi, bj, psc), bi * PCS * T - PPAD, bj * PCS * T - PPAD, PCS * T + 2 * PPAD, PCS * T + 2 * PPAD);
         for (let j = j0; j <= j1; j++)
           for (let i = i0; i <= i1; i++) {
             const t = M[j][i],
@@ -2996,9 +3043,7 @@
                     ),
                 });
               else {
-                const hh = hs(i, j);
-                c.fillStyle = (i + j) & 1 ? "#4fa866" : "#59b672";
-                c.fillRect(x, y, T, T);
+                const hh = hs(i, j);   // (el pasto de esta baldosa ya está en el bloque del piso)
                 if (hh < 6)
                   es.push({
                     d: dd + T / 2,
@@ -3011,15 +3056,6 @@
                   });
               }
               continue;
-            }
-            c.fillStyle =
-              PAL[t === "n" ? "r" : t === "w" ? "c" : t][(i + j) & 1];
-            c.fillRect(x, y, T, T);
-            suelo(t, i, j, x, y);
-            if (t === "n") {
-              c.fillStyle = "#eab04a";
-              c.fillRect(x, y, 6, T);
-              c.fillRect(x + T - 6, y, 6, T);
             }
             if (t === "w")
               es.push({ d: dd, f: () => paredIso(i, j, 1, "#8a5a14") });
