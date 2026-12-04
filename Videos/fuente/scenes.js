@@ -390,4 +390,5 @@ S['minecraft-tesoro'] = { dur: 7, label: 'Fin de la ruta', text: 'La memoria tam
   vignette(0.4); caption(t, this.dur, this.label, this.text, 4.8); grain(f); fades(t, this.dur, 0.5);
 } };
 window.SCENES = S;
-window.renderFrame = (name, i) => { const sc = S[name]; if (!sc._ok) { sc.setup && sc.setup(); sc._ok = true; } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); sc.draw(i / FPS, i); };
+/* k > 1 hace la escena más lenta (para que quepa la narración): el cuadro i se dibuja en el tiempo i/(FPS·k) */
+window.renderFrame = (name, i, k = 1) => { const sc = S[name]; if (!sc._ok) { sc.setup && sc.setup(); sc._ok = true; } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); sc.draw(i / FPS / k, i); };

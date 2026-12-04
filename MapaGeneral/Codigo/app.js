@@ -48,7 +48,7 @@ const SON=(()=>{
   get on(){return on},
   activar(){if(!on||!iniciar())return;if(ac.resume)ac.resume();activo=true;fundir(.55,1.5)},
   pausar(){activo=false;fundir(0,.6)},
-  alternar(){on=!on;try{localStorage.setItem('museos.sonido',on?'1':'0')}catch(e){}if(on)S.activar();else S.pausar();return on},
+  alternar(){on=!on;try{localStorage.setItem('museos.sonido',on?'1':'0')}catch(e){}if(on)S.activar();else S.pausar();dispatchEvent(new CustomEvent('museos-sonido',{detail:on}));return on},   // el aviso silencia también la narración
   /* acorde que se abre: final de la ruta */
   revelar(){suelto((t0,out)=>[261.6,329.6,392,523.3,659.3].forEach((fr,k)=>{const t=t0+k*.2,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.06);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(g).connect(out);o.start(t);o.stop(t+2.7)}))},
   /* golpe grave y disonante: advertencia de salida */
@@ -213,16 +213,16 @@ addEventListener('beforeunload',e=>{if(act>=0){acumular();e.preventDefault();e.r
         Videos/Transiciones/<desde>-<hasta>.webm      p. ej.  Videos/Transiciones/nacional-oro.webm     (opcional: .mp4 con el mismo nombre)
    · Si el archivo no existe, se usa la animación por defecto: el mapa del tesoro dibuja el tramo y un barco lo recorre.
    · TRANSICION.activa=false la desactiva (se vuelve al paso directo de antes). En el recorrido libre nunca se usa. */
-const TRANSICION={activa:true,dir:'../../Videos/Transiciones/',ms:3400,maxMs:12000};
+const TRANSICION={activa:true,dir:'../../Videos/Transiciones/',ms:3400,maxMs:16000};   // los videos traen la voz del narrador (duran 8–10 s)
 const tr=document.createElement('div');tr.id='mtr';
-tr.innerHTML='<video muted playsinline preload="auto"></video>'
+tr.innerHTML='<video playsinline preload="auto"></video>'
  +'<svg viewBox="0 0 600 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="tr-r0"/><path class="tr-r"/>'
  +'<circle class="tr-a" r="16"/><circle class="tr-b" r="16"/><text class="tr-na" text-anchor="middle"></text><text class="tr-nb" text-anchor="middle"></text>'
  +'<g class="tr-barco"><path d="M-16 4H16L10 14H-10Z" fill="#5a3418"/><path d="M0 4V-22" stroke="#2a190c" stroke-width="2.5"/><path d="M1-20 15-2H1Z" fill="#fff6d6"/><path d="M-1-16-12-2H-1Z" fill="#f2e8c8"/></g></svg>'
  +'<p class="tr-t"></p><button type="button" class="tr-s">Saltar ▶▶</button>';
 document.body.appendChild(tr);
 const trV=tr.querySelector('video'),trT=tr.querySelector('.tr-t'),trS=tr.querySelector('.tr-s');
-let trEnCurso=null;
+let trEnCurso=null;addEventListener('museos-sonido',e=>{trV.muted=!e.detail});
 function transicion(i,j,cargar,alTerminar){   // alTerminar (opcional): se llama cuando la animación ya se quitó de la pantalla
  if(!TRANSICION.activa||rm||j>N){cargar();if(alTerminar)alTerminar();return}
  if(trEnCurso)trEnCurso.cerrar(true);
@@ -264,7 +264,8 @@ function transicion(i,j,cargar,alTerminar){   // alTerminar (opcional): se llama
  };
  trV.onended=()=>{animListo=true;revisar()};
  trV.onerror=()=>{if(trV.dataset.mp4!=='1'&&/\.webm$/.test(trV.getAttribute('src')||'')){trV.dataset.mp4='1';trV.src=base+'.mp4';return}porDefecto()};
- trV.onloadeddata=()=>{tr.classList.add('vid');const pr=trV.play();if(pr&&pr.catch)pr.catch(()=>{tr.classList.remove('vid');porDefecto()})};
+ /* con voz si el sonido está activo; si el navegador no deja reproducir con sonido, sigue en silencio */
+ trV.onloadeddata=()=>{tr.classList.add('vid');trV.muted=!SON.on;const falla=()=>{tr.classList.remove('vid');porDefecto()};const pr=trV.play();if(pr&&pr.catch)pr.catch(()=>{if(trV.muted)return falla();trV.muted=true;const p2=trV.play();if(p2&&p2.catch)p2.catch(falla)})};
  trV.dataset.mp4='';
  if(typeof trV.canPlayType!=='function'||!trV.canPlayType('video/webm')){trV.dataset.mp4='1';porDefecto()}   // sin soporte de video → animación por defecto
  else trV.src=base+'.webm';
@@ -683,8 +684,10 @@ let tmr;addEventListener('resize',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{if(
    Capa a pantalla completa con niebla, ojos que parpadean entre la maleza y un texto que aparece frase por frase.
    Si existe el video (Videos/Intro/intro.webm o Videos/Final/final.webm) se usa de fondo; si no, se ve la escena dibujada. */
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+/* narración grabada de cada línea (Videos/Narracion/intro-1.mp3 …); si falta un archivo, la línea se muestra sin voz */
+const VOZ_NARR=n=>[1,2,3].map(k=>'../../Videos/Narracion/'+n+'-'+k+'.mp3');
 const ESC_INTRO={
- clase:'intro',video:'../../Videos/Intro/intro.webm',toque:true,
+ clase:'intro',video:'../../Videos/Intro/intro.webm',toque:true,voz:VOZ_NARR('intro'),
  kicker:'Bogotá · ocho museos · una verdad incómoda',titulo:'Ruta de los museos',
  lineas:['Dicen que en lo profundo de la selva hay un mapa que nadie se atrevió a terminar.',
   'Ocho museos guardan lo que la historia oficial prefirió esconder: obras retiradas, oro saqueado, voces calladas.',
@@ -706,13 +709,26 @@ function escena(o,despues){
  const v=d.querySelector('.esc-v'),go=d.querySelector('.esc-go'),L2=d.querySelector('.esc-l'),tms=[];
  if(o.video&&!rm){v.onloadeddata=()=>{d.classList.add('con-video');const p=v.play();if(p&&p.catch)p.catch(()=>d.classList.remove('con-video'))};v.onerror=()=>d.classList.remove('con-video');v.src=o.video}
  let fase=o.toque?0:1,listo=false;
- const terminar=()=>{if(listo)return;listo=true;tms.forEach(clearTimeout);SON.activar();d.classList.add('sale');
+ const terminar=()=>{if(listo)return;listo=true;tms.forEach(clearTimeout);callar();removeEventListener('museos-sonido',offSon);SON.activar();d.classList.add('sale');
   setTimeout(()=>{d.remove();if(!ov.className)document.body.style.overflow='';if(despues)despues()},rm?0:700)};
+ let voz=null;const callar=()=>{if(voz){voz.onended=voz.onerror=null;voz.pause();voz=null}};
+ const offSon=e=>{if(!e.detail)callar()};addEventListener('museos-sonido',offSon);
+ /* cada línea aparece cuando el narrador empieza a decirla; la siguiente, cuando termina (sin voz: cada 2,7 s) */
  const narrar=()=>{
   fase=1;go.hidden=true;SON.activar();d.classList.add('despierta');
-  const paso=rm?400:2700;
-  o.lineas.forEach((t,k)=>tms.push(setTimeout(()=>{const p=document.createElement('p');p.textContent=t;L2.appendChild(p)},300+k*paso)));
-  tms.push(setTimeout(()=>{fase=2;go.textContent=o.boton;go.hidden=false;go.classList.add('listo');go.focus()},300+o.lineas.length*paso));
+  const paso=rm?400:2700;let k=0;
+  const sig=()=>{
+   if(listo)return;
+   if(k>=o.lineas.length){fase=2;go.textContent=o.boton;go.hidden=false;go.classList.add('listo');go.focus();return}
+   const p=document.createElement('p');p.textContent=o.lineas[k];L2.appendChild(p);
+   const src=o.voz&&SON.on&&!rm?o.voz[k]:null;k++;
+   if(!src){tms.push(setTimeout(sig,paso));return}
+   let hecho=false;const fin=ms=>{if(hecho)return;hecho=true;voz=null;tms.push(setTimeout(sig,ms))};
+   callar();voz=new Audio(src);voz.onended=()=>fin(500);voz.onerror=()=>fin(paso);
+   const pr=voz.play();if(pr&&pr.catch)pr.catch(()=>fin(paso));
+   tms.push(setTimeout(()=>fin(0),14000));   // seguro: nunca se queda esperando
+  };
+  tms.push(setTimeout(sig,300));
  };
  go.onclick=()=>fase===0?narrar():fase===2?terminar():null;
  d.querySelector('.esc-s').onclick=terminar;
@@ -722,7 +738,7 @@ function escena(o,despues){
 }
 function finalRuta(md){
  SON.revelar();
- escena({clase:'final',video:'../../Videos/Final/final.webm',kicker:md==='lineal'?'Fin de la ruta':'Colección completa',titulo:'La selva se abre',
+ escena({clase:'final',video:'../../Videos/Final/final.webm',voz:VOZ_NARR('final'),kicker:md==='lineal'?'Fin de la ruta':'Colección completa',titulo:'La selva se abre',
   lineas:['Recorriste los ocho museos. El cofre ya no guarda oro: guarda memoria.',
    'Lo que viste —lo retirado, lo saqueado, lo censurado— también es la historia del país.',
    'Ahora que lo sabes, ya no se puede des-saber.'],
