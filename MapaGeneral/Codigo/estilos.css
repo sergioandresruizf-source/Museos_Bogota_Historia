@@ -191,8 +191,48 @@ body.museo-abierto #app{visibility:hidden}
 #mtr.on{animation:mvf .35s ease-out}
 #mtr.fuera{animation:trfuera .45s ease-in forwards}
 @keyframes trfuera{to{opacity:0}}
-#mtr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
-#mtr.vid video{display:block}#mtr.vid svg{display:none}
+#mtr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:block}
+/* televisor: en horizontal todas sus capas ocupan la pantalla entera y los adornos no se muestran */
+#mtr .tr-tv{display:none;position:absolute;inset:0}
+#mtr.vid .tr-tv{display:block}#mtr.vid svg{display:none}
+#mtr .tr-caja,#mtr .tr-pant{position:absolute;inset:0}
+#mtr .tr-ant,#mtr .tr-panel,#mtr .tr-patas,#mtr .tr-lineas,#mtr .tr-brillo{display:none}
+@media (orientation:portrait){
+ /* cuarto oscuro con la luz del televisor */
+ #mtr.vid{background:radial-gradient(ellipse 120% 60% at 50% 42%,#3a2a1c 0%,#1c130c 55%,#0b0806 100%)}
+ #mtr.vid::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#2a1c12,#140d08);box-shadow:inset 0 2px 0 #4a3220}
+ #mtr .tr-tv{position:absolute;inset:auto;left:50%;top:44%;width:min(94vw,560px);transform:translate(-50%,-50%);z-index:1}
+ #mtr .tr-caja{position:relative;inset:auto;padding:4.2% 4.2% 0;border-radius:22px 22px 16px 16px;
+  background:linear-gradient(155deg,#a0663a,#7a4524 45%,#5a3018);box-shadow:0 0 0 3px #3a1e0c,inset 0 2px 0 #c98a55,inset 0 -6px 12px #0006,0 26px 50px #000c,0 0 90px #6fa8ff33}
+ /* vetas de la madera */
+ #mtr .tr-caja::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(100deg,#0000 0 9px,#3a1e0c55 10px 11px,#0000 12px 23px),repeating-linear-gradient(95deg,#0000 0 31px,#c98a5533 32px 33px)}
+ #mtr .tr-pant{position:relative;inset:auto;aspect-ratio:16/9;border-radius:18px/22px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 6px #1a1410,0 0 0 9px #8a8070,inset 0 0 0 1px #000}
+ #mtr .tr-pant video{border-radius:inherit}
+ /* líneas de barrido, curvatura y reflejo del vidrio */
+ #mtr .tr-lineas{display:block;position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px);box-shadow:inset 0 0 40px 12px #000a;border-radius:inherit}
+ #mtr .tr-brillo{display:block;position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(ellipse 70% 45% at 30% 18%,#ffffff26,#fff0 60%),linear-gradient(160deg,#fff1 0%,#fff0 40%)}
+ /* panel de abajo: parlante, luz de encendido y dos perillas */
+ #mtr .tr-panel{display:flex;align-items:center;gap:4%;padding:4% 3% 4.5%}
+ #mtr .tr-rejilla{display:block;flex:1;height:34px;border-radius:6px;background:repeating-linear-gradient(90deg,#2a1608 0 3px,#6a3c1c 3px 7px);box-shadow:inset 0 2px 4px #0008}
+ #mtr .tr-led{display:block;width:8px;height:8px;border-radius:50%;background:#ff5a3a;box-shadow:0 0 8px 2px #ff5a3a99}
+ #mtr .tr-perilla{display:block;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2e6c8,#b0a080 45%,#5a503c);box-shadow:0 3px 5px #0009,inset 0 -2px 3px #0005;position:relative}
+ #mtr .tr-perilla::after{content:"";position:absolute;left:50%;top:5px;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:#3a2a14}
+ #mtr .tr-perilla+.tr-perilla::after{transform:rotate(40deg);transform-origin:50% 13px}
+ /* antena de conejo */
+ #mtr .tr-ant{display:block;position:absolute;left:50%;top:0;width:44%;height:42%;transform:translate(-50%,-92%);pointer-events:none}
+ #mtr .tr-ant::before,#mtr .tr-ant::after{content:"";position:absolute;bottom:4px;left:50%;width:3px;height:100%;background:linear-gradient(#e8e8e8,#8a8a8a);border-radius:2px;transform-origin:50% 100%}
+ #mtr .tr-ant::before{transform:rotate(-34deg)}#mtr .tr-ant::after{transform:rotate(30deg)}
+ #mtr .tr-ant{background:radial-gradient(ellipse 22% 12% at 50% 100%,#2a2a2a 0 98%,#0000 100%)}
+ /* patas */
+ #mtr .tr-patas{display:block;height:34px;margin:0 12%;position:relative}
+ #mtr .tr-patas::before,#mtr .tr-patas::after{content:"";position:absolute;top:0;width:12px;height:100%;background:linear-gradient(90deg,#3a1e0c,#6a3a1c,#3a1e0c);border-radius:0 0 4px 4px}
+ #mtr .tr-patas::before{left:6%;transform:skewX(8deg)}#mtr .tr-patas::after{right:6%;transform:skewX(-8deg)}
+ #mtr.vid .tr-t{bottom:7%;z-index:2}
+}
 #mtr svg{position:absolute;inset:0;width:100%;height:100%}
 #mtr .tr-r0{fill:none;stroke:#8a6a3a;stroke-width:5;stroke-dasharray:3 11;stroke-linecap:round;opacity:.55}
 #mtr .tr-r{fill:none;stroke:#b0382a;stroke-width:7;stroke-linecap:round}
