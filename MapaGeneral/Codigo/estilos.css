@@ -258,7 +258,13 @@ button{font-family:inherit}
 #escena.sale{animation:esc-sale .7s ease-in forwards}
 @keyframes esc-sale{to{opacity:0;transform:scale(1.04)}}
 .esc-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}
-#escena.con-video .esc-v{opacity:.55}
+#escena.con-video .esc-v{opacity:.8}
+/* con video, el fondo dibujado se quita: antes .esc-fondo y .esc-selva quedaban ENCIMA del video y lo tapaban por completo */
+.esc-fondo,.esc-selva{transition:opacity 1.2s}
+#escena.con-video .esc-fondo,#escena.con-video .esc-selva{opacity:0}
+/* sombra detrás del texto para que se lea encima del libro y el cofre del video */
+#escena.con-video .esc-c{background:radial-gradient(ellipse 60% 55% at 50% 50%,#000a,#0006 55%,#0000 80%)}
+#escena.con-video .esc-l p{text-shadow:0 1px 3px #000,0 2px 14px #000}
 .esc-fondo{position:absolute;inset:-5%;
  background:radial-gradient(ellipse 40% 30% at 50% 42%,#1d5a3333,#0000 70%),
   radial-gradient(ellipse 120% 60% at 50% 110%,#0b2a16,#0000 70%),
