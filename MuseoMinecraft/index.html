@@ -313,6 +313,46 @@
 
         /* Selector de idioma */
         .lang-btn { transition: background-color 0.15s ease, color 0.15s ease; }
+        /* ===== Teléfono / tableta: modo juego a pantalla completa =====
+           En un teléfono el visor del museo 2D medía unos 380×238 px en vertical (los letreros del HUD y el minimapa lo
+           tapaban casi todo) y en horizontal era más alto que la pantalla, así que las flechas quedaban por fuera.
+           Al iniciar el recorrido en una pantalla táctil se añade la clase .mc-juego: el visor ocupa toda la pantalla
+           (sin la API de pantalla completa, que el iPhone no permite aquí), el HUD se achica y las flechas quedan siempre
+           abajo a la izquierda, también al girar el teléfono. */
+        #btn-salir-juego { display: none; }
+        body.mc-tactil:not(.mc-juego) #museum-start-overlay { padding: 8px; overflow: auto; }
+        body.mc-tactil:not(.mc-juego) #museum-start-overlay > div { padding: 12px 14px; box-shadow: 5px 5px 0 #f1254e; }
+        body.mc-tactil:not(.mc-juego) #museum-start-overlay > div > div,
+        body.mc-tactil:not(.mc-juego) #museum-start-overlay p { display: none; }
+        body.mc-tactil:not(.mc-juego) #museum-start-overlay h3 { font-size: 1.7rem; margin-bottom: .5rem; }
+        body.mc-tactil:not(.mc-juego) #btn-start-museum { font-size: 1.4rem; padding: 2px 16px; }
+        body.mc-juego { overflow: hidden; }
+        body.mc-juego #museum-viewport {
+            position: fixed !important; inset: 0; z-index: 9000; margin: 0;
+            width: 100vw !important; max-width: none !important; height: 100vh; height: 100dvh;
+            aspect-ratio: auto !important; border-width: 0 !important; box-shadow: none !important;
+        }
+        body.mc-juego #btn-salir-juego {
+            display: inline-flex; position: absolute; z-index: 35;
+            top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right));
+        }
+        /* deja libre la esquina superior izquierda (ahí está el botón «Salir del museo» del mapa) */
+        body.mc-juego #hud-izq { top: 48px; left: max(8px, env(safe-area-inset-left)); transform: scale(.78); transform-origin: top left; }
+        body.mc-juego #minimap-wrap { top: 46px; right: max(8px, env(safe-area-inset-right)); transform: scale(.72); transform-origin: top right; }
+        body.mc-juego #dpad-controls { left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); }
+        body.mc-juego .dpad-btn { width: 50px; height: 50px; font-size: 1.1rem; }
+        /* el HUD no se monta sobre el minimapa; la carta de la sala deja libres las flechas */
+        body.mc-juego #hud-izq { max-width: calc((100vw - 150px) / .78); }
+        body.mc-juego #room-card { left: calc(max(12px, env(safe-area-inset-left)) + 168px); max-height: 46%; overflow-y: auto; }
+        @media (max-height: 500px) {
+            /* acostado: solo el nombre de la sala y las vistas, para que quede espacio de juego */
+            body.mc-juego #hud-izq > div:nth-child(n+3) { display: none; }
+            body.mc-juego #hud-izq { top: 44px; transform: scale(.7); }
+            body.mc-juego #minimap-wrap { top: 44px; transform: scale(.62); }
+            body.mc-juego .dpad-btn { width: 44px; height: 44px; }
+            body.mc-juego #hud-izq { max-width: calc((100vw - 150px) / .7); }
+            body.mc-juego #room-card { left: calc(max(12px, env(safe-area-inset-left)) + 150px); max-height: 62%; }
+        }
     </style>
 </head>
 <body class="font-mono text-[#111] antialiased overflow-x-hidden selection:bg-[#f1254e] selection:text-white">
@@ -505,7 +545,7 @@
                 <canvas id="museum-canvas"></canvas>
 
                 <!-- HUD Superior Izquierdo: Sala actual y progreso -->
-                <div class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-1.5">
+                <div id="hud-izq" class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-1.5">
                     <div class="bg-[#111]/90 border-2 border-white px-3 py-1.5 text-white shadow-[4px_4px_0_#f1254e]">
                         <div class="text-[10px] text-[#f1254e] uppercase tracking-widest font-bold" data-i18n="hud.location">Ubicación actual</div>
                         <div id="hud-room-name" class="font-teko text-2xl leading-none tracking-wide uppercase">Corredor Norte · Poesía e Intro</div>
@@ -578,6 +618,9 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Salir del modo juego a pantalla completa (solo en teléfono/tableta) -->
+                <button id="btn-salir-juego" type="button" class="mc-btn" aria-label="Salir del modo juego">✕ Salir del juego</button>
 
                 <!-- Controles táctiles D-Pad (móvil / tablet) -->
                 <div id="dpad-controls" class="absolute bottom-3 left-3 z-20 flex-col items-center gap-1">
@@ -4105,7 +4148,23 @@
             else document.exitFullscreen?.();
         });
 
+        /* modo juego a pantalla completa en pantallas táctiles (ver el comentario de .mc-juego en el CSS) */
+        const TACTIL = matchMedia('(hover: none) and (pointer: coarse)').matches;
+        document.body.classList.toggle('mc-tactil', TACTIL);
+        function modoJuego(on) {
+            if (!TACTIL) return;
+            document.body.classList.toggle('mc-juego', on);
+            setTimeout(resizeMuseumCanvas, 60);
+            if (on) viewport.focus();
+        }
+        document.getElementById('btn-salir-juego').addEventListener('click', () => {
+            modoJuego(false);
+            Object.keys(touchDir).forEach((k) => (touchDir[k] = false));
+            startOverlay.classList.remove('hidden');
+        });
+
         document.getElementById('btn-start-museum').addEventListener('click', () => {
+            modoJuego(true);
             startOverlay.classList.add('hidden');
             gameActive = true;
             if (window.__disablePageTools) window.__disablePageTools();
@@ -4150,7 +4209,7 @@
         // Controles táctiles D-Pad
         document.querySelectorAll('.dpad-btn').forEach(btn => {
             const dir = btn.dataset.dir;
-            const onStart = (ev) => { ev.preventDefault(); touchDir[dir] = true; player.target = null; gameActive = true; startOverlay.classList.add('hidden'); };
+            const onStart = (ev) => { ev.preventDefault(); touchDir[dir] = true; player.target = null; gameActive = true; startOverlay.classList.add('hidden'); if (!document.body.classList.contains('mc-juego')) modoJuego(true); };
             const onEnd = (ev) => { ev.preventDefault(); touchDir[dir] = false; };
             btn.addEventListener('touchstart', onStart, { passive: false });
             btn.addEventListener('touchend', onEnd, { passive: false });
